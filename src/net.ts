@@ -68,7 +68,7 @@ export async function submitSoroban(tx: Transaction, signers: Keypair[]): Promis
   const sent = await retry(async () => {
     const r = await soroban.sendTransaction(prepared);
     if (r.status === "TRY_AGAIN_LATER") throw new Error("TRY_AGAIN_LATER queue full");
-    if (r.status === "ERROR") throw new Error(`send failed: ${r.errorResult?.result().switch().name ?? "unknown"}`);
+    if (r.status === "ERROR") throw new Error(`send failed: ${(r.errorResult as any)?.result()?.switch()?.name ?? "unknown"}`);
     return r;
   }, "sendTransaction");
   for (let i = 0; i < 60; i++) {

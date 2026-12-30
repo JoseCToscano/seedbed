@@ -1,0 +1,21 @@
+# Stablecoin FX desk: look-alike USDC and EURC (your own issuer), an EURC/USDC order book at 1.08,
+# a classic XLM/USDC AMM pool and a Soroswap EURC/USDC pair. Everything is testnet-only.
+version: 1
+name: stablecoin-fx
+accounts: [issuer, maker, trader]
+assets:
+  USDC: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
+  EURC: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
+books:
+  - pair: EURC/USDC
+    maker: maker
+    mid: 1.08
+    spread_bps: 20      # 0.20% between best bid and best ask
+    levels: 5
+    step_bps: 10        # each level 0.10% further from mid
+    depth: 10000        # EURC per side
+    shape: linear       # more size further from mid
+amm:
+  - { pair: XLM/USDC, provider: maker, amounts: [2000, 240] }
+soroswap:
+  - { pair: EURC/USDC, provider: maker, amounts: [5000, 5400] }

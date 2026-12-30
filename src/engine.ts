@@ -1,0 +1,79 @@
+import { Keypair } from "@stellar/stellar-sdk";
+import { writeFileSync, existsSync, readFileSync } from "node:fs";
+import type { Scenario } from "./scenario.js";
+import type { ChainState, Plan, Resolved } from "./types.js";
+import { deriveKeypair, loadSeed } from "./keys.js";
+import { plan, resolve, describeAction, poolIdFor } from "./planner.js";
+import { readChain, sacAddress } from "./chain.js";
+import { execute, type TxRecord } from "./executor.js";
+
+export const EXPLORER = "https://stellar.expert/explorer/testnet";
+
+export interface Ctx { scenario: Scenario; resolved: Resolved; keys: Map<string, Keypair> }
+
+export function context(scenario: Scenario, seedDir = ".seedbed"): Ctx {
+  const seed = loadSeed(seedDir);
+  const kps = Object.fromEntries(scenario.accounts.map((a) => [a, deriveKeypair(seed, scenario.name, a)]));
+  const resolved = resolve(scenario, (a) => kps[a].publicKey());
+  return { scenario, resolved, keys: new Map(Object.values(kps).map((k) => [k.publicKey(), k])) };
+}
+
+export async function planFor(ctx: Ctx): Promise<{ plan: Plan; chain: ChainState; lines: string[] }> {
+  const chain = await readChain(ctx.scenario, ctx.resolved);
+  const p = plan(ctx.scenario, ctx.resolved, chain);
+  return { plan: p, chain, lines: p.actions.map((a) => describeAction(a, ctx.resolved)) };
+}
+
+export interface Lock {
+  scenario: string;
+  network: "testnet";
+  updated: string;
+  accounts: Record<string, string>;
+  assets: Record<string, { asset: string; issuer: string; sac: string | null }>;
+  books: { pair: string; maker: string; offers: string[] }[];
+  amm: { pair: string; pool_id: string; reserves?: string[] }[];
+  soroswap: { pair: string; address: string | null }[];
+  last_apply: { at: string; txs: { hash: string; url: string; summary: string[] }[] } | null;
+}
+
+export function buildLock(ctx: Ctx, chain: ChainState, txs: TxRecord[] | null, prev?: Lock): Lock {
+  const { scenario: s, resolved: r } = ctx;
+  return {
+    scenario: s.name,
+    network: "testnet",
+    updated: new Date().toISOString(),
+    accounts: r.accounts,
+    assets: Object.fromEntries(Object.entries(s.assets).map(([c, a]) => [c, { asset: r.assets[c], issuer: r.accounts[a.issuer], sac: a.sac && chain.sacs[r.assets[c]] ? sacAddress(r.assets[c]) : null }])),
+    books: s.books.map((b) => {
+      const [base, quote] = b.pair.split("/").map((c) => r.assets[c]);
+      const offers = (chain.accounts[r.accounts[b.maker]]?.offers ?? []).filter((o) => [base, quote].includes(o.selling) && [base, quote].includes(o.buying)).map((o) => o.id);
+      return { pair: b.pair, maker: r.accounts[b.maker], offers };
+    }),
+    amm: s.amm.map((p) => ({ pair: p.pair, pool_id: poolIdFor(...(p.pair.split("/").map((c) => r.assets[c]) as [string, string])).id })),
+    soroswap: s.soroswap.map((p) => ({ pair: p.pair, address: chain.soroswap[p.pair.split("/").map((c) => r.assets[c]).join("|")]?.address ?? null })),
+    last_apply: txs ? { at: new Date().toISOString(), txs: txs.filter((t) => t.hash).map((t) => ({ hash: t.hash, url: `${EXPLORER}/tx/${t.hash}`, summary: t.summary })) } : prev?.last_apply ?? null,
+  };
+}
+
+export const readLock = (path: string): Lock | undefined => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
+
+export async function applyFor(ctx: Ctx, lockPath: string | null, onTx?: (t: TxRecord) => void) {
+  const before = await planFor(ctx);
+  const feePayer = ctx.resolved.accounts[ctx.scenario.accounts[0]];
+  const txs = before.plan.actions.length ? await execute(before.plan.actions, ctx.resolved, ctx.keys, feePayer, onTx) : [];
+  const after = await planFor(ctx);
+  const lock = buildLock(ctx, after.chain, txs.length ? txs : null, lockPath ? readLock(lockPath) : undefined);
+  if (lockPath) writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
+  return { applied: before.lines, warnings: before.plan.warnings, txs, remaining: after.lines, lock };
+}
+
+/** Write secret keys for local test code. Returns the path; never prints secrets. */
+export function writeEnvFile(ctx: Ctx, path: string): string {
+  const lines = ctx.scenario.accounts.map((a) => {
+    const kp = ctx.keys.get(ctx.resolved.accounts[a])!;
+    const up = a.toUpperCase().replace(/-/g, "_");
+    return `SEEDBED_${up}_PUBLIC=${kp.publicKey()}\nSEEDBED_${up}_SECRET=${kp.secret()}`;
+  });
+  writeFileSync(path, lines.join("\n") + "\n", { mode: 0o600 });
+  return path;
+}

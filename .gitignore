@@ -7,3 +7,4 @@ dist/
 HANDOFF.md
 coverage/
 scratch/
+examples/*.lock.json
