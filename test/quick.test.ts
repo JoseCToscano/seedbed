@@ -39,3 +39,11 @@ describe("lendingScenario", () => {
     expect(() => lendingScenario({ debt: "USDC", collateral: "XLM", prices: { XLM: 0.1 }, supply: 100, collateral_amount: 5000, borrow: 99 })).toThrow(/max utilization/);
   });
 });
+
+import { readFileSync } from "node:fs";
+import { scenarioJsonSchema } from "../src/scenario.js";
+describe("JSON schema", () => {
+  it("is up to date (run: pnpm tsx scripts/gen-schema.ts)", () => {
+    expect(JSON.parse(readFileSync("schema/seedbed.schema.json", "utf8"))).toEqual(JSON.parse(JSON.stringify(scenarioJsonSchema())));
+  });
+});

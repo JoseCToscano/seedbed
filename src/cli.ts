@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { existsSync, copyFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadScenario } from "./scenario.js";
@@ -67,7 +67,8 @@ program.command("env").description("write account secrets to a git-ignored .env 
 
 program.command("init").description("write a starter seedbed.yaml").action(() => {
   if (existsSync("seedbed.yaml")) { console.error("seedbed.yaml already exists"); process.exitCode = 1; return; }
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "examples", "stablecoin-fx.yaml"), "seedbed.yaml");
+  const example = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "examples", "stablecoin-fx.yaml"), "utf8");
+  writeFileSync("seedbed.yaml", example.replace("../schema/seedbed.schema.json", "https://raw.githubusercontent.com/JoseCToscano/seedbed/main/schema/seedbed.schema.json"));
   console.log("Wrote seedbed.yaml. Next: seedbed plan");
 });
 

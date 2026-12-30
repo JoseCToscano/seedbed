@@ -1,0 +1,28 @@
+$ seedbed apply -f examples/agent-payments.yaml   # fresh clone, fresh random seed
++ fund issuer (GCGR3R4WMXV3GPJ45NP5B2AGGD2PQ4BY6RSXRBRO6QWLR6ZHOS2EN676) via friendbot
++ fund agent (GBEWJANZ6RTIGYFEE3YJP22UXCWNDOYRRQWTCPXOYZK7KJ65WL5YYVKW) via friendbot
++ fund merchant (GAMZCYZ6PAQY6HE2V4IQNVIEGL47FLMUIAWFNAOGWTURWDMII7YNMLSQ) via friendbot
++ fund maker (GDHJU2TA2GYZDQVO2JRHYL7XTHZEIRVNNVF7ZTEMDMI5URXSB6VN76KY) via friendbot
+tx a3a62f0ee1bb79a07a366984f1f3e94f05432b0a86bd22e16ef0142b58c9f5bd (11 changes)  https://stellar.expert/explorer/testnet/tx/a3a62f0ee1bb79a07a366984f1f3e94f05432b0a86bd22e16ef0142b58c9f5bd
+    + trustline agent -> USDC
+    + trustline merchant -> USDC
+    + trustline maker -> USDC
+    + mint 500.0000000 USDC to agent
+    + mint 358.9203619 USDC to maker
+    + ask 1000.0000000 XLM @ 0.1201800 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1203600 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1205400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1196400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+tx 1c38e1b91b7edc00403451b63aa94ee2bf065ea14e6f158fe9cf492fa5c6e48f  https://stellar.expert/explorer/testnet/tx/1c38e1b91b7edc00403451b63aa94ee2bf065ea14e6f158fe9cf492fa5c6e48f
+    + deploy SAC for USDC
+tx 1d975d2ed5e36adbd3aef287b0a15d62c7cff8ae8e7a3425b85b422c23723ab6  https://stellar.expert/explorer/testnet/tx/1d975d2ed5e36adbd3aef287b0a15d62c7cff8ae8e7a3425b85b422c23723ab6
+    ~ extend TTL of 1 contract instance(s) to 60 days (CBPBO3…)
+
+Applied 17 change(s) in 3 transaction(s).
+Lock: examples/agent-payments.lock.json
+
+$ seedbed apply -f examples/agent-payments.yaml
+No changes. Testnet matches examples/agent-payments.yaml.
+Lock: examples/agent-payments.lock.json

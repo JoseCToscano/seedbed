@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema/seedbed.schema.json
 # Lending demo: an active Blend v2 pool you can borrow from, on testnet, with no admin rights on anything shared.
 # Seedbed deploys a private Blend stack (comet BLND:USDC backstop, emitter, backstop, pool factory, mock oracle)
 # from the wasm Blend already uploaded to testnet, issues look-alike USDC, BTC and BLND, and seeds positions.

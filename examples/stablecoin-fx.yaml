@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema/seedbed.schema.json
 # Stablecoin FX desk: look-alike USDC and EURC (your own issuer), an EURC/USDC order book at 1.08,
 # a classic XLM/USDC AMM pool and a Soroswap EURC/USDC pair. Everything is testnet-only.
 version: 1

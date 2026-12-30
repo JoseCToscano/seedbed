@@ -1,0 +1,402 @@
+{
+  "title": "seedbed.yaml",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "accounts": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+      }
+    },
+    "keep_alive_days": {
+      "default": 30,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 90
+    },
+    "assets": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,12}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "sac": {
+            "default": false,
+            "type": "boolean"
+          },
+          "distribute": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d+)?$"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "issuer"
+        ]
+      }
+    },
+    "books": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,12}\\/[A-Za-z0-9]{1,12}$"
+          },
+          "maker": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "mid": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "spread_bps": {
+            "default": 20,
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "levels": {
+            "default": 5,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "step_bps": {
+            "default": 10,
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "depth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "shape": {
+            "default": "flat",
+            "type": "string",
+            "enum": [
+              "flat",
+              "linear"
+            ]
+          }
+        },
+        "required": [
+          "pair",
+          "maker",
+          "mid",
+          "depth"
+        ]
+      }
+    },
+    "amm": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,12}\\/[A-Za-z0-9]{1,12}$"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "amounts": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$"
+                  }
+                ]
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "pair",
+          "provider",
+          "amounts"
+        ]
+      }
+    },
+    "soroswap": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,12}\\/[A-Za-z0-9]{1,12}$"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "amounts": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$"
+                  }
+                ]
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "pair",
+          "provider",
+          "amounts"
+        ]
+      }
+    },
+    "blend": {
+      "type": "object",
+      "properties": {
+        "admin": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+        },
+        "backstop": {
+          "default": {
+            "blnd": 1000000,
+            "usdc": 25000
+          },
+          "type": "object",
+          "properties": {
+            "blnd": {
+              "default": 1000000,
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "usdc": {
+              "default": 25000,
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "prices": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,12}$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "pools": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,19}$"
+              },
+              "reserves": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "asset": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9]{1,12}$"
+                    },
+                    "preset": {
+                      "default": "stable",
+                      "type": "string",
+                      "enum": [
+                        "stable",
+                        "volatile"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "asset"
+                  ]
+                }
+              },
+              "positions": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "account": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                    },
+                    "supply": {
+                      "default": {},
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,12}$"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\d+(\\.\\d+)?$"
+                          }
+                        ]
+                      }
+                    },
+                    "collateral": {
+                      "default": {},
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,12}$"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\d+(\\.\\d+)?$"
+                          }
+                        ]
+                      }
+                    },
+                    "borrow": {
+                      "default": {},
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,12}$"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\d+(\\.\\d+)?$"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "account"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name",
+              "reserves"
+            ]
+          }
+        }
+      },
+      "required": [
+        "prices",
+        "pools"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "accounts"
+  ]
+}

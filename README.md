@@ -53,7 +53,9 @@ No changes. Testnet matches examples/agent-payments.yaml.
 ```
 
 More logs: [stablecoin FX via MCP](docs/evidence/mcp-client-run.txt), [lending demo](docs/evidence/cli-lending-demo.txt),
-[destroy, then reset-recover at the same addresses](docs/evidence/cli-destroy-and-reset-recover.txt).
+[destroy, then reset-recover at the same addresses](docs/evidence/cli-destroy-and-reset-recover.txt),
+[a taker hits the book, apply refills it](docs/evidence/cli-book-refill.txt),
+[fresh clone + fresh seed: first apply converges, second is a no-op](docs/evidence/e2e-local-fresh-clone.txt).
 
 ## What can be seeded without admin rights
 
@@ -119,7 +121,10 @@ supplied 20,000 USDC, and the borrower posted 1 BTC and borrowed 10,000 USDC.
 
 `distribute` is the free balance a wallet should hold. Seedbed works out and mints what the books and pools need on top,
 so a maker never runs out of inventory. When a taker eats part of the book, the next `apply` tops the maker up and puts
-the missing levels back.
+the missing levels back ([run log](docs/evidence/cli-book-refill.txt)). Top-ups only ever mint; surplus is never burned.
+
+Editors with the YAML language server get autocompletion and validation from
+[`schema/seedbed.schema.json`](schema/seedbed.schema.json) (the examples reference it on their first line).
 
 ## Commands
 

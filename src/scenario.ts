@@ -97,3 +97,6 @@ export function validateScenario(obj: unknown): Scenario {
 }
 
 export const loadScenario = (path: string) => parseScenario(readFileSync(path, "utf8"));
+
+/** JSON Schema of the scenario file as written by users (defaults optional). */
+export const scenarioJsonSchema = () => ({ title: "seedbed.yaml", ...z.toJSONSchema(ScenarioSchema, { io: "input", unrepresentable: "any" }) });

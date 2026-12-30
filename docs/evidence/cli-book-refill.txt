@@ -1,0 +1,25 @@
+$ pnpm tsx scripts/take-from-book.ts examples/stablecoin-fx.yaml EURC/USDC 1500
+trader sold 1500 EURC into the book: https://stellar.expert/explorer/testnet/tx/3576a0137a75d9cb1fe0c57b86cbb2aa697ca60fc7259db08589334621ea7f9f
+
+$ seedbed plan -f examples/stablecoin-fx.yaml
++ mint 1500.0000000 EURC to trader
++ mint 1617.4800000 USDC to maker
+- offer 1522100 by maker (538.9200000 USDC -> EURC)
++ bid 666.6666667 EURC @ 1.0789200 USDC by maker
++ bid 1333.3333333 EURC @ 1.0778400 USDC by maker
+
+Plan: 5 change(s). Run `seedbed apply -f examples/stablecoin-fx.yaml` to apply.
+
+$ seedbed apply -f examples/stablecoin-fx.yaml
+tx 9888557e555ede1d03135b360a97960792d3ff522fc3c08aef347e5940bf85f5 (5 changes)  https://stellar.expert/explorer/testnet/tx/9888557e555ede1d03135b360a97960792d3ff522fc3c08aef347e5940bf85f5
+    + mint 1500.0000000 EURC to trader
+    + mint 1617.4800000 USDC to maker
+    - offer 1522100 by maker (538.9200000 USDC -> EURC)
+    + bid 666.6666667 EURC @ 1.0789200 USDC by maker
+    + bid 1333.3333333 EURC @ 1.0778400 USDC by maker
+
+Applied 5 change(s) in 1 transaction(s).
+Lock: examples/stablecoin-fx.lock.json
+
+$ seedbed plan -f examples/stablecoin-fx.yaml
+No changes. Testnet matches examples/stablecoin-fx.yaml.
