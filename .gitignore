@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.seedbed/
+*.secret*
+.env
+.env.*
+HANDOFF.md
+coverage/
+scratch/
