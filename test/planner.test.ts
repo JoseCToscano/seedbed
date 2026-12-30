@@ -133,3 +133,20 @@ describe("scenario validation", () => {
     expect(() => parseScenario(yaml + `soroswap:\n  - { pair: EURC/USDC, provider: maker, amounts: [1, 1] }\n`)).toThrow(/sac: true on EURC/);
   });
 });
+
+describe("rent / TTL keep-alive", () => {
+  it("extends contract instances that run below keep_alive_days and restores archived ones", () => {
+    const s = applied();
+    s.ttl = { CLOW: 7 * 17_280, CFINE: 60 * 17_280, CGONE: -5 };
+    const ttl = plan(sc, r, s).actions.filter((a) => a.kind === "extendTtl");
+    expect(ttl).toEqual([
+      { kind: "extendTtl", contracts: ["CGONE"], restore: true, ledgers: 60 * 17_280 },
+      { kind: "extendTtl", contracts: ["CLOW"], restore: false, ledgers: 60 * 17_280 },
+    ]);
+  });
+  it("is a no-op once extended", () => {
+    const s = applied();
+    s.ttl = { CLOW: 60 * 17_280 };
+    expect(plan(sc, r, s).actions).toEqual([]);
+  });
+});

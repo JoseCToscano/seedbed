@@ -10,6 +10,8 @@ export interface ChainState {
   sacs: Record<AssetKey, boolean>;
   /** Soroswap pair keyed by "keyA|keyB" as written in the scenario; undefined = no pair */
   soroswap: Record<string, { address: string; reserves: [string, string] } | undefined>;
+  /** ledgers left before each contract instance's TTL runs out (negative = archived); latest ledger for context */
+  ttl?: Record<string, number>;
 }
 
 export interface Resolved {
@@ -25,6 +27,7 @@ export type Action =
   | { kind: "ammDeposit"; account: string; assets: [AssetKey, AssetKey]; amounts: [string, string]; poolId: string; trustShare: boolean }
   | { kind: "cancelOffer"; account: string; offer: ChainOffer }
   | { kind: "createOffer"; account: string; side: "ask" | "bid"; base: AssetKey; quote: AssetKey; price: string; amount: string }
-  | { kind: "soroswapAdd"; account: string; assets: [AssetKey, AssetKey]; amounts: [string, string]; pairKey: string };
+  | { kind: "soroswapAdd"; account: string; assets: [AssetKey, AssetKey]; amounts: [string, string]; pairKey: string }
+  | { kind: "extendTtl"; contracts: string[]; restore: boolean; ledgers: number };
 
 export interface Plan { actions: Action[]; warnings: string[] }

@@ -11,6 +11,8 @@ export const ScenarioSchema = z.object({
   version: z.literal(1),
   name,
   accounts: z.array(name).min(1),
+  /** Keep every contract instance seedbed manages (SACs, Soroswap pairs) alive for at least this many days. */
+  keep_alive_days: z.number().int().min(1).max(90).default(30),
   assets: z.record(code, z.object({
     issuer: name,
     sac: z.boolean().default(false),

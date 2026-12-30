@@ -61,7 +61,13 @@ export async function applyFor(ctx: Ctx, lockPath: string | null, onTx?: (t: TxR
   const before = await planFor(ctx);
   const feePayer = ctx.resolved.accounts[ctx.scenario.accounts[0]];
   const txs = before.plan.actions.length ? await execute(before.plan.actions, ctx.resolved, ctx.keys, feePayer, onTx) : [];
-  const after = await planFor(ctx);
+  let after = await planFor(ctx);
+  // One convergence pass for actions that depend on contracts created above (e.g. TTL of a new SAC or pair).
+  if (txs.length && after.plan.actions.length) {
+    txs.push(...(await execute(after.plan.actions, ctx.resolved, ctx.keys, feePayer, onTx)));
+    before.lines.push(...after.lines);
+    after = await planFor(ctx);
+  }
   const lock = buildLock(ctx, after.chain, txs.length ? txs : null, lockPath ? readLock(lockPath) : undefined);
   if (lockPath) writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
   return { applied: before.lines, warnings: before.plan.warnings, txs, remaining: after.lines, lock };

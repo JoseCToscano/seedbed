@@ -1,4 +1,4 @@
-import { Keypair, Operation, LiquidityPoolAsset, LiquidityPoolFeeV18, Contract, Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { Keypair, Operation, SorobanDataBuilder, LiquidityPoolAsset, LiquidityPoolFeeV18, Contract, Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import type { Action, Resolved } from "./types.js";
 import { builder, friendbot, horizon, soroban, submitClassic, submitSoroban } from "./net.js";
 import { toAsset, poolIdFor, describeAction } from "./planner.js";
@@ -70,6 +70,17 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
   for (const a of actions) {
     if (a.kind === "deploySac") {
       const tx = builder(await soroban.getAccount(feePayer), "1000000").addOperation(Operation.createStellarAssetContract({ asset: toAsset(a.asset) })).setTimeout(120).build();
+      rec({ hash: (await submitSoroban(tx, [kp(feePayer)])).hash, kind: "soroban", summary: [describeAction(a, r)] });
+    }
+    if (a.kind === "extendTtl") {
+      const keysFp = a.contracts.map((c) => new Contract(c).getFootprint());
+      if (a.restore) {
+        const tx = builder(await soroban.getAccount(feePayer), "1000000").addOperation(Operation.restoreFootprint({}))
+          .setSorobanData(new SorobanDataBuilder().setReadWrite(keysFp).build()).setTimeout(120).build();
+        rec({ hash: (await submitSoroban(tx, [kp(feePayer)])).hash, kind: "soroban", summary: [`restore ${a.contracts.length} archived contract instance(s)`] });
+      }
+      const tx = builder(await soroban.getAccount(feePayer), "1000000").addOperation(Operation.extendFootprintTtl({ extendTo: a.ledgers }))
+        .setSorobanData(new SorobanDataBuilder().setReadOnly(keysFp).build()).setTimeout(120).build();
       rec({ hash: (await submitSoroban(tx, [kp(feePayer)])).hash, kind: "soroban", summary: [describeAction(a, r)] });
     }
     if (a.kind === "soroswapAdd") {

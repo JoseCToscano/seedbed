@@ -59,6 +59,19 @@ export async function readSoroswapPair(a: AssetKey, b: AssetKey) {
   return { address: pair, reserves: res.map(String) as [string, string] };
 }
 
+/** Ledgers left on each contract instance's TTL (<= 0 means archived). */
+export async function readTtl(contracts: string[]): Promise<Record<string, number>> {
+  if (!contracts.length) return {};
+  const res = await retry(() => soroban.getLedgerEntries(...contracts.map((c) => new Contract(c).getFootprint())), "getLedgerEntries");
+  const out: Record<string, number> = {};
+  contracts.forEach((c) => {
+    const key = new Contract(c).getFootprint().toXDR("base64");
+    const e = res.entries.find((x) => x.key.toXDR("base64") === key);
+    if (e?.liveUntilLedgerSeq !== undefined) out[c] = e.liveUntilLedgerSeq - res.latestLedger;
+  });
+  return out;
+}
+
 export async function readChain(s: Scenario, r: Resolved): Promise<ChainState> {
   const state: ChainState = { accounts: {}, sacs: {}, soroswap: {} };
   await Promise.all(Object.values(r.accounts).map(async (addr) => { state.accounts[addr] = await readAccount(addr); }));
@@ -67,6 +80,11 @@ export async function readChain(s: Scenario, r: Resolved): Promise<ChainState> {
     const [a, b] = p.pair.split("/").map((c) => r.assets[c]);
     state.soroswap[`${a}|${b}`] = await readSoroswapPair(a, b);
   }
+  const contracts = [
+    ...Object.entries(state.sacs).filter(([, ok]) => ok).map(([k]) => sacAddress(k)),
+    ...Object.values(state.soroswap).flatMap((p) => (p ? [p.address] : [])),
+  ];
+  state.ttl = await readTtl(contracts);
   return state;
 }
 

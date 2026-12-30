@@ -24,6 +24,8 @@ export function poolIdFor(a: AssetKey, b: AssetKey): { id: string; ordered: bool
   return { id: Buffer.from(getLiquidityPoolId("constant_product", lp.getLiquidityPoolParameters())).toString("hex"), ordered };
 }
 
+export const LEDGERS_PER_DAY = 17_280; // 5 s ledgers
+
 const close = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b), 1e-12);
 
 /** Normalise a chain offer into a book side, or null if it belongs to another pair. */
@@ -103,7 +105,16 @@ export function plan(s: Scenario, r: Resolved, chain: ChainState): Plan {
 
   for (const [code, a] of Object.entries(s.assets)) if (a.sac && !chain.sacs[r.assets[code]]) sac.push({ kind: "deploySac", asset: r.assets[code] });
 
-  return { actions: [...fund, ...trust, ...mint, ...sac, ...amm, ...cancel, ...create, ...soro], warnings };
+  // Rent: contract instances start with ~7 days of TTL on testnet. Extend the ones that exist and run low.
+  const ttl: Action[] = [];
+  const minLedgers = s.keep_alive_days * LEDGERS_PER_DAY;
+  const low = Object.entries(chain.ttl ?? {}).filter(([, left]) => left < minLedgers);
+  const archived = low.filter(([, left]) => left <= 0).map(([c]) => c);
+  const lowLive = low.filter(([, left]) => left > 0).map(([c]) => c);
+  if (archived.length) ttl.push({ kind: "extendTtl", contracts: archived, restore: true, ledgers: 2 * minLedgers });
+  if (lowLive.length) ttl.push({ kind: "extendTtl", contracts: lowLive, restore: false, ledgers: 2 * minLedgers });
+
+  return { actions: [...fund, ...trust, ...mint, ...sac, ...amm, ...cancel, ...create, ...soro, ...ttl], warnings };
 }
 
 const short = (k: AssetKey) => (k === "native" ? "XLM" : k.split(":")[0]);
@@ -119,6 +130,7 @@ export function describeAction(a: Action, r: Resolved): string {
     case "ammDeposit": return `+ AMM ${short(a.assets[0])}/${short(a.assets[1])} deposit ${a.amounts[0]} + ${a.amounts[1]} by ${who(a.account)} (pool ${a.poolId.slice(0, 8)}…)`;
     case "cancelOffer": return `- offer ${a.offer.id} by ${who(a.account)} (${a.offer.amount} ${short(a.offer.selling)} -> ${short(a.offer.buying)})`;
     case "createOffer": return `+ ${a.side} ${a.amount} ${short(a.base)} @ ${a.price} ${short(a.quote)} by ${who(a.account)}`;
+    case "extendTtl": return `~ ${a.restore ? "restore + " : ""}extend TTL of ${a.contracts.length} contract instance(s) to ${Math.round(a.ledgers / LEDGERS_PER_DAY)} days (${a.contracts.map((c) => c.slice(0, 6) + "…").join(", ")})`;
     case "soroswapAdd": return `+ Soroswap ${short(a.assets[0])}/${short(a.assets[1])} add_liquidity ${a.amounts[0]} + ${a.amounts[1]} by ${who(a.account)}`;
   }
 }
