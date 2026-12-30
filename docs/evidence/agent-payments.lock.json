@@ -1,7 +1,7 @@
 {
   "scenario": "agent-payments",
   "network": "testnet",
-  "updated": "2026-12-30T19:11:23.341Z",
+  "updated": "2026-12-30T20:11:08.955Z",
   "accounts": {
     "issuer": "GDGV47VH55K2C37BT55OKXBVE4CUYTZIE72RO34C3AQ23SVY4GICE75N",
     "agent": "GD6RSJZOPVC67JP37RHLOCDDWC6DSPKVTKSK3FNBW3RWMSGVDSZ63USU",
@@ -32,30 +32,13 @@
   "amm": [],
   "soroswap": [],
   "last_apply": {
-    "at": "2026-12-30T19:11:19.339Z",
+    "at": "2026-12-30T20:11:08.957Z",
     "txs": [
       {
-        "hash": "b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b",
-        "url": "https://stellar.expert/explorer/testnet/tx/b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b",
+        "hash": "a80ae6a0177b4be75993cad20ec291b6d8662404d44bb11638bd1c6242fa4183",
+        "url": "https://stellar.expert/explorer/testnet/tx/a80ae6a0177b4be75993cad20ec291b6d8662404d44bb11638bd1c6242fa4183",
         "summary": [
-          "+ trustline agent -> USDC",
-          "+ trustline merchant -> USDC",
-          "+ trustline maker -> USDC",
-          "+ mint 500.0000000 USDC to agent",
-          "+ mint 358.9203619 USDC to maker",
-          "+ ask 1000.0000000 XLM @ 0.1201800 USDC by maker",
-          "+ ask 1000.0000000 XLM @ 0.1203600 USDC by maker",
-          "+ ask 1000.0000000 XLM @ 0.1205400 USDC by maker",
-          "+ bid 1000.0000000 XLM @ 0.1198200 USDC by maker",
-          "+ bid 1000.0000000 XLM @ 0.1196400 USDC by maker",
-          "+ bid 1000.0000000 XLM @ 0.1194600 USDC by maker"
-        ]
-      },
-      {
-        "hash": "c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb",
-        "url": "https://stellar.expert/explorer/testnet/tx/c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb",
-        "summary": [
-          "+ deploy SAC for USDC"
+          "~ extend TTL of 1 contract instance(s) to 60 days (CBYWIF…)"
         ]
       }
     ]
