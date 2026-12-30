@@ -21,7 +21,7 @@ from one seed, so after a testnet reset `seedbed reset-recover` rebuilds the sam
 git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install                                         # Node 20+
 pnpm seedbed plan  -f examples/stablecoin-fx.yaml    # diff against testnet, read-only
-pnpm seedbed apply -f examples/stablecoin-fx.yaml    # ~30 s: 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
+pnpm seedbed apply -f examples/stablecoin-fx.yaml    # ~1 min (measured 60 s, 6 txs): 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
 pnpm seedbed apply -f examples/stablecoin-fx.yaml    # "No changes. Testnet matches examples/stablecoin-fx.yaml."
 pnpm seedbed addresses -f examples/stablecoin-fx.yaml
 ```
@@ -57,7 +57,7 @@ No changes. Testnet matches examples/agent-payments.yaml.
 More logs: [stablecoin FX via MCP](docs/evidence/mcp-client-run.txt), [lending demo](docs/evidence/cli-lending-demo.txt),
 [destroy, then reset-recover at the same addresses](docs/evidence/cli-destroy-and-reset-recover.txt),
 [a taker hits the book, apply refills it](docs/evidence/cli-book-refill.txt),
-[fresh clone + fresh seed: first apply converges, second is a no-op](docs/evidence/e2e-local-fresh-clone.txt).
+[fresh clone + fresh seed: `pnpm install` on the pinned pnpm, one apply settles stablecoin-fx, the second is a no-op](docs/evidence/e2e-fresh-clone-stablecoin-fx.txt).
 
 ## What can be seeded without admin rights
 
@@ -188,8 +188,9 @@ that must report no changes.
 - **Batching.** Classic operations go into transactions of up to 100 ops, signed by every account involved. SAC deploys,
   Soroswap calls and TTL extensions go through Soroban RPC. Every network call retries on "try again later" errors and
   rate limits.
-- **One convergence pass.** Anything that depends on a contract created in the same run, such as a new SAC's TTL, is
-  applied in a second pass, so the first `apply` already leaves nothing to do.
+- **Convergence passes.** Anything that depends on a contract created in the same run, such as the TTL of a new SAC or
+  Soroswap pair (which RPC can report a few seconds late), is applied in follow-up passes (up to 4), so the first `apply`
+  already leaves nothing to do.
 
 ## Limits
 
