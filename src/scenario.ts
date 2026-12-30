@@ -12,7 +12,7 @@ export const ScenarioSchema = z.object({
   name,
   accounts: z.array(name).min(1),
   /** Keep every contract instance seedbed manages (SACs, Soroswap pairs) alive for at least this many days. */
-  keep_alive_days: z.number().int().min(1).max(90).default(30),
+  keep_alive_days: z.number().int().min(1).max(89).default(30), // apply extends to 2x; testnet max entry TTL is ~180 days
   assets: z.record(code, z.object({
     issuer: name,
     sac: z.boolean().default(false),
@@ -64,6 +64,7 @@ export const ScenarioSchema = z.object({
       if (c !== "XLM" && s.assets[c] && !s.assets[c].sac) ctx.addIssue({ code: "custom", message: `blend needs sac: true on ${c}`, path });
     };
     if (!s.assets.USDC) ctx.addIssue({ code: "custom", message: "blend needs a USDC asset (sac: true) for the backstop's BLND:USDC comet pool", path: ["blend"] });
+    else if (s.assets.USDC.issuer !== (b.admin ?? s.accounts[0])) ctx.addIssue({ code: "custom", message: "blend.admin (default: first account) must be the USDC issuer, so it can mint backstop liquidity", path: ["blend", "admin"] });
     b.pools.forEach((p, i) => {
       p.reserves.forEach((r, j) => { sacOk(r.asset, ["blend", "pools", i, "reserves", j]); if (b.prices[r.asset] === undefined) ctx.addIssue({ code: "custom", message: `no price for ${r.asset} in blend.prices`, path: ["blend", "prices"] }); });
       // Blend rejects borrows that push utilization over max_util (#1207); presets use 95%.

@@ -86,11 +86,12 @@ function errorCode(er: any): string {
 }
 
 /** Simulate, assemble, sign and submit a Soroban tx via RPC; waits for the result. */
-export async function submitSoroban(tx: Transaction, signers: Keypair[]): Promise<{ hash: string; returnValue?: xdr.ScVal }> {
+export async function submitSoroban(tx: Transaction, signers: Keypair[], onSent: (hash: string) => void = () => {}): Promise<{ hash: string; returnValue?: xdr.ScVal }> {
   const sim = await retry(() => soroban.simulateTransaction(tx), "simulate");
   if (rpc.Api.isSimulationError(sim)) throw new Error(`simulation failed: ${sim.error}`);
   const prepared = rpc.assembleTransaction(tx, sim).build();
   for (const s of signers) prepared.sign(s);
+  onSent(Buffer.from(prepared.hash()).toString("hex"));
   const sent = await retry(async () => {
     const r = await soroban.sendTransaction(prepared);
     if (r.status === "TRY_AGAIN_LATER") throw new Error("TRY_AGAIN_LATER queue full");
@@ -122,15 +123,30 @@ export function builder(account: { accountId(): string; sequenceNumber(): string
  * Rebuilds on tx_bad_seq, which happens when an RPC node behind the load balancer lags a ledger.
  */
 export async function sendSorobanOp(signer: Keypair, op: xdr.Operation, configure?: (b: TransactionBuilder) => TransactionBuilder) {
+  const sent: string[] = [];
   for (let i = 0; ; i++) {
     const b = builder(await sourceAccount(signer.publicKey()), "1000000").addOperation(op).setTimeout(120);
     try {
-      return await submitSoroban((configure ? configure(b) : b).build(), [signer]);
+      return await submitSoroban((configure ? configure(b) : b).build(), [signer], (h) => sent.push(h));
     } catch (e: any) {
       if (i >= 3 || !/bad_seq|BadSeq/i.test(String(e?.message))) throw e;
-      const cur = await retry(() => soroban.getAccount(signer.publicKey()), "getAccount");
-      lastSeq.set(signer.publicKey(), BigInt(cur.sequenceNumber()));
       await sleep(3000);
+      // a bad_seq can follow our own earlier attempt landing (e.g. after a timeout): don't run the call twice
+      for (const h of sent) {
+        const got = await retry(() => soroban.getTransaction(h), "getTransaction");
+        if (got.status === rpc.Api.GetTransactionStatus.SUCCESS) return { hash: h, returnValue: got.returnValue };
+      }
     }
+  }
+}
+
+/** Whether a classic tx hash is in a closed ledger (successfully). */
+export async function classicLanded(hash: string): Promise<boolean> {
+  try {
+    const t = await retry(() => horizon.transactions().transaction(hash).call(), "transaction");
+    return (t as any).successful === true;
+  } catch (e: any) {
+    if (e?.response?.status === 404 || e?.name === "NotFoundError") return false;
+    throw e;
   }
 }

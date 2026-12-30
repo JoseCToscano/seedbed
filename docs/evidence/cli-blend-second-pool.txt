@@ -1,0 +1,30 @@
+$ seedbed apply -f # lending-demo plus a second pool added later
+tx 2d7fd4364b56528390e57f1938332bd2461a9f89379be111cb356c33e8a59977  https://stellar.expert/explorer/testnet/tx/2d7fd4364b56528390e57f1938332bd2461a9f89379be111cb356c33e8a59977
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: comet join_pool
+tx 22fd586666878c6b17fc73ddd074d881c788fd1544727475b3a6c3bacdf0957f  https://stellar.expert/explorer/testnet/tx/22fd586666878c6b17fc73ddd074d881c788fd1544727475b3a6c3bacdf0957f
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: deploy pool second
+tx fbc6c7699f3b5827d22ca0f11b544c9c79c9947be6c954bbb87bf19fe89dedad  https://stellar.expert/explorer/testnet/tx/fbc6c7699f3b5827d22ca0f11b544c9c79c9947be6c954bbb87bf19fe89dedad
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve second#0
+tx 8759d30f11c4876d419aad5db81d49f62a2b0740e2216b27bb71f1bd13fc5953  https://stellar.expert/explorer/testnet/tx/8759d30f11c4876d419aad5db81d49f62a2b0740e2216b27bb71f1bd13fc5953
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: set_reserve second#0
+tx 843f1faf9f03177313b438714dc8b9502cbf2497bf3aef20bee87657c833e2e5  https://stellar.expert/explorer/testnet/tx/843f1faf9f03177313b438714dc8b9502cbf2497bf3aef20bee87657c833e2e5
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve second#1
+tx 0e0ab7116d7bd07621e38e1fc560bc6bf5925628a05a5bf71375e9a2d2f70424  https://stellar.expert/explorer/testnet/tx/0e0ab7116d7bd07621e38e1fc560bc6bf5925628a05a5bf71375e9a2d2f70424
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: set_reserve second#1
+tx a37082d318b4cb8136f48000b6acd3910d0003da863c98276b0923237f696bee  https://stellar.expert/explorer/testnet/tx/a37082d318b4cb8136f48000b6acd3910d0003da863c98276b0923237f696bee
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: backstop deposit for second
+tx 05a788795e95b60d7c24b9b42c3f0b2bb282e1060ac703b79cfa17d433152c76  https://stellar.expert/explorer/testnet/tx/05a788795e95b60d7c24b9b42c3f0b2bb282e1060ac703b79cfa17d433152c76
+    + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate
+        blend: set_status(0) second
+
+Applied 1 change(s) in 8 transaction(s).
+
+$ seedbed plan -f lending-demo-2pools.yaml
+No changes. Testnet matches docs/evidence/lending-demo-2pools.yaml.

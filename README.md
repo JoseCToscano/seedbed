@@ -25,7 +25,8 @@ pnpm seedbed apply -f examples/stablecoin-fx.yaml    # "No changes. Testnet matc
 pnpm seedbed addresses -f examples/stablecoin-fx.yaml
 ```
 
-Your seed is created at `.seedbed/seed` (git-ignored). Run `seedbed env` to write the wallets' secret keys to
+Your seed is created at `.seedbed/seed` (git-ignored) in the directory you run from (`--seed-dir` or `SEEDBED_SEED`
+override it). Seedbed refuses to run if a scenario's lock file was written with a different seed. Run `seedbed env` to write the wallets' secret keys to
 `.seedbed/<scenario>.env` for your tests. Seedbed never prints secrets.
 
 ## A real run
@@ -69,7 +70,7 @@ transaction):
 | SDEX order books | `books:` | mid, spread, levels, step, depth, flat or linear shape |
 | Classic AMM pools | `amm:` | `liquidityPoolDeposit` |
 | Soroswap pairs | `soroswap:` | via the testnet router's `add_liquidity` |
-| Contract rent | `keep_alive_days:` | SAC instances start with ~7 days of TTL; apply extends them (and restores archived ones) |
+| Contract rent | `keep_alive_days:` | SAC instances start with ~7 days of TTL; apply extends the instances of SACs, Soroswap pairs and the Blend stack (and restores archived ones). Contract storage entries such as Blend positions are extended by the contracts themselves when used |
 | Blend v2 lending pools | `blend:` | the shared deployment can't activate a new pool without Blend's own BLND:USDC backstop ([S01](docs/spikes/S01-permissionless-defi.md)). Seedbed deploys a private stack instead: comet backstop token, emitter, backstop, pool factory, mock oracle, then the pool, reserves, backstop deposit, `set_status(0)`, supply and borrow ([S02](docs/spikes/S02-own-blend-stack.md), [run log](docs/evidence/cli-lending-demo-blend.txt)) |
 
 ## seedbed.yaml
@@ -115,7 +116,9 @@ blend:
 
 Seedbed issues a `BLND` look-alike, seeds an 80/20 BLND:USDC comet pool (1,000,000 BLND + 25,000 USDC by default,
 well above Blend's backstop threshold), and derives every contract address from your seed. That includes the pool,
-which the factory deploys with `keccak256(salt || admin)`. After a reset, the stack comes back at the same addresses.
+which the factory deploys with `keccak256(salt || admin)`. After a reset, the stack comes back at the same addresses,
+provided Blend has re-uploaded the same wasm to the new testnet. Pools added later get their own backstop liquidity
+([run log](docs/evidence/cli-blend-second-pool.txt)). The blend admin (default: the first account) must be the USDC issuer.
 The full example is [`examples/lending-demo.yaml`](examples/lending-demo.yaml): pool status 0 (active), the lender
 supplied 20,000 USDC, and the borrower posted 1 BTC and borrowed 10,000 USDC.
 

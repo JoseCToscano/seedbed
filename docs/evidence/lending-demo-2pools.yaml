@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schema/seedbed.schema.json
+# Lending demo: an active Blend v2 pool you can borrow from, on testnet, with no admin rights on anything shared.
+# Seedbed deploys a private Blend stack (comet BLND:USDC backstop, emitter, backstop, pool factory, mock oracle)
+# from the wasm Blend already uploaded to testnet, issues look-alike USDC, BTC and BLND, and seeds positions.
+# It also prices BTC on three venues (SDEX book, classic AMM, Soroswap) for a lending UI or oracle adapter.
+version: 1
+name: lending-demo
+accounts: [issuer, maker, lender, borrower]
+assets:
+  USDC: { issuer: issuer, sac: true, distribute: { lender: 50000 } }
+  BTC: { issuer: issuer, sac: true, distribute: { borrower: 2 } }
+books:
+  - { pair: BTC/USDC, maker: maker, mid: 95000, spread_bps: 10, levels: 4, step_bps: 5, depth: 1, shape: linear }
+amm:
+  - { pair: XLM/USDC, provider: maker, amounts: [3000, 360] }
+soroswap:
+  - { pair: BTC/USDC, provider: maker, amounts: [0.5, 47500] }
+blend:
+  prices: { USDC: 1, BTC: 95000, XLM: 0.12 }   # mock oracle, USD per token; refreshed by apply when older than 12 h
+  pools:
+    - name: main
+      reserves:
+        - { asset: USDC, preset: stable }
+        - { asset: BTC, preset: volatile }
+        - { asset: XLM, preset: volatile }
+      positions:
+        - { account: lender, supply: { USDC: 20000 } }
+        - { account: borrower, collateral: { BTC: 1 }, borrow: { USDC: 10000 } }
+    - name: second
+      reserves:
+        - { asset: USDC, preset: stable }
+        - { asset: XLM, preset: volatile }

@@ -66,6 +66,14 @@ export function buildLock(ctx: Ctx, chain: ChainState, txs: TxRecord[] | null, p
   };
 }
 
+/** Refuse to touch a scenario whose lock was written with a different seed (e.g. run from another directory). */
+export function checkLock(ctx: Ctx, lockPath: string) {
+  const lock = readLock(lockPath);
+  if (!lock || lock.scenario !== ctx.scenario.name) return;
+  const diff = Object.entries(ctx.resolved.accounts).filter(([n, a]) => lock.accounts[n] && lock.accounts[n] !== a).map(([n]) => n);
+  if (diff.length) throw new Error(`${lockPath} lists different addresses for ${diff.join(", ")}: this seed is not the one that built it. Run from the same directory, pass --seed-dir, or set SEEDBED_SEED.`);
+}
+
 export const readLock = (path: string): Lock | undefined => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
 
 export async function applyFor(ctx: Ctx, lockPath: string | null, onTx?: (t: TxRecord) => void) {

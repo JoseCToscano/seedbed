@@ -28,6 +28,7 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
 
   /** A scenario comes from inline YAML, a saved name, or an example name. */
   function scenarioFrom(a: { yaml?: string; name?: string }): { s: Scenario; file: string } {
+    if (a.name !== undefined && !/^[a-z][a-z0-9_-]{0,31}$/.test(a.name)) throw new Error("name must be lowercase letters, digits, - or _ (max 32)");
     if (a.yaml) { const s = parseScenario(a.yaml); return { s, file: save(s) }; }
     if (a.name) {
       for (const dir of [SCENARIOS, EXAMPLES]) {
@@ -131,7 +132,7 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
 
   server.registerTool("seedbed_addresses", {
     description: "Addresses and contract ids from a scenario's lock file (after apply).",
-    inputSchema: { name: z.string() },
+    inputSchema: { name: z.string().regex(/^[a-z][a-z0-9_-]{0,31}$/) },
     annotations: { readOnlyHint: true },
   }, async ({ name }) => {
     const lock = readLock(join(SCENARIOS, `${name}.lock.json`));
@@ -140,7 +141,7 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
 
   server.registerTool("seedbed_write_env", {
     description: "Write the scenario's account keypairs to a local .env file (mode 600) for test code. Returns only the file path, never the secrets.",
-    inputSchema: { name: z.string() },
+    inputSchema: { name: z.string().regex(/^[a-z][a-z0-9_-]{0,31}$/) },
   }, async ({ name }) => {
     try { const { s } = scenarioFrom({ name }); return text({ path: writeEnvFile(context(s, HOME), join(HOME, `${s.name}.env`)) }); } catch (e) { return fail(e); }
   });

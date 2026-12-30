@@ -17,9 +17,15 @@ export function loadSeed(dir = ".seedbed"): Buffer {
   const file = join(dir, "seed");
   if (!existsSync(file)) {
     mkdirSync(dir, { recursive: true });
-    writeFileSync(file, randomBytes(32).toString("hex"), { mode: 0o600 });
+    try {
+      writeFileSync(file, randomBytes(32).toString("hex"), { mode: 0o600, flag: "wx" }); // never overwrite a seed another process just wrote
+    } catch (e: any) {
+      if (e?.code !== "EEXIST") throw e;
+    }
   }
-  return Buffer.from(readFileSync(file, "utf8").trim(), "hex");
+  const hex = readFileSync(file, "utf8").trim();
+  if (!/^[0-9a-f]{64}$/i.test(hex)) throw new Error(`${file} is not a 64-hex seed; refusing to derive keys from it`);
+  return Buffer.from(hex, "hex");
 }
 
 export function deriveKeypair(seed: Buffer, scenario: string, account: string): Keypair {

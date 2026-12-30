@@ -24,8 +24,15 @@ export async function readAccount(addr: string): Promise<ChainAccount | undefine
   }
   const balances: Record<AssetKey, string> = {};
   for (const b of acct.balances) balances[keyOf(b)] = b.balance;
-  const page = await retry(() => horizon.offers().forAccount(addr).limit(200).call(), "offers");
-  const offers = page.records.map((o: any) => ({ id: String(o.id), selling: keyOf(o.selling), buying: keyOf(o.buying), amount: o.amount, price_n: o.price_r.n, price_d: o.price_r.d }));
+  const records: any[] = [];
+  let page = await retry(() => horizon.offers().forAccount(addr).limit(200).call(), "offers");
+  while (page.records.length) {
+    records.push(...page.records);
+    if (page.records.length < 200) break;
+    const p = page;
+    page = await retry(() => p.next(), "offers next");
+  }
+  const offers = records.map((o: any) => ({ id: String(o.id), selling: keyOf(o.selling), buying: keyOf(o.buying), amount: o.amount, price_n: o.price_r.n, price_d: o.price_r.d }));
   return { balances, offers };
 }
 
@@ -43,8 +50,13 @@ async function sacDeployed(k: AssetKey): Promise<boolean> {
 export async function readContract(contract: string, method: string, args: xdr.ScVal[] = []): Promise<unknown> {
   const tx = builder(new Account(Keypair.random().publicKey(), "0")).addOperation(new Contract(contract).call(method, ...args)).setTimeout(60).build();
   const sim = await retry(() => soroban.simulateTransaction(tx), "simulate");
-  if (rpc.Api.isSimulationError(sim)) throw new Error(sim.error);
+  if (rpc.Api.isSimulationError(sim)) throw Object.assign(new Error(sim.error), { simulation: true });
   return sim.result ? scValToNative(sim.result.retval) : undefined;
+}
+
+/** Contract call that returns undefined when the contract itself errors (e.g. not initialised); network errors still throw. */
+export async function readContractOpt(contract: string, method: string, args: xdr.ScVal[] = []): Promise<unknown> {
+  try { return await readContract(contract, method, args); } catch (e: any) { if (e?.simulation) return undefined; throw e; }
 }
 
 export async function readSoroswapPair(a: AssetKey, b: AssetKey) {
@@ -52,7 +64,7 @@ export async function readSoroswapPair(a: AssetKey, b: AssetKey) {
   try {
     pair = (await readContract(SOROSWAP_TESTNET.factory, "get_pair", [new Address(sacAddress(a)).toScVal(), new Address(sacAddress(b)).toScVal()])) as string;
   } catch (e: any) {
-    if (/HostError|Error\(Contract/.test(String(e?.message ?? e))) return undefined; // pair does not exist
+    if (e?.simulation) return undefined; // pair does not exist
     throw e;
   }
   const res = (await readContract(pair, "get_reserves")) as bigint[];
@@ -72,7 +84,7 @@ export async function readTtl(contracts: string[]): Promise<Record<string, numbe
   return out;
 }
 
-const opt = async (c: string, m: string, args: xdr.ScVal[] = []) => { try { return await readContract(c, m, args); } catch { return undefined; } };
+const opt = readContractOpt;
 
 export async function readBlend(s: Scenario, r: Resolved): Promise<BlendState> {
   const { oracleAsset } = await import("./blend.js");

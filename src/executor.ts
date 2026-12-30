@@ -1,14 +1,15 @@
 import { Keypair, Operation, SorobanDataBuilder, LiquidityPoolAsset, LiquidityPoolFeeV18, Contract, Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import type { Action, Resolved } from "./types.js";
-import { builder, friendbot, sourceAccount, submitClassic, sendSorobanOp } from "./net.js";
+import { builder, classicLanded, friendbot, sourceAccount, submitClassic, sendSorobanOp } from "./net.js";
 import { toAsset, poolIdFor, describeAction } from "./planner.js";
 import { sacAddress, SOROSWAP_TESTNET } from "./chain.js";
 import { toStroops } from "./amount.js";
-import { ensureBlendStack, ensureOracle, ensurePool, seedBlendPool, REQUEST, STABLE_RESERVE, VOLATILE_RESERVE } from "./blend.js";
+import { joinComet, ensureBlendStack, ensureOracle, ensurePool, seedBlendPool, REQUEST, STABLE_RESERVE, VOLATILE_RESERVE } from "./blend.js";
 
 export interface TxRecord { hash: string; kind: "friendbot" | "classic" | "soroban"; summary: string[] }
 
 const MAX_OPS = 100;
+const MAX_SIGNERS = 20; // protocol limit on signatures per transaction envelope
 
 function classicOps(a: Action): xdr.Operation[] {
   switch (a.kind) {
@@ -65,13 +66,15 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
       const tx = b.setTimeout(120).build();
       tx.sign(kp(feePayer));
       for (const s of batch.signers) if (s !== feePayer) tx.sign(kp(s));
+      const hash = Buffer.from(tx.hash()).toString("hex");
       try {
         rec({ hash: await submitClassic(tx), kind: "classic", summary: batch.summary });
         break;
       } catch (e: any) {
-        // a lagging node can hand out a stale sequence number; rebuild and resubmit
         if (i >= 3 || !/tx_bad_seq/.test(String(e?.message))) throw e;
         await new Promise((r) => setTimeout(r, 3000));
+        // bad_seq after a timeout can mean our own earlier attempt landed: never resubmit a batch that already applied
+        if (await classicLanded(hash)) { rec({ hash, kind: "classic", summary: batch.summary }); break; }
       }
     }
     batch = { ops: [], signers: new Set(), summary: [] };
@@ -79,7 +82,8 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
   for (const a of actions) {
     const ops = classicOps(a);
     if (!ops.length) continue;
-    if (batch.ops.length + ops.length > MAX_OPS) await flush();
+    const signers = new Set([...batch.signers, ...signersOf(a), feePayer]);
+    if (batch.ops.length + ops.length > MAX_OPS || signers.size > MAX_SIGNERS) await flush();
     batch.ops.push(...ops);
     signersOf(a).forEach((s) => batch.signers.add(s));
     batch.summary.push(describeAction(a, r));
@@ -110,7 +114,6 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
   }
   // Private Blend stack: each ensure* step re-checks the chain, so a half-finished run resumes where it stopped.
   const blendLog = (summary: string[]) => (step: string, hash: string) => rec({ hash, kind: "soroban", summary: [...summary, `    ${step}`] });
-  let deposits = actions.filter((a) => a.kind === "blendPool" && a.deposit).length;
   for (const a of actions) {
     if (!a.kind.startsWith("blend")) continue;
     if (!r.blend) throw new Error("blend actions need resolved blend addresses");
@@ -120,12 +123,14 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
     } else if (a.kind === "blendOracle") {
       await ensureOracle(kp(a.admin), r.blend, Object.fromEntries(Object.entries(a.prices).map(([k, p]) => [k, toStroops(p)])), blendLog(head));
     } else if (a.kind === "blendPool") {
-      // split the admin's comet LP evenly across the pools that still need a backstop deposit
+      // each pool gets its own comet LP: the first pool takes what init minted, later pools mint 100 LP more via join_pool
       let deposit: bigint | null = null;
       if (a.deposit) {
         const { readContract } = await import("./chain.js");
-        const bal = (await readContract(r.blend.comet, "balance", [new Address(a.admin).toScVal()])) as bigint;
-        deposit = bal / BigInt(deposits--);
+        const blend = r.blend;
+        const lp = async () => (await readContract(blend.comet, "balance", [new Address(a.admin).toScVal()])) as bigint;
+        if ((await lp()) === 0n) await joinComet(kp(a.admin), r.blend, 100n * 10_000_000n, blendLog(head));
+        deposit = await lp();
       }
       await ensurePool(kp(a.admin), r.blend, a.name, {
         reserves: a.reserves.map((x) => ({ asset: x.asset, config: x.preset === "stable" ? STABLE_RESERVE : VOLATILE_RESERVE })),

@@ -5,7 +5,7 @@ import { Address, Contract, Keypair, Operation, StrKey, hash, nativeToScVal, scV
 import { randomBytes } from "node:crypto";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { sendSorobanOp, soroban, TESTNET } from "./net.js";
-import { readContract } from "./chain.js";
+import { readContract, readContractOpt } from "./chain.js";
 
 /** Wasm hashes uploaded to testnet by Blend (blend-capital/blend-utils testnet.contracts.json). */
 export const BLEND_TESTNET_WASM = {
@@ -106,7 +106,7 @@ async function exists(contract: string): Promise<boolean> {
   return r.entries.length > 0;
 }
 const salt = (a: BlendAddrs, part: string) => Buffer.from(a.salts[part], "hex");
-const tryRead = async (c: string, m: string, args: xdr.ScVal[] = []) => { try { return await readContract(c, m, args); } catch { return undefined; } };
+const tryRead = readContractOpt;
 
 /**
  * Deploys whatever is missing of: comet (BLND/USDC 80/20, controller = admin), emitter, pool factory, backstop.
@@ -159,7 +159,7 @@ export async function ensurePool(admin: Keypair, a: BlendAddrs, name: string, op
 }) {
   const me = admin.publicKey(), pool = a.pools[name], log = opts.log;
   if (!(await exists(pool))) {
-    const d = await invoke(admin, a.factory, "deploy", [addr(me), nativeToScVal(name), xdr.ScVal.scvBytes(salt(a, `pool:${name}`)), addr(a.oracle), u32(1_000_000), u32(4), i128(0n)]);
+    const d = await invoke(admin, a.factory, "deploy", [addr(me), nativeToScVal(name), xdr.ScVal.scvBytes(salt(a, `pool:${name}`)), addr(a.oracle), u32(1_000_000), u32(Math.min(60, Math.max(4, 2 * opts.reserves.length))), i128(0n)]);
     const got = scValToNative(d.returnValue!) as string;
     if (got !== pool) throw new Error(`pool address mismatch: got ${got}, precomputed ${pool}`);
     log(`blend: deploy pool ${name}`, d.hash);
@@ -177,6 +177,12 @@ export async function ensurePool(admin: Keypair, a: BlendAddrs, name: string, op
     log(`blend: backstop deposit for ${name}`, (await invoke(admin, a.backstop, "deposit", [addr(me), addr(pool), i128(lp)])).hash);
   }
   if (opts.activate) log(`blend: set_status(0) ${name}`, (await invoke(admin, pool, "set_status", [u32(0)])).hash);
+}
+
+/** Mint `lp` comet LP tokens to the admin (who must be able to pay BLND and USDC, e.g. as their issuer). */
+export async function joinComet(admin: Keypair, a: BlendAddrs, lp: bigint, log: TxLog) {
+  const max = i128(2n ** 100n); // the admin issues both tokens, so no practical cap is needed
+  log("blend: comet join_pool", (await invoke(admin, a.comet, "join_pool", [i128(lp), xdr.ScVal.scvVec([max, max]), addr(admin.publicKey())])).hash);
 }
 
 /** One pool `submit` for a user (supply, collateral, borrow, ...). The user signs and must hold the assets. */
