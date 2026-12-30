@@ -1,0 +1,19 @@
+# Uses this repo's own GitHub Action against public Stellar testnet: apply a scenario, then prove a second apply is a no-op.
+name: e2e-testnet
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  agent-payments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: seed
+        uses: ./
+        with: { scenario: examples/agent-payments.yaml }
+      - name: Addresses from the action output
+        env: { ADDRESSES: "${{ steps.seed.outputs.addresses }}" }
+        run: echo "$ADDRESSES" | node -e 'const l=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(l.accounts);if(!l.assets.USDC.sac)process.exit(1)'
+      - name: Second apply is a no-op
+        run: node dist/cli.js apply -f examples/agent-payments.yaml | tee out.txt && grep -q "No changes" out.txt

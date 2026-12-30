@@ -29,5 +29,13 @@
     "tsx": "4.23.18",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
-  }
+  },
+  "packageManager": "pnpm@12.16.1",
+  "files": [
+    "dist",
+    "examples",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ]
 }
