@@ -4,9 +4,10 @@
 `seedbed.yaml`; `seedbed apply` builds them on testnet, and running it again changes nothing. An MCP server gives agents
 the same operations.
 
-> **The problem.** Builders in the hackathon chat keep losing hours to testnet setup: EURC is hard to get, Circle USDC is
-> missing from the Blend testnet pools, a Blend backstop needs about 245k testnet BLND, and testnet resets or expired
-> contract rent break demos the night before judging.
+> **The problem.** Testnet setup keeps blocking builders. From the Stellar Hacks Telegram group (paraphrased):
+> EURC is hard to get on testnet (#13158); Circle's USDC is missing from the Blend v2.1 testnet pools (#13512);
+> backstopping a Blend pool takes about 245k testnet BLND (#13568); testnet state and rent spikes break demos (#12711).
+> Someone suggested an agent-built harness for issuers, trustlines, order books and pools (#13169). Seedbed is that harness.
 
 Seedbed creates your own testnet versions of those assets (your issuer, any code: `USDC`, `EURC`, `BTC`), funds wallets,
 lays out a real SDEX order book around a mid price, and seeds classic AMM and Soroswap pools. It can also deploy a

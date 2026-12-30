@@ -21,7 +21,8 @@ Every claim below is backed by a real testnet transaction.
 
 A Blend v2 pool only goes active when its backstop holds enough BLND:USDC comet LP tokens. On the shared testnet
 deployment those come from Blend's own BLND and USDC contracts, whose admins are not us. That matches the pain reported in
-the hackathon chat (~245k testnet BLND for a backstop). There is no permissionless way around it on the shared deployment.
+the Stellar Hacks Telegram group (message #13568: a backstop needs about 245k testnet BLND; #13512: Circle USDC is missing
+from the Blend v2.1 testnet pools). There is no permissionless way around it on the shared deployment.
 
 ## Decision
 

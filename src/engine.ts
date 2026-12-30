@@ -76,20 +76,32 @@ export function checkLock(ctx: Ctx, lockPath: string) {
 
 export const readLock = (path: string): Lock | undefined => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
 
-export async function applyFor(ctx: Ctx, lockPath: string | null, onTx?: (t: TxRecord) => void) {
-  const before = await planFor(ctx);
-  const feePayer = ctx.resolved.accounts[ctx.scenario.accounts[0]];
-  const txs = before.plan.actions.length ? await execute(before.plan.actions, ctx.resolved, ctx.keys, feePayer, onTx) : [];
-  let after = await planFor(ctx);
-  // One convergence pass for actions that depend on contracts created above (e.g. TTL of a new SAC or pair).
-  if (txs.length && after.plan.actions.length) {
-    txs.push(...(await execute(after.plan.actions, ctx.resolved, ctx.keys, feePayer, onTx)));
-    before.lines.push(...after.lines);
-    after = await planFor(ctx);
+/**
+ * Plan -> execute until nothing is left (bounded). Later passes pick up work that depends on what earlier passes created,
+ * e.g. the TTL of a new SAC or Soroswap pair, which RPC may only report a few seconds after creation.
+ */
+export async function converge<P extends { plan: Plan; lines: string[] }, T>(
+  planOnce: () => Promise<P>, run: (actions: Plan["actions"]) => Promise<T[]>, opts: { maxPasses?: number; settleMs?: number } = {},
+): Promise<{ first: P; last: P; applied: string[]; txs: T[] }> {
+  const max = opts.maxPasses ?? 4;
+  const first = await planOnce();
+  let last = first;
+  const applied: string[] = [], txs: T[] = [];
+  for (let pass = 0; pass < max && last.plan.actions.length; pass++) {
+    txs.push(...(await run(last.plan.actions)));
+    applied.push(...last.lines);
+    if (opts.settleMs) await new Promise((r) => setTimeout(r, opts.settleMs));
+    last = await planOnce();
   }
-  const lock = buildLock(ctx, after.chain, txs.length ? txs : null, lockPath ? readLock(lockPath) : undefined);
+  return { first, last, applied, txs };
+}
+
+export async function applyFor(ctx: Ctx, lockPath: string | null, onTx?: (t: TxRecord) => void) {
+  const feePayer = ctx.resolved.accounts[ctx.scenario.accounts[0]];
+  const { first, last, applied, txs } = await converge(() => planFor(ctx), (actions) => execute(actions, ctx.resolved, ctx.keys, feePayer, onTx), { settleMs: 3000 });
+  const lock = buildLock(ctx, last.chain, txs.length ? txs : null, lockPath ? readLock(lockPath) : undefined);
   if (lockPath) writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
-  return { applied: before.lines, warnings: before.plan.warnings, txs, remaining: after.lines, lock };
+  return { applied, warnings: first.plan.warnings, txs, remaining: last.lines, lock };
 }
 
 /** Write secret keys for local test code. Returns the path; never prints secrets. */

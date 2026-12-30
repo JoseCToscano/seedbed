@@ -180,7 +180,7 @@ footer p{margin:0}
   <p class="lede" style="margin-top:1.4rem">Describe the assets, wallets, order books and pools your app needs in one file.
     <code>seedbed apply</code> builds them on testnet. Run it again and nothing changes.</p>
   <div class="problem">
-    <p><strong>The problem:</strong> EURC is hard to get, Circle USDC is missing from the Blend testnet pools, and a Blend backstop needs about 245k testnet BLND.
+    <p><strong>The problem</strong> (Stellar Hacks Telegram, paraphrased): EURC is hard to get on testnet (#13158), Circle USDC is missing from the Blend v2.1 testnet pools (#13512), a Blend backstop needs about 245k testnet BLND (#13568), and testnet state and rent spikes break demos (#12711). One builder asked for exactly this harness (#13169).
     Testnet resets and expired contract rent break demos the night before judging.</p>
   </div>
   <div class="cta">
@@ -288,7 +288,7 @@ Lock: examples/agent-payments.lock.json
           <tr><th scope="row">SDEX order books</th><td><code>books:</code></td><td>mid, spread, levels, step, depth, flat or linear shape</td></tr>
           <tr><th scope="row">Classic AMM pools</th><td><code>amm:</code></td><td><code>liquidityPoolDeposit</code></td></tr>
           <tr><th scope="row">Soroswap pairs</th><td><code>soroswap:</code></td><td>via the testnet router's <code>add_liquidity</code></td></tr>
-          <tr><th scope="row">Contract rent</th><td><code>keep_alive_days:</code></td><td>SAC instances start with ~7 days of TTL; apply extends them and restores archived ones</td></tr>
+          <tr><th scope="row">Contract rent</th><td><code>keep_alive_days:</code></td><td>SAC instances start with ~7 days of TTL; apply extends the instances of SACs, Soroswap pairs and the Blend stack, and restores archived ones</td></tr>
           <tr class="hl"><th scope="row">Blend v2 lending pools</th><td><code>blend:</code></td><td>a private stack: comet backstop token, emitter, backstop, pool factory, mock oracle, then the pool, reserves, backstop deposit, activation, supply and borrow</td></tr>
         </tbody>
       </table>
@@ -334,7 +334,7 @@ Lock: examples/agent-payments.lock.json
     <div>
       <p style="margin-top:0">Every wallet key is <code>sha256(seed | scenario | account)</code>, so asset ids and SAC addresses stay the same on any machine.
         Blend contracts are derived from the seed too. After a testnet reset, <code>seedbed reset-recover</code> rebuilds the economy <strong>at the same addresses</strong>.</p>
-      <p><code>keep_alive_days</code> keeps contract rent paid: each <code>apply</code> extends SAC and pair TTLs and restores archived instances.</p>
+      <p><code>keep_alive_days</code> keeps contract rent paid: each <code>apply</code> extends the TTLs of SACs, Soroswap pairs and the Blend stack, and restores archived instances.</p>
     </div>
   </div>
 </section>
@@ -347,6 +347,7 @@ Lock: examples/agent-payments.lock.json
       (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/mcp-client-run.txt">run log</a>).</p>
     <ul class="tools">
       <li><code>seedbed_market</code><p>"EURC/USDC at 1.08 with 10k depth": issues the assets, funds issuer/maker/trader, places the book, optional AMM and Soroswap.</p></li>
+      <li><code>seedbed_lending_pool</code><p>"An active Blend pool where I can borrow USDC against XLM": private Blend stack, reserves, backstop, lender and borrower positions, with progress per transaction.</p></li>
       <li><code>seedbed_wallets</code><p>Funded payer/payee wallets holding an asset with its SAC, for payment and agent tests.</p></li>
       <li><code>seedbed_plan / seedbed_apply</code><p>Any scenario, inline YAML or by name.</p></li>
       <li><code>seedbed_list_scenarios, seedbed_addresses</code><p>Bundled examples, saved scenarios, lock files.</p></li>

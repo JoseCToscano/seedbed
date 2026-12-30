@@ -1,4 +1,5 @@
-# Uses this repo's own GitHub Action against public Stellar testnet: apply a scenario, then prove a second apply is a no-op.
+# Uses this repo's own GitHub Action against public Stellar testnet: apply each scenario with a fresh seed,
+# then prove a second apply is a no-op.
 name: e2e-testnet
 on:
   push: { branches: [main] }
@@ -6,15 +7,19 @@ on:
 permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
 jobs:
-  agent-payments:
+  scenario:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [examples/agent-payments.yaml, examples/stablecoin-fx.yaml]
     steps:
       - uses: actions/checkout@v4
       - id: seed
         uses: ./
-        with: { scenario: examples/agent-payments.yaml }
+        with: { scenario: "${{ matrix.scenario }}" }
       - name: Addresses from the action output
         env: { ADDRESSES: "${{ steps.seed.outputs.addresses }}" }
         run: echo "$ADDRESSES" | node -e 'const l=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(l.accounts);if(!l.assets.USDC.sac)process.exit(1)'
       - name: Second apply is a no-op
-        run: node dist/cli.js apply -f examples/agent-payments.yaml | tee out.txt && grep -q "No changes" out.txt
+        run: node dist/cli.js apply -f "${{ matrix.scenario }}" | tee out.txt && grep -q "No changes" out.txt
