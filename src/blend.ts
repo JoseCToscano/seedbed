@@ -4,7 +4,7 @@
 import { Address, Contract, Keypair, Operation, StrKey, hash, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { randomBytes } from "node:crypto";
 import { keccak_256 } from "@noble/hashes/sha3.js";
-import { builder, soroban, submitSoroban, TESTNET } from "./net.js";
+import { sendSorobanOp, soroban, TESTNET } from "./net.js";
 import { readContract } from "./chain.js";
 
 /** Wasm hashes uploaded to testnet by Blend (blend-capital/blend-utils testnet.contracts.json). */
@@ -65,10 +65,7 @@ export function contractIdFor(deployer: string, salt: Buffer): string {
   return StrKey.encodeContract(Buffer.from(hash(preimage.toXDR())));
 }
 
-async function send(signer: Keypair, op: xdr.Operation) {
-  const acct = await soroban.getAccount(signer.publicKey());
-  return submitSoroban(builder(acct, "1000000").addOperation(op).setTimeout(120).build(), [signer]);
-}
+const send = (signer: Keypair, op: xdr.Operation) => sendSorobanOp(signer, op);
 export const invoke = (signer: Keypair, contract: string, method: string, args: xdr.ScVal[] = []) =>
   send(signer, new Contract(contract).call(method, ...args));
 

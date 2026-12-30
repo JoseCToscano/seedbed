@@ -1,4 +1,4 @@
-import { Horizon, rpc, Keypair, TransactionBuilder, Networks, Transaction, FeeBumpTransaction, xdr } from "@stellar/stellar-sdk";
+import { Account, Horizon, rpc, Keypair, TransactionBuilder, Networks, Transaction, FeeBumpTransaction, xdr } from "@stellar/stellar-sdk";
 
 export const TESTNET = {
   horizonUrl: process.env.SEEDBED_HORIZON_URL ?? "https://horizon-testnet.stellar.org",
@@ -43,11 +43,26 @@ export async function friendbot(publicKey: string): Promise<void> {
   }, "friendbot");
 }
 
+// RPC and Horizon nodes behind a load balancer can lag a ledger behind; remember the last sequence we used per source.
+const lastSeq = new Map<string, bigint>();
+const remember = (tx: Transaction | FeeBumpTransaction) => {
+  const inner = "innerTransaction" in tx ? tx.innerTransaction : tx;
+  lastSeq.set(inner.source, BigInt(inner.sequence));
+};
+
+/** Account for building a tx, with a sequence number that is never behind what we already submitted. */
+export async function sourceAccount(addr: string): Promise<Account> {
+  const a = await retry(() => soroban.getAccount(addr), "getAccount");
+  const chain = BigInt(a.sequenceNumber()), known = lastSeq.get(addr) ?? 0n;
+  return new Account(addr, (known > chain ? known : chain).toString());
+}
+
 /** Submit a classic tx via Horizon. Returns the tx hash. */
 export async function submitClassic(tx: Transaction | FeeBumpTransaction): Promise<string> {
   return retry(async () => {
     try {
       const res = await horizon.submitTransaction(tx);
+      remember(tx);
       return res.hash;
     } catch (e: any) {
       const codes = e?.response?.data?.extras?.result_codes;
@@ -59,6 +74,17 @@ export async function submitClassic(tx: Transaction | FeeBumpTransaction): Promi
   }, "submitClassic");
 }
 
+function errorCode(er: any): string {
+  try {
+    const res = typeof er?.result === "function" ? er.result() : er?.result;
+    if (typeof res?.type === "string") return res.type; // stellar-sdk 17 plain-object XDR, e.g. "tx_bad_seq"
+    const sw = typeof res?.switch === "function" ? res.switch() : res?.switch;
+    return sw?.name ?? (er?.toXDR ? er.toXDR("base64") : JSON.stringify(er));
+  } catch {
+    return "unknown";
+  }
+}
+
 /** Simulate, assemble, sign and submit a Soroban tx via RPC; waits for the result. */
 export async function submitSoroban(tx: Transaction, signers: Keypair[]): Promise<{ hash: string; returnValue?: xdr.ScVal }> {
   const sim = await retry(() => soroban.simulateTransaction(tx), "simulate");
@@ -68,12 +94,12 @@ export async function submitSoroban(tx: Transaction, signers: Keypair[]): Promis
   const sent = await retry(async () => {
     const r = await soroban.sendTransaction(prepared);
     if (r.status === "TRY_AGAIN_LATER") throw new Error("TRY_AGAIN_LATER queue full");
-    if (r.status === "ERROR") throw new Error(`send failed: ${(r.errorResult as any)?.result()?.switch()?.name ?? "unknown"}`);
+    if (r.status === "ERROR") throw new Error(`send failed: ${errorCode(r.errorResult)}`);
     return r;
   }, "sendTransaction");
   for (let i = 0; i < 60; i++) {
     const got = await retry(() => soroban.getTransaction(sent.hash), "getTransaction");
-    if (got.status === rpc.Api.GetTransactionStatus.SUCCESS) return { hash: sent.hash, returnValue: got.returnValue };
+    if (got.status === rpc.Api.GetTransactionStatus.SUCCESS) { remember(prepared); return { hash: sent.hash, returnValue: got.returnValue }; }
     if (got.status === rpc.Api.GetTransactionStatus.FAILED) throw new Error(`soroban tx ${sent.hash} failed`);
     await sleep(1000);
   }
@@ -89,4 +115,22 @@ export async function simulateRead(tx: Transaction): Promise<xdr.ScVal | undefin
 
 export function builder(account: { accountId(): string; sequenceNumber(): string; incrementSequenceNumber(): void }, fee = "10000") {
   return new TransactionBuilder(account as any, { fee, networkPassphrase: TESTNET.passphrase });
+}
+
+/**
+ * Build (from a fresh sequence number), sign and submit a single Soroban operation.
+ * Rebuilds on tx_bad_seq, which happens when an RPC node behind the load balancer lags a ledger.
+ */
+export async function sendSorobanOp(signer: Keypair, op: xdr.Operation, configure?: (b: TransactionBuilder) => TransactionBuilder) {
+  for (let i = 0; ; i++) {
+    const b = builder(await sourceAccount(signer.publicKey()), "1000000").addOperation(op).setTimeout(120);
+    try {
+      return await submitSoroban((configure ? configure(b) : b).build(), [signer]);
+    } catch (e: any) {
+      if (i >= 3 || !/bad_seq|BadSeq/i.test(String(e?.message))) throw e;
+      const cur = await retry(() => soroban.getAccount(signer.publicKey()), "getAccount");
+      lastSeq.set(signer.publicKey(), BigInt(cur.sequenceNumber()));
+      await sleep(3000);
+    }
+  }
 }

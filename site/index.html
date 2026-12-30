@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seedbed: declarative testnet economies for Stellar</title>
+<meta name="description" content="Describe assets, wallets, SDEX order books, AMM and Soroswap pools and a private Blend v2 lending pool in one seedbed.yaml. seedbed apply builds them on Stellar testnet; running it again changes nothing.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314231a'/%3E%3Cpath d='M16 26V14M16 18c-5 0-8-3-8-8 5 0 8 3 8 8zm0-2c0-4 3-7 8-7 0 4-3 7-8 7z' stroke='%23c9e8a8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f3eee2; --paper-2:#ebe4d3; --ink:#14231a; --ink-2:#3d4a40; --rule:#cfc5ae;
+  --sprout:#2a6a41; --clay:#9c4220; --night:#101a14; --night-2:#18251d; --term:#d7e4d0; --term-dim:#8fa394;
+  --term-add:#9fdc8a; --term-mod:#f0c674; --term-link:#8cc4e8;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,"Bitstream Charter",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --w:72rem;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.6 var(--sans)}
+/* furrows: faint horizontal rows, like a planted bed */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(20,35,26,.045) 31px 32px)}
+a{color:var(--sprout);text-underline-offset:.18em}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--clay);outline-offset:3px;border-radius:2px}
+code,pre,kbd{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:var(--paper-2);padding:.05em .3em;border-radius:3px;font-size:.86em}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:.5rem 1rem;z-index:10}
+.skip:focus{left:1rem;top:1rem}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 1.25rem}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.7rem,3.6vw,2.4rem);margin-bottom:.6rem}
+h3{font-size:1.25rem;margin-bottom:.4rem}
+section{padding:4.5rem 0;border-top:1px solid var(--rule)}
+.eyebrow{font:600 .78rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin:0 0 .9rem;display:flex;gap:.6rem;align-items:center}
+.eyebrow::before{content:"";width:1.6rem;height:2px;background:currentColor}
+.lede{font-size:1.15rem;color:var(--ink-2);max-width:44rem;margin:0 0 2rem}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;padding-block:1.1rem;gap:1rem}
+.mark{display:flex;align-items:center;gap:.55rem;font:700 1.05rem var(--mono);color:var(--ink);text-decoration:none}
+.mark svg{flex:none}
+.bar nav a{font:500 .9rem var(--mono);color:var(--ink-2);margin-left:1.2rem;text-decoration:none}
+.bar nav a:hover{color:var(--sprout);text-decoration:underline}
+
+/* hero */
+.hero{padding-block:3.5rem 4.5rem}
+.hero h1{font-size:clamp(2.6rem,8vw,5.6rem);font-weight:600;letter-spacing:-.03em;max-width:14ch}
+.hero h1 em{font-style:italic;color:var(--sprout)}
+.tag{font:600 1rem var(--mono);color:var(--ink);background:#d9e9c6;display:inline-block;padding:.25rem .6rem;border-radius:3px;margin:0 0 1.4rem}
+.problem{border-left:3px solid var(--clay);padding:.2rem 0 .2rem 1rem;margin:1.8rem 0 2.2rem;max-width:46rem;color:var(--ink-2)}
+.problem p{margin:0}
+.problem strong{color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font:600 1rem var(--mono);padding:.8rem 1.3rem;border-radius:4px;text-decoration:none;border:2px solid var(--ink);min-height:44px}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--sprout);border-color:var(--sprout);color:#fff}
+.btn-ghost{color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+
+/* terminal */
+.term{background:var(--night);color:var(--term);border-radius:8px;box-shadow:0 1px 0 #fff8 inset,0 24px 48px -24px #14231a88;overflow:hidden}
+.term-head{display:flex;align-items:center;gap:.45rem;padding:.65rem 1rem;background:var(--night-2);font:.8rem var(--mono);color:var(--term-dim)}
+.term-head i{width:.7rem;height:.7rem;border-radius:50%;background:#3a4a3f;display:inline-block}
+.term-head span{margin-left:.5rem}
+.term pre{margin:0;padding:1.1rem 1.2rem 1.3rem;overflow-x:auto;font-size:.82rem;line-height:1.65;tab-size:4}
+.term pre:focus-visible{outline-offset:-3px}
+.p{color:var(--term-dim)} .c{color:var(--term-dim);font-style:italic}
+.a{color:var(--term-add)} .m{color:var(--term-mod)} .l{color:var(--term-link)}
+.ok{color:#fff;background:#2a6a41;padding:0 .3em;border-radius:2px}
+.src{font-size:.88rem;color:var(--ink-2);margin:.8rem 0 0}
+
+/* yaml -> creates */
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);gap:1.5rem;align-items:stretch}
+.arrow{align-self:center;font:700 2rem var(--mono);color:var(--clay)}
+.card{background:#fbf8f1;border:1px solid var(--rule);border-radius:8px;padding:1.2rem 1.3rem}
+.card h3{font:600 .8rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--clay);margin-bottom:.8rem}
+.yaml pre{margin:0;overflow-x:auto;font-size:.82rem;line-height:1.6}
+.k{color:var(--sprout);font-weight:600} .s{color:var(--clay)} .y-c{color:#6b7568;font-style:italic}
+.creates ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.creates li{counter-increment:n;padding:.55rem 0 .55rem 2.2rem;position:relative;border-bottom:1px dashed var(--rule)}
+.creates li:last-child{border-bottom:0}
+.creates li::before{content:counter(n);position:absolute;left:0;top:.6rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--ink);color:var(--paper);font:600 .75rem/1.5rem var(--mono);text-align:center}
+
+/* table */
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:#fbf8f1}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+caption{text-align:left;padding:.9rem 1rem;font-size:.9rem;color:var(--ink-2);caption-side:bottom;border-top:1px solid var(--rule)}
+th,td{text-align:left;padding:.7rem 1rem;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font:600 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);background:var(--paper-2)}
+tbody th{font-weight:600}
+tbody tr:last-child>*{border-bottom:0}
+tr.hl{background:#e3eed5}
+
+.blend{margin-top:2.5rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;background:var(--ink);color:var(--paper);border-radius:10px;padding:2rem}
+.blend h3{font-size:1.7rem;color:#fff}
+.blend p{color:#d3dccf;margin:.6rem 0 0}
+.blend a{color:#c9e8a8}
+.blend a:hover{color:#fff}
+.stats{list-style:none;margin:1.4rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.stats li{border-top:2px solid #c9e8a8;padding-top:.5rem;font-size:.88rem;color:#d3dccf}
+.stats b{display:block;font:600 1.5rem/1.2 var(--serif);color:#fff}
+.txs{list-style:none;margin:0;padding:0;font:.88rem/1.5 var(--mono)}
+.txs li{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid #ffffff22}
+.txs li:last-child{border-bottom:0}
+.txs span{color:#d3dccf}
+.txs a{white-space:nowrap}
+
+/* mcp */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem;margin:0;padding:0;list-style:none}
+.tools li{background:#fbf8f1;border:1px solid var(--rule);border-radius:8px;padding:1rem 1.1rem}
+.tools code{display:block;font-weight:700;color:var(--sprout);margin-bottom:.35rem;font-size:.9rem;background:none;padding:0;word-break:break-word}
+.tools p{margin:0;font-size:.93rem;color:var(--ink-2)}
+.quote{font:500 clamp(1.3rem,3vw,1.9rem)/1.25 var(--serif);font-style:italic;margin:2.5rem 0 0;padding:1.2rem 0 1.2rem 1.4rem;border-left:4px solid var(--sprout);max-width:40rem}
+.quote code{font-style:normal;font-size:.7em}
+
+/* code blocks with copy */
+.code{position:relative;background:var(--night);color:var(--term);border-radius:8px}
+.code pre{margin:0;padding:2.9rem 1.2rem 1.1rem;overflow-x:auto;font-size:.85rem;line-height:1.7}
+.copy{position:absolute;top:.55rem;right:.55rem;font:600 .78rem var(--mono);background:var(--night-2);color:var(--term);border:1px solid #3a4a3f;border-radius:4px;padding:.4rem .7rem;cursor:pointer;min-height:32px}
+.copy:hover{border-color:var(--term-add);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2.5rem;align-items:start}
+
+footer{border-top:1px solid var(--rule);padding:2.5rem 0 3rem;font-size:.92rem;color:var(--ink-2)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
+footer p{margin:0}
+
+@media (max-width:860px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .arrow{transform:rotate(90deg);justify-self:center;line-height:1}
+  .blend,.two{grid-template-columns:minmax(0,1fr)}
+  section{padding:3.5rem 0}
+}
+@media (max-width:520px){
+  body{font-size:1rem}
+  .bar nav a:not(.gh){display:none}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .blend{padding:1.4rem}
+  .txs li{flex-direction:column;gap:.1rem}
+  .term pre,.code pre,.yaml pre{font-size:.75rem}
+  th,td{padding:.6rem .7rem}
+  .btn{flex:1 1 100%;justify-content:center}
+}
+@media (max-width:640px){
+  /* stack the table into cards so nothing hides off-screen */
+  table,tbody,tr,th,td,caption{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tbody tr{padding:.8rem 1rem;border-bottom:1px solid var(--rule)}
+  tbody th,tbody td{border:0;padding:0}
+  tbody td:nth-child(2){margin:.3rem 0}
+  tbody tr:last-child{border-bottom:0}
+  caption{padding:.8rem 1rem}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap bar">
+  <a class="mark" href="#top" aria-label="Seedbed, back to top">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#14231a"/><path d="M16 26V14M16 18c-5 0-8-3-8-8 5 0 8 3 8 8zm0-2c0-4 3-7 8-7 0 4-3 7-8 7z" stroke="#c9e8a8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    seedbed
+  </a>
+  <nav aria-label="Sections">
+    <a href="#seed">What it seeds</a>
+    <a href="#mcp">MCP</a>
+    <a href="#quickstart">Quickstart</a>
+    <a class="gh" href="https://github.com/JoseCToscano/seedbed">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+<div class="wrap hero" id="top">
+  <p class="tag">seedbed.yaml → Stellar testnet</p>
+  <h1>Declarative testnet <em>economies</em> for Stellar.</h1>
+  <p class="lede" style="margin-top:1.4rem">Describe the assets, wallets, order books and pools your app needs in one file.
+    <code>seedbed apply</code> builds them on testnet. Run it again and nothing changes.</p>
+  <div class="problem">
+    <p><strong>The problem:</strong> EURC is hard to get, Circle USDC is missing from the Blend testnet pools, and a Blend backstop needs about 245k testnet BLND.
+    Testnet resets and expired contract rent break demos the night before judging.</p>
+  </div>
+  <div class="cta">
+    <a class="btn btn-primary" href="#quickstart">Quickstart <span aria-hidden="true">↓</span></a>
+    <a class="btn btn-ghost" href="https://github.com/JoseCToscano/seedbed">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</div>
+
+<section aria-labelledby="run-h">
+  <div class="wrap">
+    <p class="eyebrow">A real run</p>
+    <h2 id="run-h">Apply once. Apply again: no changes.</h2>
+    <p class="lede">Public testnet, copied from the run log. Every <code>tx</code> line links to a real transaction.</p>
+    <figure class="term" style="margin:0">
+      <div class="term-head" aria-hidden="true"><i></i><i></i><i></i><span>examples/agent-payments.yaml</span></div>
+      <pre tabindex="0" aria-label="Terminal output of seedbed apply, run twice"><span class="p">$</span> seedbed apply -f examples/agent-payments.yaml
+<span class="a">+</span> fund issuer (GDGV47VH…GICE75N) via friendbot
+<span class="a">+</span> fund agent (GD6RSJZO…SDZ63USU) via friendbot
+<span class="a">+</span> fund merchant (GADI2QW6…P2ZMQQAK) via friendbot
+<span class="a">+</span> fund maker (GAS2SNYG…FJ226NMF) via friendbot
+tx b84b7551…ea0f5d2b (11 change(s))  <a class="l" href="https://stellar.expert/explorer/testnet/tx/b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b">stellar.expert/…/tx/b84b7551…</a>
+    <span class="a">+</span> trustline agent -&gt; USDC
+    <span class="a">+</span> trustline merchant -&gt; USDC
+    <span class="a">+</span> trustline maker -&gt; USDC
+    <span class="a">+</span> mint 500.0000000 USDC to agent
+    <span class="a">+</span> mint 358.9203619 USDC to maker
+    <span class="a">+</span> ask 1000.0000000 XLM @ 0.1201800 USDC by maker
+    <span class="a">+</span> ask 1000.0000000 XLM @ 0.1203600 USDC by maker
+    <span class="a">+</span> ask 1000.0000000 XLM @ 0.1205400 USDC by maker
+    <span class="a">+</span> bid 1000.0000000 XLM @ 0.1198200 USDC by maker
+    <span class="a">+</span> bid 1000.0000000 XLM @ 0.1196400 USDC by maker
+    <span class="a">+</span> bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+tx c21cec2e…0ab3dcfb (1 change(s))  <a class="l" href="https://stellar.expert/explorer/testnet/tx/c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb">stellar.expert/…/tx/c21cec2e…</a>
+    <span class="a">+</span> deploy SAC for USDC
+
+Applied 16 change(s) in 2 transaction(s).
+Lock: examples/agent-payments.lock.json
+
+<span class="p">$</span> seedbed apply -f examples/agent-payments.yaml   <span class="c"># second run</span>
+<span class="ok">No changes.</span> Testnet matches examples/agent-payments.yaml.</pre>
+    </figure>
+    <p class="src">Source: <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-agent-payments.txt"><code>docs/evidence/cli-agent-payments.txt</code></a>.
+      More logs: <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-destroy-and-reset-recover.txt">destroy, then reset-recover at the same addresses</a>.</p>
+  </div>
+</section>
+
+<section aria-labelledby="yaml-h">
+  <div class="wrap">
+    <p class="eyebrow">One file</p>
+    <h2 id="yaml-h">Write what the economy should look like.</h2>
+    <p class="lede">Seedbed reads testnet, works out the difference, and only sends what's missing.</p>
+    <div class="split">
+      <div class="card yaml">
+        <h3>examples/stablecoin-fx.yaml</h3>
+<pre tabindex="0" aria-label="seedbed.yaml example"><span class="k">version</span>: 1
+<span class="k">name</span>: stablecoin-fx
+<span class="k">accounts</span>: [issuer, maker, trader]
+<span class="k">assets</span>:
+  <span class="k">USDC</span>: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
+  <span class="k">EURC</span>: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
+<span class="k">books</span>:
+  - <span class="k">pair</span>: <span class="s">EURC/USDC</span>
+    <span class="k">maker</span>: maker
+    <span class="k">mid</span>: 1.08
+    <span class="k">spread_bps</span>: 20      <span class="y-c"># 0.20% between best bid and best ask</span>
+    <span class="k">levels</span>: 5
+    <span class="k">step_bps</span>: 10        <span class="y-c"># each level 0.10% further from mid</span>
+    <span class="k">depth</span>: 10000        <span class="y-c"># EURC per side</span>
+    <span class="k">shape</span>: linear       <span class="y-c"># more size further from mid</span>
+<span class="k">amm</span>:
+  - { pair: <span class="s">XLM/USDC</span>, provider: maker, amounts: [2000, 240] }
+<span class="k">soroswap</span>:
+  - { pair: <span class="s">EURC/USDC</span>, provider: maker, amounts: [5000, 5400] }</pre>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="card creates">
+        <h3>What <code>apply</code> creates</h3>
+        <ol>
+          <li>3 wallets funded by friendbot, addresses derived from your seed</li>
+          <li>Your own <code>USDC</code> and <code>EURC</code>, each with its Stellar Asset Contract</li>
+          <li>Trustlines, and 5,000 of each asset in the trader's wallet</li>
+          <li>An EURC/USDC SDEX book around 1.08: 5 levels per side, linear depth</li>
+          <li>A classic XLM/USDC AMM pool</li>
+          <li>A Soroswap EURC/USDC pair</li>
+          <li>A lock file with every address, offer id, pool id and tx link</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="seed" aria-labelledby="seed-h">
+  <div class="wrap">
+    <p class="eyebrow">No admin rights needed</p>
+    <h2 id="seed-h">What can be seeded</h2>
+    <p class="lede">Each row was checked on testnet with a real transaction before the tool was written
+      (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/spikes/S01-permissionless-defi.md">spike S01</a>).</p>
+    <div class="tbl">
+      <table>
+        <caption>The assets are look-alikes from your own issuer, not Circle's USDC or EURC. Testnet only.</caption>
+        <thead><tr><th scope="col">Primitive</th><th scope="col">Key</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Classic assets, trustlines, distribution</th><td><code>assets:</code></td><td>your own issuer; any 1–12 char code</td></tr>
+          <tr><th scope="row">Stellar Asset Contracts</th><td><code>sac: true</code></td><td>anyone can deploy the SAC for any classic asset</td></tr>
+          <tr><th scope="row">SDEX order books</th><td><code>books:</code></td><td>mid, spread, levels, step, depth, flat or linear shape</td></tr>
+          <tr><th scope="row">Classic AMM pools</th><td><code>amm:</code></td><td><code>liquidityPoolDeposit</code></td></tr>
+          <tr><th scope="row">Soroswap pairs</th><td><code>soroswap:</code></td><td>via the testnet router's <code>add_liquidity</code></td></tr>
+          <tr><th scope="row">Contract rent</th><td><code>keep_alive_days:</code></td><td>SAC instances start with ~7 days of TTL; apply extends them and restores archived ones</td></tr>
+          <tr class="hl"><th scope="row">Blend v2 lending pools</th><td><code>blend:</code></td><td>a private stack: comet backstop token, emitter, backstop, pool factory, mock oracle, then the pool, reserves, backstop deposit, activation, supply and borrow</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="blend">
+      <div>
+        <p class="eyebrow" style="color:#e6a27f">Blend v2</p>
+        <h3>An active lending pool. A real borrow. No BLND to beg for.</h3>
+        <p>On the shared testnet deployment a new pool can't be activated: <code style="background:#ffffff1a;color:#fff">set_status(0)</code> fails with <code style="background:#ffffff1a;color:#fff">#1204</code> without Blend's own backstop.
+          Seedbed deploys a private Blend v2 stack from the wasm Blend already uploaded to testnet, backed by an 80/20 BLND:USDC comet pool
+          (1,000,000 BLND + 25,000 USDC of look-alikes).</p>
+        <ul class="stats">
+          <li><b>status 0</b>pool active</li>
+          <li><b>20,000</b>USDC supplied by the lender</li>
+          <li><b>10,000</b>USDC borrowed against 1 BTC</li>
+        </ul>
+        <p style="font-size:.88rem">From <a href="https://github.com/JoseCToscano/seedbed/blob/main/examples/lending-demo.yaml"><code style="background:none;color:inherit">examples/lending-demo.yaml</code></a>.
+          The pool lives on a private stack with a mock oracle, so it won't show up in Blend's own UI.</p>
+      </div>
+      <div>
+        <h3 style="font-size:1.05rem;font-family:var(--mono);color:#e6a27f;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem">Testnet transactions</h3>
+        <ul class="txs">
+          <li><span>Deploy pool <code style="background:none;color:inherit;padding:0">main</code></span><a href="https://stellar.expert/explorer/testnet/tx/8d31c9a79438ebc5dfb8ad9f7fdd42cf00aad8566911f089ab647f6705ce702a">8d31c9a7… ↗</a></li>
+          <li><span>Backstop deposit</span><a href="https://stellar.expert/explorer/testnet/tx/80cf88e76f05e502924ba87db1c5db04f19743544e16121121dddfe67a875404">80cf88e7… ↗</a></li>
+          <li><span>set_status(0): pool active</span><a href="https://stellar.expert/explorer/testnet/tx/1de27483d14327c67411491ad1ccedf18b16896b48bc91590e9716131895adef">1de27483… ↗</a></li>
+          <li><span>Lender supplies 20,000 USDC</span><a href="https://stellar.expert/explorer/testnet/tx/6e8631b4a40c43da4630bc64729a351cdd443fe250d98fd6e164544790a0e345">6e8631b4… ↗</a></li>
+          <li><span>Borrower: 1 BTC collateral, borrows 10,000 USDC</span><a href="https://stellar.expert/explorer/testnet/tx/716f4bd22ec00181d25b49a87e8a7c7afe591e8686fb8b1281e7f95851efc2dd">716f4bd2… ↗</a></li>
+        </ul>
+        <p style="font-size:.88rem">Full log: <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-lending-demo-blend.txt">cli-lending-demo-blend.txt</a>,
+          design notes: <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/spikes/S02-own-blend-stack.md">spike S02</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="reset-h">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Survives resets</p>
+      <h2 id="reset-h">Same seed, same addresses.</h2>
+    </div>
+    <div>
+      <p style="margin-top:0">Every wallet key is <code>sha256(seed | scenario | account)</code>, so asset ids and SAC addresses stay the same on any machine.
+        Blend contracts are derived from the seed too. After a testnet reset, <code>seedbed reset-recover</code> rebuilds the economy <strong>at the same addresses</strong>.</p>
+      <p><code>keep_alive_days</code> keeps contract rent paid: each <code>apply</code> extends SAC and pair TTLs and restores archived instances.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mcp" aria-labelledby="mcp-h">
+  <div class="wrap">
+    <p class="eyebrow">MCP server</p>
+    <h2 id="mcp-h">Agents get the same operations.</h2>
+    <p class="lede">A stdio MCP server exposes the planner and executor as tools. A scripted client asked for a market, then asked again: the second call applied 0 changes
+      (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/mcp-client-run.txt">run log</a>).</p>
+    <ul class="tools">
+      <li><code>seedbed_market</code><p>"EURC/USDC at 1.08 with 10k depth": issues the assets, funds issuer/maker/trader, places the book, optional AMM and Soroswap.</p></li>
+      <li><code>seedbed_wallets</code><p>Funded payer/payee wallets holding an asset with its SAC, for payment and agent tests.</p></li>
+      <li><code>seedbed_plan / seedbed_apply</code><p>Any scenario, inline YAML or by name.</p></li>
+      <li><code>seedbed_list_scenarios, seedbed_addresses</code><p>Bundled examples, saved scenarios, lock files.</p></li>
+      <li><code>seedbed_write_env</code><p>Writes keypairs to a local file and returns only the path.</p></li>
+    </ul>
+    <p class="quote">Secrets never enter the model's context.</p>
+  </div>
+</section>
+
+<section aria-labelledby="ci-h">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">GitHub Action</p>
+      <h2 id="ci-h">Seed testnet in CI.</h2>
+      <p>Pass a seed secret for stable addresses across runs, or omit it for fresh ones. The repo runs its own action on every push to main: apply, then a second apply that must report no changes.</p>
+    </div>
+    <div class="code">
+      <button class="copy" type="button" data-copy="ci">Copy</button>
+<pre id="ci" tabindex="0" aria-label="GitHub Action workflow snippet">- uses: JoseCToscano/seedbed@main
+  id: seed
+  with:
+    scenario: seedbed.yaml
+    seed: ${{ secrets.SEEDBED_SEED }}   # optional
+- run: echo '${{ steps.seed.outputs.addresses }}' | jq .assets.USDC.sac</pre>
+    </div>
+  </div>
+</section>
+
+<section id="quickstart" aria-labelledby="qs-h">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Quickstart</p>
+      <h2 id="qs-h">30 seconds to a market.</h2>
+      <p>Node 20+. Your seed is created at <code>.seedbed/seed</code> (git-ignored). <code>seedbed env</code> writes wallet secrets to a git-ignored file for your tests; Seedbed never prints secrets.</p>
+    </div>
+    <div class="code">
+      <button class="copy" type="button" data-copy="qs">Copy</button>
+<pre id="qs" tabindex="0" aria-label="Quickstart commands">git clone https://github.com/JoseCToscano/seedbed && cd seedbed
+pnpm install
+pnpm seedbed plan  -f examples/stablecoin-fx.yaml   # read-only diff
+pnpm seedbed apply -f examples/stablecoin-fx.yaml   # ~30 s
+pnpm seedbed apply -f examples/stablecoin-fx.yaml   # "No changes."
+pnpm seedbed addresses -f examples/stablecoin-fx.yaml</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Seedbed is open source under the MIT license. Independent project, not an official Stellar Development Foundation product.</p>
+    <p><a href="https://github.com/JoseCToscano/seedbed">github.com/JoseCToscano/seedbed</a></p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.copy).textContent;
+    navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select & copy'; });
+    setTimeout(function () { b.textContent = 'Copy'; }, 1800);
+  });
+});
+</script>
+</body>
+</html>

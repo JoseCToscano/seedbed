@@ -146,13 +146,15 @@ the missing levels back.
 | Tool | |
 |---|---|
 | `seedbed_market` | "EURC/USDC at 1.08 with 10k depth": issues the assets, funds issuer/maker/trader, places the book, optional AMM and Soroswap |
+| `seedbed_lending_pool` | "an active Blend pool where I can borrow USDC against XLM": private Blend stack, reserves, backstop, lender and borrower positions (~2 min the first time; reports progress per transaction) |
 | `seedbed_wallets` | funded payer/payee wallets holding an asset with its SAC, for payment and agent tests |
 | `seedbed_plan` / `seedbed_apply` | any scenario, inline YAML or by name |
 | `seedbed_list_scenarios`, `seedbed_addresses` | bundled examples, saved scenarios, lock files |
 | `seedbed_write_env` | writes keypairs to a local file and returns only the path, so secrets never enter the model's context |
 
 [`scripts/mcp-client.ts`](scripts/mcp-client.ts) drives the server over stdio like an agent would: one market call, the
-same call again (0 changes), then wallets and a plan. Output: [`docs/evidence/mcp-client-run.txt`](docs/evidence/mcp-client-run.txt).
+same call again (0 changes), then wallets, a plan and an active Blend lending pool. Output:
+[first run](docs/evidence/mcp-client-run.txt), [run with the lending pool](docs/evidence/mcp-client-run-2.txt).
 
 ## GitHub Action
 

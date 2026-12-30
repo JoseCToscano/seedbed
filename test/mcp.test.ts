@@ -18,7 +18,7 @@ describe("MCP server (offline)", () => {
   it("exposes the seedbed tools", async () => {
     const c = await connect();
     const names = (await c.listTools()).tools.map((t) => t.name).sort();
-    expect(names).toEqual(["seedbed_addresses", "seedbed_apply", "seedbed_list_scenarios", "seedbed_market", "seedbed_plan", "seedbed_wallets", "seedbed_write_env"]);
+    expect(names).toEqual(["seedbed_addresses", "seedbed_apply", "seedbed_lending_pool", "seedbed_list_scenarios", "seedbed_market", "seedbed_plan", "seedbed_wallets", "seedbed_write_env"]);
   });
 
   it("lists the bundled examples", async () => {

@@ -1,6 +1,6 @@
 import { Keypair, Operation, SorobanDataBuilder, LiquidityPoolAsset, LiquidityPoolFeeV18, Contract, Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import type { Action, Resolved } from "./types.js";
-import { builder, friendbot, horizon, soroban, submitClassic, submitSoroban } from "./net.js";
+import { builder, friendbot, sourceAccount, submitClassic, sendSorobanOp } from "./net.js";
 import { toAsset, poolIdFor, describeAction } from "./planner.js";
 import { sacAddress, SOROSWAP_TESTNET } from "./chain.js";
 import { toStroops } from "./amount.js";
@@ -59,13 +59,21 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
   let batch: { ops: xdr.Operation[]; signers: Set<string>; summary: string[] } = { ops: [], signers: new Set(), summary: [] };
   const flush = async () => {
     if (!batch.ops.length) return;
-    const acct = await horizon.loadAccount(feePayer);
-    const b = builder(acct);
-    batch.ops.forEach((o) => b.addOperation(o));
-    const tx = b.setTimeout(120).build();
-    tx.sign(kp(feePayer));
-    for (const s of batch.signers) if (s !== feePayer) tx.sign(kp(s));
-    rec({ hash: await submitClassic(tx), kind: "classic", summary: batch.summary });
+    for (let i = 0; ; i++) {
+      const b = builder(await sourceAccount(feePayer));
+      batch.ops.forEach((o) => b.addOperation(o));
+      const tx = b.setTimeout(120).build();
+      tx.sign(kp(feePayer));
+      for (const s of batch.signers) if (s !== feePayer) tx.sign(kp(s));
+      try {
+        rec({ hash: await submitClassic(tx), kind: "classic", summary: batch.summary });
+        break;
+      } catch (e: any) {
+        // a lagging node can hand out a stale sequence number; rebuild and resubmit
+        if (i >= 3 || !/tx_bad_seq/.test(String(e?.message))) throw e;
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+    }
     batch = { ops: [], signers: new Set(), summary: [] };
   };
   for (const a of actions) {
@@ -80,19 +88,16 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
 
   for (const a of actions) {
     if (a.kind === "deploySac") {
-      const tx = builder(await soroban.getAccount(feePayer), "1000000").addOperation(Operation.createStellarAssetContract({ asset: toAsset(a.asset) })).setTimeout(120).build();
-      rec({ hash: (await submitSoroban(tx, [kp(feePayer)])).hash, kind: "soroban", summary: [describeAction(a, r)] });
+      rec({ hash: (await sendSorobanOp(kp(feePayer), Operation.createStellarAssetContract({ asset: toAsset(a.asset) }))).hash, kind: "soroban", summary: [describeAction(a, r)] });
     }
     if (a.kind === "extendTtl") {
       const keysFp = a.contracts.map((c) => new Contract(c).getFootprint());
       if (a.restore) {
-        const tx = builder(await soroban.getAccount(feePayer), "1000000").addOperation(Operation.restoreFootprint({}))
-          .setSorobanData(new SorobanDataBuilder().setReadWrite(keysFp).build()).setTimeout(120).build();
-        rec({ hash: (await submitSoroban(tx, [kp(feePayer)])).hash, kind: "soroban", summary: [`restore ${a.contracts.length} archived contract instance(s)`] });
+        const res = await sendSorobanOp(kp(feePayer), Operation.restoreFootprint({}), (b) => b.setSorobanData(new SorobanDataBuilder().setReadWrite(keysFp).build()));
+        rec({ hash: res.hash, kind: "soroban", summary: [`restore ${a.contracts.length} archived contract instance(s)`] });
       }
-      const tx = builder(await soroban.getAccount(feePayer), "1000000").addOperation(Operation.extendFootprintTtl({ extendTo: a.ledgers }))
-        .setSorobanData(new SorobanDataBuilder().setReadOnly(keysFp).build()).setTimeout(120).build();
-      rec({ hash: (await submitSoroban(tx, [kp(feePayer)])).hash, kind: "soroban", summary: [describeAction(a, r)] });
+      const res = await sendSorobanOp(kp(feePayer), Operation.extendFootprintTtl({ extendTo: a.ledgers }), (b) => b.setSorobanData(new SorobanDataBuilder().setReadOnly(keysFp).build()));
+      rec({ hash: res.hash, kind: "soroban", summary: [describeAction(a, r)] });
     }
     if (a.kind === "soroswapAdd") {
       const deadline = nativeToScVal(BigInt(Math.floor(Date.now() / 1000) + 600), { type: "u64" });
@@ -100,8 +105,7 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
       const call = new Contract(SOROSWAP_TESTNET.router).call("add_liquidity",
         new Address(sacAddress(a.assets[0])).toScVal(), new Address(sacAddress(a.assets[1])).toScVal(),
         i128(a.amounts[0]), i128(a.amounts[1]), i128("0"), i128("0"), new Address(a.account).toScVal(), deadline);
-      const tx = builder(await soroban.getAccount(a.account), "1000000").addOperation(call).setTimeout(120).build();
-      rec({ hash: (await submitSoroban(tx, [kp(a.account)])).hash, kind: "soroban", summary: [describeAction(a, r)] });
+      rec({ hash: (await sendSorobanOp(kp(a.account), call)).hash, kind: "soroban", summary: [describeAction(a, r)] });
     }
   }
   // Private Blend stack: each ensure* step re-checks the chain, so a half-finished run resumes where it stopped.

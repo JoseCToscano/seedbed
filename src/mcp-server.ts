@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { stringify } from "yaml";
 import { parseScenario, loadScenario, type Scenario } from "./scenario.js";
 import { context, planFor, applyFor, readLock, writeEnvFile } from "./engine.js";
-import { marketScenario, walletsScenario } from "./quick.js";
+import { marketScenario, walletsScenario, lendingScenario } from "./quick.js";
 
 const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), "..", "examples");
 
@@ -39,8 +39,16 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
     throw new Error("pass either yaml or name");
   }
 
-  async function apply(s: Scenario, file: string) {
-    const res = await applyFor(context(s, HOME), lockOf(file));
+  /** Long applies (a Blend stack takes ~2 min) report each transaction as an MCP progress notification. */
+  type Extra = { _meta?: { progressToken?: string | number }; sendNotification: (n: any) => Promise<void> };
+  async function apply(s: Scenario, file: string, extra?: Extra) {
+    let n = 0;
+    const token = extra?._meta?.progressToken;
+    const onTx = (t: { hash: string; summary: string[] }) => {
+      if (token === undefined) return;
+      void extra!.sendNotification({ method: "notifications/progress", params: { progressToken: token, progress: ++n, message: `${t.summary[t.summary.length - 1]?.trim()} ${t.hash}`.trim() } }).catch(() => {});
+    };
+    const res = await applyFor(context(s, HOME), lockOf(file), onTx);
     const { last_apply, ...addresses } = res.lock;
     return {
       applied: res.applied,
@@ -79,7 +87,7 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
     description: "Make Stellar testnet match a scenario: fund wallets, issue assets, deploy SACs, place order books, seed AMM and Soroswap pools. Idempotent: a second call is a no-op. Returns addresses and explorer links.",
     inputSchema: ref,
     annotations: { idempotentHint: true, openWorldHint: true },
-  }, async (a) => { try { const { s, file } = scenarioFrom(a); return text(await apply(s, file)); } catch (e) { return fail(e); } });
+  }, async (a, extra) => { try { const { s, file } = scenarioFrom(a); return text(await apply(s, file, extra)); } catch (e) { return fail(e); } });
 
   server.registerTool("seedbed_market", {
     description: "One-shot market: e.g. 'EURC/USDC at 1.08 with 10k depth'. Issues the non-XLM assets (your own testnet issuer), funds issuer/maker/trader, places a laddered order book around mid and optionally seeds a classic AMM pool and a Soroswap pair. Returns addresses.",
@@ -96,7 +104,7 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
       name: z.string().optional(),
     },
     annotations: { idempotentHint: true, openWorldHint: true },
-  }, async (a) => { try { const s = marketScenario(a); return text(await apply(s, save(s))); } catch (e) { return fail(e); } });
+  }, async (a, extra) => { try { const s = marketScenario(a); return text(await apply(s, save(s), extra)); } catch (e) { return fail(e); } });
 
   server.registerTool("seedbed_wallets", {
     description: "Funded test wallets (e.g. payer and payee) holding an issued asset with its SAC deployed, for payment or agent tests.",
@@ -106,7 +114,20 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
       name: z.string().optional(),
     },
     annotations: { idempotentHint: true, openWorldHint: true },
-  }, async (a) => { try { const s = walletsScenario(a); return text(await apply(s, save(s))); } catch (e) { return fail(e); } });
+  }, async (a, extra) => { try { const s = walletsScenario(a); return text(await apply(s, save(s), extra)); } catch (e) { return fail(e); } });
+
+  server.registerTool("seedbed_lending_pool", {
+    description: "An ACTIVE Blend v2 lending pool on testnet: deploys a private Blend stack (comet BLND:USDC backstop, emitter, backstop, pool factory, mock oracle) from Blend's testnet wasm, adds USDC and a collateral reserve, then has a lender supply and a borrower post collateral and borrow. Takes ~2 minutes the first time. Returns addresses.",
+    inputSchema: {
+      collateral: z.string().describe("collateral asset code, e.g. XLM or BTC (non-XLM codes are issued)"),
+      prices: z.record(z.string(), z.number().positive()).describe("USD prices, e.g. {USDC: 1, XLM: 0.12}"),
+      supply: z.number().positive().describe("USDC the lender supplies"),
+      collateral_amount: z.number().positive().describe("collateral the borrower posts"),
+      borrow: z.number().nonnegative().describe("USDC the borrower borrows (max 95% of supply)"),
+      name: z.string().optional(),
+    },
+    annotations: { idempotentHint: true, openWorldHint: true },
+  }, async (a, extra) => { try { const s = lendingScenario({ ...a, debt: "USDC" }); return text(await apply(s, save(s), extra)); } catch (e) { return fail(e); } });
 
   server.registerTool("seedbed_addresses", {
     description: "Addresses and contract ids from a scenario's lock file (after apply).",

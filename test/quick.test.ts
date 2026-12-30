@@ -26,3 +26,16 @@ describe("walletsScenario", () => {
     expect(s.assets.USDC.distribute).toEqual({ payer: 100, payee: 0 });
   });
 });
+
+import { lendingScenario } from "../src/quick.js";
+describe("lendingScenario", () => {
+  it("builds an active-pool scenario with XLM collateral", () => {
+    const s = lendingScenario({ debt: "USDC", collateral: "XLM", prices: { USDC: 1, XLM: 0.12 }, supply: 5000, collateral_amount: 5000, borrow: 200 });
+    expect(Object.keys(s.assets).sort()).toEqual(["BLND", "USDC"]);
+    expect(s.blend!.pools[0].reserves.map((r) => r.preset)).toEqual(["stable", "volatile"]);
+  });
+  it("rejects a missing collateral price and over-borrowing", () => {
+    expect(() => lendingScenario({ debt: "USDC", collateral: "BTC", prices: {}, supply: 1, collateral_amount: 1, borrow: 0 })).toThrow();
+    expect(() => lendingScenario({ debt: "USDC", collateral: "XLM", prices: { XLM: 0.1 }, supply: 100, collateral_amount: 5000, borrow: 99 })).toThrow(/max utilization/);
+  });
+});

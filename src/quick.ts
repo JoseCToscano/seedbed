@@ -43,3 +43,40 @@ export function walletsScenario(w: WalletsRequest): Scenario {
     assets: w.asset === "XLM" ? {} : { [w.asset]: { issuer: "issuer", sac: true, distribute: w.wallets } },
   });
 }
+
+export interface LendingRequest {
+  name?: string;
+  /** asset lent and borrowed, e.g. USDC (always issued; also backs the Blend backstop) */
+  debt: string;
+  /** collateral asset, e.g. XLM or BTC */
+  collateral: string;
+  /** USD prices, e.g. {USDC: 1, XLM: 0.12} */
+  prices: Record<string, number>;
+  supply: number;
+  collateral_amount: number;
+  borrow: number;
+}
+
+/** An active Blend v2 pool on a private stack, with a lender and a borrower already positioned. */
+export function lendingScenario(l: LendingRequest): Scenario {
+  if (l.debt !== "USDC") throw new Error("debt must be USDC for now: the backstop's comet pool is BLND:USDC");
+  const assets: Record<string, unknown> = { USDC: { issuer: "issuer", sac: true } };
+  if (l.collateral !== "XLM") assets[l.collateral] = { issuer: "issuer", sac: true };
+  return validateScenario({
+    version: 1,
+    name: (l.name ?? `lend-${l.collateral}-${l.debt}`).toLowerCase().replace(/[^a-z0-9_-]/g, "-").slice(0, 32),
+    accounts: ["issuer", "lender", "borrower"],
+    assets,
+    blend: {
+      prices: { [l.debt]: l.prices[l.debt] ?? 1, [l.collateral]: l.prices[l.collateral] },
+      pools: [{
+        name: "main",
+        reserves: [{ asset: l.debt, preset: "stable" }, { asset: l.collateral, preset: l.collateral === "USDC" ? "stable" : "volatile" }],
+        positions: [
+          { account: "lender", supply: { [l.debt]: l.supply } },
+          { account: "borrower", collateral: { [l.collateral]: l.collateral_amount }, borrow: { [l.debt]: l.borrow } },
+        ],
+      }],
+    },
+  });
+}
