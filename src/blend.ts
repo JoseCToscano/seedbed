@@ -3,6 +3,7 @@
 // With our own BLND-like/USDC-like tokens we own the comet, backstop and factory, so activation is permissionless.
 import { Address, Contract, Keypair, Operation, StrKey, hash, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { randomBytes } from "node:crypto";
+import { keccak_256 } from "@noble/hashes/sha3.js";
 import { builder, soroban, submitSoroban, TESTNET } from "./net.js";
 import { readContract } from "./chain.js";
 
@@ -35,7 +36,7 @@ export const u32 = (n: number) => nativeToScVal(n, { type: "u32" });
 /** Soroban #[contracttype] struct: map with symbol keys in sorted order. */
 const struct = (fields: Record<string, xdr.ScVal>) =>
   xdr.ScVal.scvMap(Object.keys(fields).sort().map((k) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val: fields[k] })));
-const oracleAsset = (contract: string) => xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), addr(contract)]);
+export const oracleAsset = (contract: string) => xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Stellar"), addr(contract)]);
 
 export const reserveConfigScVal = (c: ReserveConfig) => struct({
   c_factor: u32(c.c_factor), decimals: u32(c.decimals), enabled: xdr.ScVal.scvBool(c.enabled), index: u32(c.index),
@@ -81,88 +82,104 @@ export async function deployWasm(signer: Keypair, wasmHash: string, constructorA
   return { id, hash: r.hash };
 }
 
-// ---- the three public steps ----
+// ---- deterministic addresses: same seed => same Blend stack after a reset ----
 
-/**
- * Deploys comet (BLND/USDC 80/20, controller = admin), emitter, backstop and pool factory.
- * `admin` must hold `cometBlnd` BLND and `cometUsdc` USDC; it ends up holding all comet LP tokens.
- */
-export async function deployBlendStack(opts: {
-  admin: Keypair; blnd: string; usdc: string; cometBlnd: bigint; cometUsdc: bigint; log?: TxLog;
-}): Promise<BlendStack> {
-  const { admin, blnd, usdc } = opts;
-  const log = opts.log ?? (() => {});
-  const me = admin.publicKey();
-
-  const comet = await deployWasm(admin, BLEND_TESTNET_WASM.comet);
-  log("comet deploy", comet.hash);
-  log("comet init", (await invoke(admin, comet.id, "init", [
-    addr(me), xdr.ScVal.scvVec([addr(blnd), addr(usdc)]), xdr.ScVal.scvVec([i128(8_000_000n), i128(2_000_000n)]),
-    xdr.ScVal.scvVec([i128(opts.cometBlnd), i128(opts.cometUsdc)]), i128(30_000n), // 0.3% swap fee
-  ])).hash);
-
-  const backstopSalt = randomBytes(32), factorySalt = randomBytes(32);
-  const backstop = contractIdFor(me, backstopSalt), poolFactory = contractIdFor(me, factorySalt);
-
-  const emitter = await deployWasm(admin, BLEND_TESTNET_WASM.emitter);
-  log("emitter deploy", emitter.hash);
-  log("emitter initialize", (await invoke(admin, emitter.id, "initialize", [addr(blnd), addr(backstop), addr(comet.id)])).hash);
-
-  const f = await deployWasm(admin, BLEND_TESTNET_WASM.poolFactoryV2, [struct({
-    backstop: addr(backstop), blnd_id: addr(blnd), pool_hash: xdr.ScVal.scvBytes(Buffer.from(BLEND_TESTNET_WASM.lendingPoolV2, "hex")),
-  })], factorySalt);
-  log("pool factory deploy", f.hash);
-
-  const b = await deployWasm(admin, BLEND_TESTNET_WASM.backstopV2, [
-    addr(comet.id), addr(emitter.id), addr(blnd), addr(usdc), addr(poolFactory), xdr.ScVal.scvVec([]),
-  ], backstopSalt);
-  log("backstop deploy", b.hash);
-
-  return { blnd, usdc, comet: comet.id, emitter: emitter.id, backstop, poolFactory };
+export interface BlendAddrs {
+  admin: string; comet: string; emitter: string; backstop: string; factory: string; oracle: string;
+  pools: Record<string, string>;
+  /** hex salts by part name ("comet", "pool:main", ...) */
+  salts: Record<string, string>;
 }
 
-/** Deploys Blend's mock oracle (base USD, 7 decimals) and sets stable prices. Prices are 7-decimal USD. */
-export async function deployMockOracle(admin: Keypair, prices: Record<string, bigint>, log: TxLog = () => {}): Promise<string> {
-  const o = await deployWasm(admin, BLEND_TESTNET_WASM.oracleMock);
-  log("oracle deploy", o.hash);
-  const assets = Object.keys(prices);
-  log("oracle set_data", (await invoke(admin, o.id, "set_data", [
-    addr(admin.publicKey()), xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Other"), xdr.ScVal.scvSymbol("USD")]),
-    xdr.ScVal.scvVec(assets.map(oracleAsset)), u32(7), u32(300),
-  ])).hash);
-  // shortcut: set_price_stable stamps prices with the current time; Blend rejects prices older than 24 h (#1210), re-run to refresh.
-  log("oracle set_price_stable", (await invoke(admin, o.id, "set_price_stable", [xdr.ScVal.scvVec(assets.map((a) => i128(prices[a])))])).hash);
-  return o.id;
+/** Pool factory v2 derives the pool salt as keccak256(salt || admin strkey) and deploys from itself. */
+export function poolIdFor(factory: string, admin: string, salt: Buffer): string {
+  return contractIdFor(factory, Buffer.from(keccak_256(Buffer.concat([salt, Buffer.from(admin)]))));
 }
 
-/**
- * Deploys a pool from our factory, adds reserves (immediate while the pool is in Setup), deposits comet LP
- * into the backstop and sets the pool to Active (status 0). Default deposit: all of admin's LP tokens.
- */
-export async function deployBlendPool(opts: {
-  admin: Keypair; stack: BlendStack; name: string; oracle: string; reserves: Array<{ asset: string; config: Omit<ReserveConfig, "index"> }>;
-  backstopTakeRate?: number; maxPositions?: number; backstopDeposit?: bigint; log?: TxLog;
-}): Promise<{ pool: string; status: number }> {
-  const { admin, stack } = opts;
-  const log = opts.log ?? (() => {});
-  const me = admin.publicKey();
-  const d = await invoke(admin, stack.poolFactory, "deploy", [
-    addr(me), nativeToScVal(opts.name), xdr.ScVal.scvBytes(randomBytes(32)), addr(opts.oracle),
-    u32(opts.backstopTakeRate ?? 1_000_000), u32(opts.maxPositions ?? 4), i128(0n),
-  ]);
-  const pool = scValToNative(d.returnValue!) as string;
-  log("pool deploy", d.hash);
+export function blendAddresses(admin: string, saltOf: (part: string) => Buffer, poolNames: string[]): BlendAddrs {
+  const salts: Record<string, string> = {};
+  const id = (part: string, deployer = admin) => { const s = saltOf(part); salts[part] = s.toString("hex"); return contractIdFor(deployer, s); };
+  const [comet, emitter, backstop, factory, oracle] = ["comet", "emitter", "backstop", "factory", "oracle"].map((p) => id(p));
+  const pools = Object.fromEntries(poolNames.map((n) => { const s = saltOf(`pool:${n}`); salts[`pool:${n}`] = s.toString("hex"); return [n, poolIdFor(factory, admin, s)]; }));
+  return { admin, comet, emitter, backstop, factory, oracle, pools, salts };
+}
 
-  for (const [index, r] of opts.reserves.entries()) {
-    log(`queue_set_reserve ${index}`, (await invoke(admin, pool, "queue_set_reserve", [addr(r.asset), reserveConfigScVal({ ...r.config, index })])).hash);
-    log(`set_reserve ${index}`, (await invoke(admin, pool, "set_reserve", [addr(r.asset)])).hash);
+async function exists(contract: string): Promise<boolean> {
+  const r = await soroban.getLedgerEntries(new Contract(contract).getFootprint());
+  return r.entries.length > 0;
+}
+const salt = (a: BlendAddrs, part: string) => Buffer.from(a.salts[part], "hex");
+const tryRead = async (c: string, m: string, args: xdr.ScVal[] = []) => { try { return await readContract(c, m, args); } catch { return undefined; } };
+
+/**
+ * Deploys whatever is missing of: comet (BLND/USDC 80/20, controller = admin), emitter, pool factory, backstop.
+ * `admin` must be able to send `cometBlnd` BLND and `cometUsdc` USDC (holder or issuer); it gets all comet LP tokens.
+ */
+export async function ensureBlendStack(admin: Keypair, a: BlendAddrs, t: { blnd: string; usdc: string; cometBlnd: bigint; cometUsdc: bigint }, log: TxLog) {
+  const me = admin.publicKey();
+  if (!(await exists(a.comet))) log("blend: deploy comet", (await deployWasm(admin, BLEND_TESTNET_WASM.comet, [], salt(a, "comet"))).hash);
+  if (!((await tryRead(a.comet, "get_total_supply")) as bigint | undefined)) {
+    log("blend: init comet 80/20", (await invoke(admin, a.comet, "init", [
+      addr(me), xdr.ScVal.scvVec([addr(t.blnd), addr(t.usdc)]), xdr.ScVal.scvVec([i128(8_000_000n), i128(2_000_000n)]),
+      xdr.ScVal.scvVec([i128(t.cometBlnd), i128(t.cometUsdc)]), i128(30_000n), // 0.3% swap fee
+    ])).hash);
   }
+  if (!(await exists(a.emitter))) log("blend: deploy emitter", (await deployWasm(admin, BLEND_TESTNET_WASM.emitter, [], salt(a, "emitter"))).hash);
+  if (!(await tryRead(a.emitter, "get_backstop"))) log("blend: init emitter", (await invoke(admin, a.emitter, "initialize", [addr(t.blnd), addr(a.backstop), addr(a.comet)])).hash);
+  if (!(await exists(a.factory))) {
+    log("blend: deploy pool factory", (await deployWasm(admin, BLEND_TESTNET_WASM.poolFactoryV2, [struct({
+      backstop: addr(a.backstop), blnd_id: addr(t.blnd), pool_hash: xdr.ScVal.scvBytes(Buffer.from(BLEND_TESTNET_WASM.lendingPoolV2, "hex")),
+    })], salt(a, "factory"))).hash);
+  }
+  if (!(await exists(a.backstop))) {
+    log("blend: deploy backstop", (await deployWasm(admin, BLEND_TESTNET_WASM.backstopV2, [
+      addr(a.comet), addr(a.emitter), addr(t.blnd), addr(t.usdc), addr(a.factory), xdr.ScVal.scvVec([]),
+    ], salt(a, "backstop"))).hash);
+  }
+}
 
-  const lp = opts.backstopDeposit ?? BigInt(await readContract(stack.comet, "balance", [addr(me)]) as bigint);
-  log("backstop deposit", (await invoke(admin, stack.backstop, "deposit", [addr(me), addr(pool), i128(lp)])).hash);
-  log("set_status(0)", (await invoke(admin, pool, "set_status", [u32(0)])).hash);
-  const cfg = await readContract(pool, "get_config") as { status: number };
-  return { pool, status: Number(cfg.status) };
+/** Deploys Blend's mock oracle if missing (base USD, 7 decimals) and sets prices (7-decimal USD per token). */
+export async function ensureOracle(admin: Keypair, a: BlendAddrs, prices: Record<string, bigint>, log: TxLog) {
+  const assets = Object.keys(prices).sort();
+  if (!(await exists(a.oracle))) log("blend: deploy mock oracle", (await deployWasm(admin, BLEND_TESTNET_WASM.oracleMock, [], salt(a, "oracle"))).hash);
+  const listed = ((await tryRead(a.oracle, "assets")) as unknown[] | undefined)?.map((x: any) => String(Array.isArray(x) ? x[1] : x)) ?? [];
+  if (listed.join() !== assets.join()) {
+    log("blend: oracle set_data", (await invoke(admin, a.oracle, "set_data", [
+      addr(admin.publicKey()), xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Other"), xdr.ScVal.scvSymbol("USD")]),
+      xdr.ScVal.scvVec(assets.map(oracleAsset)), u32(7), u32(300),
+    ])).hash);
+  }
+  // set_price_stable stamps prices with the ledger time; Blend rejects prices older than 24 h (#1210), so apply refreshes them.
+  log("blend: oracle set_price_stable", (await invoke(admin, a.oracle, "set_price_stable", [xdr.ScVal.scvVec(assets.map((x) => i128(prices[x])))])).hash);
+}
+
+/**
+ * Deploys a pool from our factory if missing, adds missing reserves (immediate while in Setup), deposits comet LP into the
+ * backstop if it has no shares, and sets the pool active.
+ */
+export async function ensurePool(admin: Keypair, a: BlendAddrs, name: string, opts: {
+  reserves: Array<{ asset: string; config: Omit<ReserveConfig, "index"> }>; deposit: bigint | null; activate: boolean; log: TxLog;
+}) {
+  const me = admin.publicKey(), pool = a.pools[name], log = opts.log;
+  if (!(await exists(pool))) {
+    const d = await invoke(admin, a.factory, "deploy", [addr(me), nativeToScVal(name), xdr.ScVal.scvBytes(salt(a, `pool:${name}`)), addr(a.oracle), u32(1_000_000), u32(4), i128(0n)]);
+    const got = scValToNative(d.returnValue!) as string;
+    if (got !== pool) throw new Error(`pool address mismatch: got ${got}, precomputed ${pool}`);
+    log(`blend: deploy pool ${name}`, d.hash);
+  }
+  const have = ((await readContract(pool, "get_reserve_list")) as string[]) ?? [];
+  for (const r of opts.reserves) {
+    if (have.includes(r.asset)) continue;
+    const index = have.length;
+    log(`blend: queue_set_reserve ${name}#${index}`, (await invoke(admin, pool, "queue_set_reserve", [addr(r.asset), reserveConfigScVal({ ...r.config, index })])).hash);
+    log(`blend: set_reserve ${name}#${index}`, (await invoke(admin, pool, "set_reserve", [addr(r.asset)])).hash);
+    have.push(r.asset);
+  }
+  if (opts.deposit !== null) {
+    const lp = opts.deposit > 0n ? opts.deposit : ((await readContract(a.comet, "balance", [addr(me)])) as bigint);
+    log(`blend: backstop deposit for ${name}`, (await invoke(admin, a.backstop, "deposit", [addr(me), addr(pool), i128(lp)])).hash);
+  }
+  if (opts.activate) log(`blend: set_status(0) ${name}`, (await invoke(admin, pool, "set_status", [u32(0)])).hash);
 }
 
 /** One pool `submit` for a user (supply, collateral, borrow, ...). The user signs and must hold the assets. */

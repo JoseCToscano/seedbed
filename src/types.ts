@@ -12,11 +12,24 @@ export interface ChainState {
   soroswap: Record<string, { address: string; reserves: [string, string] } | undefined>;
   /** ledgers left before each contract instance's TTL runs out (negative = archived); latest ledger for context */
   ttl?: Record<string, number>;
+  blend?: BlendState;
 }
 
 export interface Resolved {
   accounts: Record<string, string>;
   assets: Record<string, AssetKey>;
+  /** precomputed private Blend stack addresses (deterministic from the seed) */
+  blend?: import("./blend.js").BlendAddrs;
+}
+
+export interface BlendPoolState { exists: boolean; status: number | null; reserves: string[]; backstopShares: string; positions: Record<string, boolean> }
+export interface BlendState {
+  stackReady: boolean;
+  oracleReady: boolean;
+  /** SAC address -> { price in 7-decimal USD, unix timestamp } */
+  prices: Record<string, { price: string; ts: number }>;
+  pools: Record<string, BlendPoolState>;
+  now: number;
 }
 
 export type Action =
@@ -29,6 +42,10 @@ export type Action =
   | { kind: "createOffer"; account: string; side: "ask" | "bid"; base: AssetKey; quote: AssetKey; price: string; amount: string }
   | { kind: "soroswapAdd"; account: string; assets: [AssetKey, AssetKey]; amounts: [string, string]; pairKey: string }
   | { kind: "extendTtl"; contracts: string[]; restore: boolean; ledgers: number }
+  | { kind: "blendStack"; admin: string; blnd: string; usdc: string }
+  | { kind: "blendOracle"; admin: string; prices: Record<string, string>; label: Record<string, string> }
+  | { kind: "blendPool"; admin: string; name: string; reserves: { asset: string; preset: "stable" | "volatile"; code: string }[]; deposit: boolean; activate: boolean }
+  | { kind: "blendPosition"; pool: string; account: string; requests: { type: "supply" | "supplyCollateral" | "borrow"; asset: string; code: string; amount: string }[] }
   // destroy only
   | { kind: "ammWithdraw"; account: string; poolId: string; shares: string }
   | { kind: "burn"; account: string; asset: AssetKey; amount: string }

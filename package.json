@@ -15,10 +15,13 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "seedbed": "tsx src/cli.ts"
+    "seedbed": "tsx src/cli.ts",
+    "prepare": "tsc -p tsconfig.json",
+    "mcp": "tsx src/mcp.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@noble/hashes": "2.5.1",
     "@stellar/stellar-sdk": "17.5.0",
     "commander": "15.1.0",
     "yaml": "2.9.1",

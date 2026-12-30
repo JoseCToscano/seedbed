@@ -4,6 +4,7 @@ import { builder, friendbot, horizon, soroban, submitClassic, submitSoroban } fr
 import { toAsset, poolIdFor, describeAction } from "./planner.js";
 import { sacAddress, SOROSWAP_TESTNET } from "./chain.js";
 import { toStroops } from "./amount.js";
+import { ensureBlendStack, ensureOracle, ensurePool, seedBlendPool, REQUEST, STABLE_RESERVE, VOLATILE_RESERVE } from "./blend.js";
 
 export interface TxRecord { hash: string; kind: "friendbot" | "classic" | "soroban"; summary: string[] }
 
@@ -101,6 +102,34 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
         i128(a.amounts[0]), i128(a.amounts[1]), i128("0"), i128("0"), new Address(a.account).toScVal(), deadline);
       const tx = builder(await soroban.getAccount(a.account), "1000000").addOperation(call).setTimeout(120).build();
       rec({ hash: (await submitSoroban(tx, [kp(a.account)])).hash, kind: "soroban", summary: [describeAction(a, r)] });
+    }
+  }
+  // Private Blend stack: each ensure* step re-checks the chain, so a half-finished run resumes where it stopped.
+  const blendLog = (summary: string[]) => (step: string, hash: string) => rec({ hash, kind: "soroban", summary: [...summary, `    ${step}`] });
+  let deposits = actions.filter((a) => a.kind === "blendPool" && a.deposit).length;
+  for (const a of actions) {
+    if (!a.kind.startsWith("blend")) continue;
+    if (!r.blend) throw new Error("blend actions need resolved blend addresses");
+    const head = [describeAction(a, r)];
+    if (a.kind === "blendStack") {
+      await ensureBlendStack(kp(a.admin), r.blend, { blnd: sacAddress(r.assets.BLND), usdc: sacAddress(r.assets.USDC), cometBlnd: toStroops(a.blnd), cometUsdc: toStroops(a.usdc) }, blendLog(head));
+    } else if (a.kind === "blendOracle") {
+      await ensureOracle(kp(a.admin), r.blend, Object.fromEntries(Object.entries(a.prices).map(([k, p]) => [k, toStroops(p)])), blendLog(head));
+    } else if (a.kind === "blendPool") {
+      // split the admin's comet LP evenly across the pools that still need a backstop deposit
+      let deposit: bigint | null = null;
+      if (a.deposit) {
+        const { readContract } = await import("./chain.js");
+        const bal = (await readContract(r.blend.comet, "balance", [new Address(a.admin).toScVal()])) as bigint;
+        deposit = bal / BigInt(deposits--);
+      }
+      await ensurePool(kp(a.admin), r.blend, a.name, {
+        reserves: a.reserves.map((x) => ({ asset: x.asset, config: x.preset === "stable" ? STABLE_RESERVE : VOLATILE_RESERVE })),
+        deposit, activate: a.activate, log: blendLog(head),
+      });
+    } else if (a.kind === "blendPosition") {
+      const res = await seedBlendPool(r.blend.pools[a.pool], kp(a.account), a.requests.map((q) => ({ request_type: REQUEST[q.type], address: q.asset, amount: toStroops(q.amount) })));
+      rec({ hash: res.hash, kind: "soroban", summary: head });
     }
   }
   return out;

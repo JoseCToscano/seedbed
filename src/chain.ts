@@ -1,6 +1,6 @@
 import { Account, Asset, Contract, Keypair, Networks, Address, scValToNative, xdr, rpc } from "@stellar/stellar-sdk";
 import type { Scenario } from "./scenario.js";
-import type { AssetKey, ChainAccount, ChainState, Resolved } from "./types.js";
+import type { AssetKey, BlendState, ChainAccount, ChainState, Resolved } from "./types.js";
 import { horizon, soroban, retry, builder, TESTNET } from "./net.js";
 import { toAsset } from "./planner.js";
 
@@ -72,6 +72,42 @@ export async function readTtl(contracts: string[]): Promise<Record<string, numbe
   return out;
 }
 
+const opt = async (c: string, m: string, args: xdr.ScVal[] = []) => { try { return await readContract(c, m, args); } catch { return undefined; } };
+
+export async function readBlend(s: Scenario, r: Resolved): Promise<BlendState> {
+  const { oracleAsset } = await import("./blend.js");
+  const a = r.blend!;
+  const ttl = await readTtl([a.comet, a.emitter, a.backstop, a.factory, a.oracle, ...Object.values(a.pools)]);
+  const has = (c: string) => ttl[c] !== undefined;
+  const stackReady = [a.comet, a.emitter, a.backstop, a.factory].every(has) && !!(await opt(a.comet, "get_total_supply")) && !!(await opt(a.emitter, "get_backstop"));
+  const prices: BlendState["prices"] = {};
+  if (has(a.oracle)) {
+    for (const code of Object.keys(s.blend!.prices)) {
+      const sac = sacAddress(r.assets[code]);
+      const p = (await opt(a.oracle, "lastprice", [oracleAsset(sac)])) as { price: bigint; timestamp: bigint } | undefined;
+      if (p) prices[sac] = { price: (Number(p.price) / 1e7).toFixed(7), ts: Number(p.timestamp) };
+    }
+  }
+  const pools: BlendState["pools"] = {};
+  for (const p of s.blend!.pools) {
+    const pool = a.pools[p.name];
+    if (!has(pool)) { pools[p.name] = { exists: false, status: null, reserves: [], backstopShares: "0", positions: {} }; continue; }
+    const cfg = (await readContract(pool, "get_config")) as { status: number };
+    const reserves = ((await opt(pool, "get_reserve_list")) as string[] | undefined) ?? [];
+    const bd = has(a.backstop) ? ((await opt(a.backstop, "pool_data", [new Address(pool).toScVal()])) as { shares: bigint } | undefined) : undefined;
+    const positions: Record<string, boolean> = {};
+    for (const pos of p.positions) {
+      const who = r.accounts[pos.account];
+      const ps = (await opt(pool, "get_positions", [new Address(who).toScVal()])) as Record<string, Map<number, bigint> | Record<string, bigint>> | undefined;
+      positions[who] = !!ps && Object.values(ps).some((m) => (m instanceof Map ? m.size : Object.keys(m ?? {}).length) > 0);
+    }
+    pools[p.name] = { exists: true, status: Number(cfg.status), reserves, backstopShares: String(bd?.shares ?? 0n), positions };
+  }
+  const latest = await retry(() => soroban.getLatestLedger(), "getLatestLedger");
+  const now = Number((latest as any).closeTime ?? 0) || Math.floor(Date.now() / 1000);
+  return { stackReady, oracleReady: has(a.oracle) && Object.keys(prices).length === Object.keys(s.blend!.prices).length, prices, pools, now };
+}
+
 export async function readChain(s: Scenario, r: Resolved): Promise<ChainState> {
   const state: ChainState = { accounts: {}, sacs: {}, soroswap: {} };
   await Promise.all(Object.values(r.accounts).map(async (addr) => { state.accounts[addr] = await readAccount(addr); }));
@@ -80,9 +116,12 @@ export async function readChain(s: Scenario, r: Resolved): Promise<ChainState> {
     const [a, b] = p.pair.split("/").map((c) => r.assets[c]);
     state.soroswap[`${a}|${b}`] = await readSoroswapPair(a, b);
   }
+  if (s.blend && r.blend) state.blend = await readBlend(s, r);
+  const live = async (ids: string[]) => Object.keys(await readTtl(ids));
   const contracts = [
     ...Object.entries(state.sacs).filter(([, ok]) => ok).map(([k]) => sacAddress(k)),
     ...Object.values(state.soroswap).flatMap((p) => (p ? [p.address] : [])),
+    ...(r.blend ? await live([r.blend.comet, r.blend.emitter, r.blend.backstop, r.blend.factory, r.blend.oracle, ...Object.values(r.blend.pools)]) : []),
   ];
   state.ttl = await readTtl(contracts);
   return state;

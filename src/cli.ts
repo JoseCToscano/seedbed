@@ -24,7 +24,8 @@ program.command("apply").description("make testnet match the scenario (idempoten
   const lockPath = o.lock ? lockPathFor(o.file) : null;
   const res = await applyFor(ctx, lockPath, (t) => {
     if (t.kind === "friendbot") return console.log(t.summary[0]);
-    console.log(`tx ${t.hash} (${t.summary.length} change(s))  ${EXPLORER}/tx/${t.hash}`);
+    const n = t.summary.filter((s) => !s.startsWith(" ")).length;
+    console.log(`tx ${t.hash}${t.kind === "classic" ? ` (${n} change${n === 1 ? "" : "s"})` : ""}  ${EXPLORER}/tx/${t.hash}`);
     t.summary.forEach((s) => console.log(`    ${s}`));
   });
   res.warnings.forEach((w) => console.log(`! ${w}`));

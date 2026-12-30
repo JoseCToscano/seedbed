@@ -1,0 +1,204 @@
+# Seedbed
+
+**Declarative testnet economies for Stellar.** Describe the assets, wallets, order books and pools your app needs in one
+`seedbed.yaml`; `seedbed apply` builds them on testnet, and running it again changes nothing. An MCP server gives agents
+the same operations.
+
+> **The problem.** Builders in the hackathon chat keep losing hours to testnet setup: EURC is hard to get, Circle USDC is
+> missing from the Blend testnet pools, a Blend backstop needs about 245k testnet BLND, and testnet resets or expired
+> contract rent break demos the night before judging.
+
+Seedbed creates your own testnet versions of those assets (your issuer, any code: `USDC`, `EURC`, `BTC`), funds wallets,
+lays out a real SDEX order book around a mid price, and seeds classic AMM and Soroswap pools. It can also deploy a
+**private Blend v2 stack** from the wasm Blend already uploaded to testnet, so you get an *active* lending pool with
+real supply and borrow positions, and no BLND to beg for. Every wallet address comes
+from one seed, so after a testnet reset `seedbed reset-recover` rebuilds the same economy **at the same addresses**.
+
+## 30-second quickstart
+
+```bash
+git clone https://github.com/JoseCToscano/seedbed && cd seedbed
+pnpm install                                         # Node 20+
+pnpm seedbed plan  -f examples/stablecoin-fx.yaml    # diff against testnet, read-only
+pnpm seedbed apply -f examples/stablecoin-fx.yaml    # ~30 s: 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
+pnpm seedbed apply -f examples/stablecoin-fx.yaml    # "No changes. Testnet matches examples/stablecoin-fx.yaml."
+pnpm seedbed addresses -f examples/stablecoin-fx.yaml
+```
+
+Your seed is created at `.seedbed/seed` (git-ignored). Run `seedbed env` to write the wallets' secret keys to
+`.seedbed/<scenario>.env` for your tests. Seedbed never prints secrets.
+
+## A real run
+
+From [`docs/evidence/cli-agent-payments.txt`](docs/evidence/cli-agent-payments.txt), on public testnet:
+
+```text
+$ seedbed apply -f examples/agent-payments.yaml
++ fund issuer (GDGV47VH55K2C37BT55OKXBVE4CUYTZIE72RO34C3AQ23SVY4GICE75N) via friendbot
++ fund agent (GD6RSJZOPVC67JP37RHLOCDDWC6DSPKVTKSK3FNBW3RWMSGVDSZ63USU) via friendbot
++ fund merchant (GADI2QW6IP2LMCKWGOMP5WX4HPQDYLBKZNDGHN6KLDPE5TPVP2ZMQQAK) via friendbot
++ fund maker (GAS2SNYGKX4WAPIXPBC3YQAG7U6IQVRHE6UVMCN7O2BWISPYFJ226NMF) via friendbot
+tx b84b7551…0f5d2b (11 change(s))  https://stellar.expert/explorer/testnet/tx/b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b
+    + trustline agent -> USDC
+    + mint 500.0000000 USDC to agent
+    + ask 1000.0000000 XLM @ 0.1201800 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
+    …
+tx c21cec2e…dcfb (1 change(s))  https://stellar.expert/explorer/testnet/tx/c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb
+    + deploy SAC for USDC
+Applied 16 change(s) in 2 transaction(s).
+
+$ seedbed apply -f examples/agent-payments.yaml   # second run
+No changes. Testnet matches examples/agent-payments.yaml.
+```
+
+More logs: [stablecoin FX via MCP](docs/evidence/mcp-client-run.txt), [lending demo](docs/evidence/cli-lending-demo.txt),
+[destroy, then reset-recover at the same addresses](docs/evidence/cli-destroy-and-reset-recover.txt).
+
+## What can be seeded without admin rights
+
+We checked this on testnet before writing the tool ([spike S01](docs/spikes/S01-permissionless-defi.md), each row has a
+transaction):
+
+| Primitive | Seedbed | Notes |
+|---|---|---|
+| Classic assets, trustlines, distribution | `assets:` | your own issuer; any 1–12 char code |
+| Stellar Asset Contracts (SACs) | `sac: true` | anyone can deploy the SAC for any classic asset |
+| SDEX order books | `books:` | mid, spread, levels, step, depth, flat or linear shape |
+| Classic AMM pools | `amm:` | `liquidityPoolDeposit` |
+| Soroswap pairs | `soroswap:` | via the testnet router's `add_liquidity` |
+| Contract rent | `keep_alive_days:` | SAC instances start with ~7 days of TTL; apply extends them (and restores archived ones) |
+| Blend v2 lending pools | `blend:` | the shared deployment can't activate a new pool without Blend's own BLND:USDC backstop ([S01](docs/spikes/S01-permissionless-defi.md)). Seedbed deploys a private stack instead: comet backstop token, emitter, backstop, pool factory, mock oracle, then the pool, reserves, backstop deposit, `set_status(0)`, supply and borrow ([S02](docs/spikes/S02-own-blend-stack.md), [run log](docs/evidence/cli-lending-demo-blend.txt)) |
+
+## seedbed.yaml
+
+```yaml
+version: 1
+name: stablecoin-fx            # namespaces the derived keys
+accounts: [issuer, maker, trader]   # each funded by friendbot; the first one pays fees
+keep_alive_days: 30            # optional; minimum TTL for SACs and pairs seedbed manages
+assets:
+  USDC: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
+  EURC: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
+books:
+  - pair: EURC/USDC            # BASE/QUOTE; XLM is native
+    maker: maker
+    mid: 1.08                  # quote per base
+    spread_bps: 20             # best ask - best bid
+    levels: 5                  # per side
+    step_bps: 10               # distance between levels
+    depth: 10000               # base units per side
+    shape: linear              # or flat
+amm:
+  - { pair: XLM/USDC, provider: maker, amounts: [2000, 240] }
+soroswap:
+  - { pair: EURC/USDC, provider: maker, amounts: [5000, 5400] }
+```
+
+### Blend lending pools
+
+```yaml
+blend:
+  prices: { USDC: 1, BTC: 95000, XLM: 0.12 }   # mock oracle, USD; apply refreshes them when older than 12 h
+  pools:
+    - name: main
+      reserves:
+        - { asset: USDC, preset: stable }        # 95% collateral/liability factors
+        - { asset: BTC, preset: volatile }       # 90%
+        - { asset: XLM, preset: volatile }
+      positions:
+        - { account: lender, supply: { USDC: 20000 } }
+        - { account: borrower, collateral: { BTC: 1 }, borrow: { USDC: 10000 } }
+```
+
+Seedbed issues a `BLND` look-alike, seeds an 80/20 BLND:USDC comet pool (1,000,000 BLND + 25,000 USDC by default,
+well above Blend's backstop threshold), and derives every contract address from your seed. That includes the pool,
+which the factory deploys with `keccak256(salt || admin)`. After a reset, the stack comes back at the same addresses.
+The full example is [`examples/lending-demo.yaml`](examples/lending-demo.yaml): pool status 0 (active), the lender
+supplied 20,000 USDC, and the borrower posted 1 BTC and borrowed 10,000 USDC.
+
+`distribute` is the free balance a wallet should hold. Seedbed works out and mints what the books and pools need on top,
+so a maker never runs out of inventory. When a taker eats part of the book, the next `apply` tops the maker up and puts
+the missing levels back.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `seedbed plan -f FILE` | read testnet, print the diff (`+` create, `-` remove, `~` change) |
+| `seedbed apply -f FILE` | make testnet match; idempotent; writes `FILE.lock.json` with every address, offer id, pool id and tx link |
+| `seedbed reset-recover -f FILE` | detect missing accounts (testnet reset) and rebuild at the same addresses |
+| `seedbed destroy -f FILE --yes` | cancel offers, withdraw pools, return assets, drop trustlines, merge wallets into the first account |
+| `seedbed addresses -f FILE` | print the lock file (public data only) |
+| `seedbed env -f FILE` | write the wallets' keypairs to a git-ignored `.env` file (mode 600) |
+| `seedbed init` | write a starter `seedbed.yaml` |
+
+## MCP server
+
+```json
+{
+  "mcpServers": {
+    "seedbed": { "command": "npx", "args": ["tsx", "/path/to/seedbed/src/mcp.ts"], "env": { "SEEDBED_HOME": "/path/to/your/app/.seedbed" } }
+  }
+}
+```
+
+| Tool | |
+|---|---|
+| `seedbed_market` | "EURC/USDC at 1.08 with 10k depth": issues the assets, funds issuer/maker/trader, places the book, optional AMM and Soroswap |
+| `seedbed_wallets` | funded payer/payee wallets holding an asset with its SAC, for payment and agent tests |
+| `seedbed_plan` / `seedbed_apply` | any scenario, inline YAML or by name |
+| `seedbed_list_scenarios`, `seedbed_addresses` | bundled examples, saved scenarios, lock files |
+| `seedbed_write_env` | writes keypairs to a local file and returns only the path, so secrets never enter the model's context |
+
+[`scripts/mcp-client.ts`](scripts/mcp-client.ts) drives the server over stdio like an agent would: one market call, the
+same call again (0 changes), then wallets and a plan. Output: [`docs/evidence/mcp-client-run.txt`](docs/evidence/mcp-client-run.txt).
+
+## GitHub Action
+
+```yaml
+- uses: JoseCToscano/seedbed@main
+  id: seed
+  with:
+    scenario: seedbed.yaml
+    seed: ${{ secrets.SEEDBED_SEED }}   # optional: stable addresses across runs; omit for fresh ones
+- run: echo '${{ steps.seed.outputs.addresses }}' | jq .assets.USDC.sac
+```
+
+This repo runs its own action in [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml): apply, then a second apply
+that must report no changes.
+
+## How it works
+
+- **Deterministic wallets.** key = sha256(seed | scenario | account). The same seed gives the same addresses on any
+  machine and after any reset, so asset ids and SAC addresses stay the same too.
+- **A pure planner.** `plan(scenario, chainState) → actions` has no I/O and is unit-tested ([`test/`](test)), including
+  "a second apply plans nothing", partial fills, resets and TTL.
+- **Batching.** Classic operations go into transactions of up to 100 ops, signed by every account involved. SAC deploys,
+  Soroswap calls and TTL extensions go through Soroban RPC. Every network call retries on "try again later" errors and
+  rate limits.
+- **One convergence pass.** Anything that depends on a contract created in the same run, such as a new SAC's TTL, is
+  applied in a second pass, so the first `apply` already leaves nothing to do.
+
+## Limits
+
+- Testnet only. The assets are look-alikes from your own issuer, not Circle's USDC/EURC. That's the point: you can mint as
+  much as you need.
+- Blend: seedbed's pools live on a private stack with a mock oracle, not on Blend's shared testnet deployment, so they
+  won't show up in Blend's own UI. Emissions and the backstop reward zone aren't configured; lending, borrowing and
+  interest work. Reserves can only be added immediately while a pool is in Setup; adding one to a live pool waits
+  Blend's one-week timelock.
+- Friendbot gives each wallet 10,000 XLM. Plan warns when a book or pool needs more than ~9,000 XLM from one wallet.
+- Seedbed expects to be the only one placing offers for a maker's pair. Someone else's offers on your own assets
+  are left alone.
+- `destroy` can't delete contracts. SACs and pairs stay until their TTL runs out.
+
+## Development
+
+```bash
+pnpm test        # planner, book curve, destroy, quick builders, MCP server (offline)
+pnpm typecheck
+pnpm tsx scripts/mcp-client.ts   # live MCP run against testnet
+```
+
+MIT licensed.

@@ -1,0 +1,79 @@
+$ seedbed apply -f examples/lending-demo.yaml
+tx f128ac7e6de8381e7fc084df58f4ff340c34a9d9c677f0e0390697c7fc407e86 (3 change(s))  https://stellar.expert/explorer/testnet/tx/f128ac7e6de8381e7fc084df58f4ff340c34a9d9c677f0e0390697c7fc407e86
+    + trustline borrower -> USDC
+    + mint 20000.0000000 USDC to lender
+    + mint 1.0000000 BTC to borrower
+tx 15587ebf8946d7bae71e01dd814631a1a980241c40e1c20c5a1dcc66bc5e6859 (1 change(s))  https://stellar.expert/explorer/testnet/tx/15587ebf8946d7bae71e01dd814631a1a980241c40e1c20c5a1dcc66bc5e6859
+    + deploy SAC for BLND
+tx 7d3e57699bba395ae7e15f10fba8801eb43d7ae573a03a5329e892eb171838ba (1 change(s))  https://stellar.expert/explorer/testnet/tx/7d3e57699bba395ae7e15f10fba8801eb43d7ae573a03a5329e892eb171838ba
+    ~ extend TTL of 3 contract instance(s) to 60 days (CADAKS…, CDVVRV…, CDKRKN…)
+tx 0a901d7d5695ec01bbbebd894a48d71b3e0b1fe37cb0201c50555006d7681465 (2 change(s))  https://stellar.expert/explorer/testnet/tx/0a901d7d5695ec01bbbebd894a48d71b3e0b1fe37cb0201c50555006d7681465
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy comet
+tx 6cb5a231442d545ca46c489d66b0390f077a9c1393dd2b33f7a26f68c2d4aede (2 change(s))  https://stellar.expert/explorer/testnet/tx/6cb5a231442d545ca46c489d66b0390f077a9c1393dd2b33f7a26f68c2d4aede
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: init comet 80/20
+tx 5e9aeff57fd9ced22099fea6dbfe5073992b899fb979d6e8d0f9279c3a775682 (2 change(s))  https://stellar.expert/explorer/testnet/tx/5e9aeff57fd9ced22099fea6dbfe5073992b899fb979d6e8d0f9279c3a775682
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy emitter
+tx 415f80be170285d6fbfc14f7ee860c4eb1521dc0e517ac95151c673e5e58304c (2 change(s))  https://stellar.expert/explorer/testnet/tx/415f80be170285d6fbfc14f7ee860c4eb1521dc0e517ac95151c673e5e58304c
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: init emitter
+tx 9edb3ceefaac6c56846739a89c7322bba6ececa4c5cb5e9b745765aa00d6b530 (2 change(s))  https://stellar.expert/explorer/testnet/tx/9edb3ceefaac6c56846739a89c7322bba6ececa4c5cb5e9b745765aa00d6b530
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy pool factory
+tx 628a1d1503394da2422f1781d430fbd858d7472743fd6584054efd8acc9477f9 (2 change(s))  https://stellar.expert/explorer/testnet/tx/628a1d1503394da2422f1781d430fbd858d7472743fd6584054efd8acc9477f9
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy backstop
+tx 7c9de81262c0dde7e94beadf499679420217a1fd484665929607c70e8ef1fd59 (2 change(s))  https://stellar.expert/explorer/testnet/tx/7c9de81262c0dde7e94beadf499679420217a1fd484665929607c70e8ef1fd59
+    ~ Blend mock oracle prices: USDC=$1, BTC=$95000, XLM=$0.12
+        blend: deploy mock oracle
+tx 645c60c847d725362eeef8eb080dc929146a4a0eb22a6dd50e35b04600cdd8b6 (2 change(s))  https://stellar.expert/explorer/testnet/tx/645c60c847d725362eeef8eb080dc929146a4a0eb22a6dd50e35b04600cdd8b6
+    ~ Blend mock oracle prices: USDC=$1, BTC=$95000, XLM=$0.12
+        blend: oracle set_data
+tx 1c537d92791f4407555a082158cb1dfac21b0865a7ed15e38e38988baba921ff (2 change(s))  https://stellar.expert/explorer/testnet/tx/1c537d92791f4407555a082158cb1dfac21b0865a7ed15e38e38988baba921ff
+    ~ Blend mock oracle prices: USDC=$1, BTC=$95000, XLM=$0.12
+        blend: oracle set_price_stable
+tx 8d31c9a79438ebc5dfb8ad9f7fdd42cf00aad8566911f089ab647f6705ce702a (2 change(s))  https://stellar.expert/explorer/testnet/tx/8d31c9a79438ebc5dfb8ad9f7fdd42cf00aad8566911f089ab647f6705ce702a
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: deploy pool main
+tx ce9e1cba6cb73a9904da720da824a4c4bd3928355d7cf75e3874eb9e03fe158d (2 change(s))  https://stellar.expert/explorer/testnet/tx/ce9e1cba6cb73a9904da720da824a4c4bd3928355d7cf75e3874eb9e03fe158d
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve main#0
+tx 518e6f62a7ca5cebea155314c4983b0904afe3e3f0d92db0d1b6935834bcf56e (2 change(s))  https://stellar.expert/explorer/testnet/tx/518e6f62a7ca5cebea155314c4983b0904afe3e3f0d92db0d1b6935834bcf56e
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_reserve main#0
+tx 979a1d007f1790d0274fe08d67ac522added60a96bb43463e16d9693c5e2fb6c (2 change(s))  https://stellar.expert/explorer/testnet/tx/979a1d007f1790d0274fe08d67ac522added60a96bb43463e16d9693c5e2fb6c
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve main#1
+tx 036dea8aa786bf54da479768984dd1d49f77487bdf4a6a730e8cc63ded581e7b (2 change(s))  https://stellar.expert/explorer/testnet/tx/036dea8aa786bf54da479768984dd1d49f77487bdf4a6a730e8cc63ded581e7b
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_reserve main#1
+tx 7a0014561b8d58e0d6c79c941d3e0c69dacb0460d3937e1eabb3370531a03134 (2 change(s))  https://stellar.expert/explorer/testnet/tx/7a0014561b8d58e0d6c79c941d3e0c69dacb0460d3937e1eabb3370531a03134
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve main#2
+tx 00929261f4d5c8833738f881f839542f06ef136d4304bdf2e72972e98d80dd37 (2 change(s))  https://stellar.expert/explorer/testnet/tx/00929261f4d5c8833738f881f839542f06ef136d4304bdf2e72972e98d80dd37
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_reserve main#2
+tx 80cf88e76f05e502924ba87db1c5db04f19743544e16121121dddfe67a875404 (2 change(s))  https://stellar.expert/explorer/testnet/tx/80cf88e76f05e502924ba87db1c5db04f19743544e16121121dddfe67a875404
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: backstop deposit for main
+tx 1de27483d14327c67411491ad1ccedf18b16896b48bc91590e9716131895adef (2 change(s))  https://stellar.expert/explorer/testnet/tx/1de27483d14327c67411491ad1ccedf18b16896b48bc91590e9716131895adef
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_status(0) main
+tx 6e8631b4a40c43da4630bc64729a351cdd443fe250d98fd6e164544790a0e345 (1 change(s))  https://stellar.expert/explorer/testnet/tx/6e8631b4a40c43da4630bc64729a351cdd443fe250d98fd6e164544790a0e345
+    + Blend main: lender supply 20000.0000000 USDC
+error: simulation failed: HostError: Error(Contract, #1207)
+
+$ seedbed apply -f examples/lending-demo.yaml   # resume after fixing the borrow amount
+tx d68384456a99e5b4bd2d77151e26cc74c4b44109416a288194f6d38ea8938f80  https://stellar.expert/explorer/testnet/tx/d68384456a99e5b4bd2d77151e26cc74c4b44109416a288194f6d38ea8938f80
+    ~ extend TTL of 2 contract instance(s) to 60 days (CC25UG…, CC64NY…)
+tx 716f4bd22ec00181d25b49a87e8a7c7afe591e8686fb8b1281e7f95851efc2dd  https://stellar.expert/explorer/testnet/tx/716f4bd22ec00181d25b49a87e8a7c7afe591e8686fb8b1281e7f95851efc2dd
+    + Blend main: borrower collateral 1.0000000 BTC, borrow 10000.0000000 USDC
+
+Applied 2 change(s) in 2 transaction(s).
+Lock: examples/lending-demo.lock.json
+
+$ seedbed apply -f examples/lending-demo.yaml   # again
+No changes. Testnet matches examples/lending-demo.yaml.
+Lock: examples/lending-demo.lock.json

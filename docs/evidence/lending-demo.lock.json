@@ -1,7 +1,7 @@
 {
   "scenario": "lending-demo",
   "network": "testnet",
-  "updated": "2026-12-30T19:12:18.273Z",
+  "updated": "2026-12-30T19:48:16.795Z",
   "accounts": {
     "issuer": "GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX",
     "maker": "GBDTREJ6THGTQC6XGUTPWBOQ6BDTXBPKE7JZXZIS6BQ52FQV2GYC54AO",
@@ -18,6 +18,11 @@
       "asset": "BTC:GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX",
       "issuer": "GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX",
       "sac": "CADAKSHOT4W4F7HSYW5WOAIDZGB5UYGKMEP6BFOHJQOEVBI62Z5TADXA"
+    },
+    "BLND": {
+      "asset": "BLND:GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX",
+      "issuer": "GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX",
+      "sac": "CC25UGW7RQZWFAE3NTX7CE6EZC5BIOESMCSBDA7AZPNQTHZW7AR7ZPWT"
     }
   },
   "books": [
@@ -48,51 +53,34 @@
       "address": "CDKRKNRJDS2G6GLPPDGHF42VOTDTWQ72G663Q7LQEREQJOJ2NE6FKMBQ"
     }
   ],
+  "blend": {
+    "comet": "CCTRSJP354ILCLLH73T32THJ4X4PS5RMCLDUHBCJUPMNNQMIWFVSK54E",
+    "emitter": "CCZXFHUTRFBSBTXOOEMR7R35D3SS7GKQIN2OKACPASMAJ4JFDVFGDKJN",
+    "backstop": "CBIMMPVUFAKE4CQJDKPQOWG6ZQHJIIS5YM2HVA6JYKPM4DFTIGPJDCBU",
+    "pool_factory": "CBEM7RRINEJYZWEDYTQNSD6Y7BOVMABOAGGHEJXDYPVRAX6OGLTIPTKO",
+    "oracle": "CC64NYDAHR4RZ2XKJ5N523Y7AVYB2HDO4KJBURDPMRRNZBLYUFYODQVN",
+    "pools": {
+      "main": {
+        "address": "CBK2M7VUKV7LH6TRQG6OUVHRFQ3XY7P72UTJ2FQNVONMBWOT2FBDYTTL",
+        "status": 0
+      }
+    }
+  },
   "last_apply": {
-    "at": "2026-12-30T19:12:11.050Z",
+    "at": "2026-12-30T19:48:10.342Z",
     "txs": [
       {
-        "hash": "6498deb38a3cac21f840030712c8316beb19f425b519993d0a042bfb2e56a512",
-        "url": "https://stellar.expert/explorer/testnet/tx/6498deb38a3cac21f840030712c8316beb19f425b519993d0a042bfb2e56a512",
+        "hash": "d68384456a99e5b4bd2d77151e26cc74c4b44109416a288194f6d38ea8938f80",
+        "url": "https://stellar.expert/explorer/testnet/tx/d68384456a99e5b4bd2d77151e26cc74c4b44109416a288194f6d38ea8938f80",
         "summary": [
-          "+ trustline lender -> USDC",
-          "+ trustline borrower -> BTC",
-          "+ trustline maker -> BTC",
-          "+ trustline maker -> USDC",
-          "+ mint 50000.0000000 USDC to lender",
-          "+ mint 2.0000000 BTC to borrower",
-          "+ mint 1.5000000 BTC to maker",
-          "+ mint 142717.5948614 USDC to maker",
-          "+ AMM XLM/USDC deposit 3000.0000000 + 360.0000000 by maker (pool d523fe95…)",
-          "+ ask 0.1000000 BTC @ 95047.5000000 USDC by maker",
-          "+ ask 0.2000000 BTC @ 95095.0000000 USDC by maker",
-          "+ ask 0.3000000 BTC @ 95142.5000000 USDC by maker",
-          "+ ask 0.4000000 BTC @ 95190.0000000 USDC by maker",
-          "+ bid 0.1000000 BTC @ 94952.5000000 USDC by maker",
-          "+ bid 0.2000000 BTC @ 94905.0000000 USDC by maker",
-          "+ bid 0.3000000 BTC @ 94857.5000000 USDC by maker",
-          "+ bid 0.4000000 BTC @ 94810.0000000 USDC by maker"
+          "~ extend TTL of 2 contract instance(s) to 60 days (CC25UG…, CC64NY…)"
         ]
       },
       {
-        "hash": "d528622c38ef5a62d5be1109e1f8370fe42d472af59201b6e470b8ef6a12a123",
-        "url": "https://stellar.expert/explorer/testnet/tx/d528622c38ef5a62d5be1109e1f8370fe42d472af59201b6e470b8ef6a12a123",
+        "hash": "716f4bd22ec00181d25b49a87e8a7c7afe591e8686fb8b1281e7f95851efc2dd",
+        "url": "https://stellar.expert/explorer/testnet/tx/716f4bd22ec00181d25b49a87e8a7c7afe591e8686fb8b1281e7f95851efc2dd",
         "summary": [
-          "+ deploy SAC for USDC"
-        ]
-      },
-      {
-        "hash": "932cfbfe4ae8a2c8c01fca5a801240bc5937634ecf3770a43d2ce63a44bd22fe",
-        "url": "https://stellar.expert/explorer/testnet/tx/932cfbfe4ae8a2c8c01fca5a801240bc5937634ecf3770a43d2ce63a44bd22fe",
-        "summary": [
-          "+ deploy SAC for BTC"
-        ]
-      },
-      {
-        "hash": "766c6d1b44a03629c1e8624d7d1c2bbb5b21118d28265120406a9dc6dea9e7b8",
-        "url": "https://stellar.expert/explorer/testnet/tx/766c6d1b44a03629c1e8624d7d1c2bbb5b21118d28265120406a9dc6dea9e7b8",
-        "summary": [
-          "+ Soroswap BTC/USDC add_liquidity 0.5000000 + 47500.0000000 by maker"
+          "+ Blend main: borrower collateral 1.0000000 BTC, borrow 10000.0000000 USDC"
         ]
       }
     ]

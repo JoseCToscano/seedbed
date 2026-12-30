@@ -3,6 +3,7 @@ import type { Scenario } from "./scenario.js";
 import type { Action, AssetKey, ChainOffer, ChainState, Plan, Resolved } from "./types.js";
 import { bookOffers } from "./book.js";
 import { fromStroops, toStroops } from "./amount.js";
+import { planBlend } from "./blend-plan.js";
 
 export function resolve(s: Scenario, addressOf: (account: string) => string): Resolved {
   const accounts = Object.fromEntries(s.accounts.map((a) => [a, addressOf(a)]));
@@ -88,6 +89,8 @@ export function plan(s: Scenario, r: Resolved, chain: ChainState): Plan {
     soro.push({ kind: "soroswapAdd", account: r.accounts[p.provider], assets, amounts, pairKey });
   }
 
+  const blend = planBlend(s, r, chain.blend, add);
+
   for (const [key, v] of need) {
     const [holder, k] = key.split("\u0000");
     const addr = r.accounts[holder];
@@ -114,7 +117,7 @@ export function plan(s: Scenario, r: Resolved, chain: ChainState): Plan {
   if (archived.length) ttl.push({ kind: "extendTtl", contracts: archived, restore: true, ledgers: 2 * minLedgers });
   if (lowLive.length) ttl.push({ kind: "extendTtl", contracts: lowLive, restore: false, ledgers: 2 * minLedgers });
 
-  return { actions: [...fund, ...trust, ...mint, ...sac, ...amm, ...cancel, ...create, ...soro, ...ttl], warnings };
+  return { actions: [...fund, ...trust, ...mint, ...sac, ...amm, ...cancel, ...create, ...soro, ...blend, ...ttl], warnings };
 }
 
 const short = (k: AssetKey) => (k === "native" ? "XLM" : k.split(":")[0]);
@@ -131,6 +134,10 @@ export function describeAction(a: Action, r: Resolved): string {
     case "cancelOffer": return `- offer ${a.offer.id} by ${who(a.account)} (${a.offer.amount} ${short(a.offer.selling)} -> ${short(a.offer.buying)})`;
     case "createOffer": return `+ ${a.side} ${a.amount} ${short(a.base)} @ ${a.price} ${short(a.quote)} by ${who(a.account)}`;
     case "extendTtl": return `~ ${a.restore ? "restore + " : ""}extend TTL of ${a.contracts.length} contract instance(s) to ${Math.round(a.ledgers / LEDGERS_PER_DAY)} days (${a.contracts.map((c) => c.slice(0, 6) + "…").join(", ")})`;
+    case "blendStack": return `+ Blend stack: comet BLND/USDC 80/20 (${a.blnd} BLND + ${a.usdc} USDC), emitter, backstop, pool factory`;
+    case "blendOracle": return `~ Blend mock oracle prices: ${Object.entries(a.prices).map(([k, p]) => `${a.label[k]}=$${Number(p)}`).join(", ")}`;
+    case "blendPool": return `+ Blend pool ${a.name}: ${[a.reserves.length ? `reserves ${a.reserves.map((x) => `${x.code} (${x.preset})`).join(", ")}` : "", a.deposit ? "backstop deposit" : "", a.activate ? "activate" : ""].filter(Boolean).join(", ")}`;
+    case "blendPosition": return `+ Blend ${a.pool}: ${who(a.account)} ${a.requests.map((q) => `${q.type === "supplyCollateral" ? "collateral" : q.type} ${q.amount} ${q.code}`).join(", ")}`;
     case "ammWithdraw": return `- AMM withdraw ${a.shares} shares by ${who(a.account)} (pool ${a.poolId.slice(0, 8)}…)`;
     case "burn": return `- return ${a.amount} ${short(a.asset)} from ${who(a.account)} to issuer`;
     case "untrust": return `- trustline ${who(a.account)} -> ${a.asset.startsWith("pool:") ? "pool share" : short(a.asset)}`;

@@ -1,4 +1,6 @@
 // Spike S02: private Blend v2 stack on testnet with own BLND-like/USDC-like tokens, through to a real borrow.
+// Note: written against src/blend.ts as of commit 56e91e5 (deployBlendStack/deployBlendPool with random salts). The module is
+// now ensure-style with deterministic salts and is driven by the `blend:` section of seedbed.yaml; see examples/lending-demo.yaml.
 // Run: npx tsx spikes/s02-blend-stack.ts   (re-runs skip finished steps; state in .seedbed/s02-blend-state.json)
 import { Asset, Keypair, Operation } from "@stellar/stellar-sdk";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

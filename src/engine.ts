@@ -6,6 +6,8 @@ import { deriveKeypair, loadSeed } from "./keys.js";
 import { plan, resolve, describeAction, poolIdFor } from "./planner.js";
 import { readChain, sacAddress } from "./chain.js";
 import { execute, type TxRecord } from "./executor.js";
+import { blendAddresses } from "./blend.js";
+import { createHash } from "node:crypto";
 
 export const EXPLORER = "https://stellar.expert/explorer/testnet";
 
@@ -15,6 +17,10 @@ export function context(scenario: Scenario, seedDir = ".seedbed"): Ctx {
   const seed = loadSeed(seedDir);
   const kps = Object.fromEntries(scenario.accounts.map((a) => [a, deriveKeypair(seed, scenario.name, a)]));
   const resolved = resolve(scenario, (a) => kps[a].publicKey());
+  if (scenario.blend) {
+    const saltOf = (part: string) => createHash("sha256").update(seed).update(`|${scenario.name}|blend:${part}`).digest();
+    resolved.blend = blendAddresses(resolved.accounts[scenario.blend.admin ?? scenario.accounts[0]], saltOf, scenario.blend.pools.map((p) => p.name));
+  }
   return { scenario, resolved, keys: new Map(Object.values(kps).map((k) => [k.publicKey(), k])) };
 }
 
@@ -33,6 +39,7 @@ export interface Lock {
   books: { pair: string; maker: string; offers: string[] }[];
   amm: { pair: string; pool_id: string; reserves?: string[] }[];
   soroswap: { pair: string; address: string | null }[];
+  blend?: { comet: string; emitter: string; backstop: string; pool_factory: string; oracle: string; pools: Record<string, { address: string; status: number | null }> };
   last_apply: { at: string; txs: { hash: string; url: string; summary: string[] }[] } | null;
 }
 
@@ -51,6 +58,10 @@ export function buildLock(ctx: Ctx, chain: ChainState, txs: TxRecord[] | null, p
     }),
     amm: s.amm.map((p) => ({ pair: p.pair, pool_id: poolIdFor(...(p.pair.split("/").map((c) => r.assets[c]) as [string, string])).id })),
     soroswap: s.soroswap.map((p) => ({ pair: p.pair, address: chain.soroswap[p.pair.split("/").map((c) => r.assets[c]).join("|")]?.address ?? null })),
+    blend: r.blend ? {
+      comet: r.blend.comet, emitter: r.blend.emitter, backstop: r.blend.backstop, pool_factory: r.blend.factory, oracle: r.blend.oracle,
+      pools: Object.fromEntries(Object.entries(r.blend.pools).map(([n, a]) => [n, { address: a, status: chain.blend?.pools[n]?.status ?? null }])),
+    } : undefined,
     last_apply: txs ? { at: new Date().toISOString(), txs: txs.filter((t) => t.hash).map((t) => ({ hash: t.hash, url: `${EXPLORER}/tx/${t.hash}`, summary: t.summary })) } : prev?.last_apply ?? null,
   };
 }
