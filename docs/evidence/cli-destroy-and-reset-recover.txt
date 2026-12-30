@@ -1,0 +1,49 @@
+$ seedbed apply -f teardown.yaml
++ fund issuer (GD5XDJRWNJYTPVKPKQYIOWVNN4KSEDDTQPCGUW6FLJKL2AW47LMEMBMJ) via friendbot
++ fund maker (GAXB7DJMKGVHWJVUSEEJG22VL6K5XGYEGG3TTARQPIFLDZAGIFLSPTP6) via friendbot
+tx 98b39b00fbcbad4cedbe70b3ac58f2760bf32d37a97ac3c228c31c043d74fc40 (7 change(s))  https://stellar.expert/explorer/testnet/tx/98b39b00fbcbad4cedbe70b3ac58f2760bf32d37a97ac3c228c31c043d74fc40
+    + trustline maker -> USDC
+    + mint 23.9820140 USDC to maker
+    + AMM XLM/USDC deposit 100.0000000 + 12.0000000 by maker (pool f2f4fec6…)
+    + ask 50.0000000 XLM @ 0.1201200 USDC by maker
+    + ask 50.0000000 XLM @ 0.1202400 USDC by maker
+    + bid 50.0000000 XLM @ 0.1198800 USDC by maker
+    + bid 50.0000000 XLM @ 0.1197600 USDC by maker
+tx 84294f3f3306dc50f4398cc800c9a41a9961f86adafb4f458690046fc659ed53 (1 change(s))  https://stellar.expert/explorer/testnet/tx/84294f3f3306dc50f4398cc800c9a41a9961f86adafb4f458690046fc659ed53
+    + deploy SAC for USDC
+tx 489d61b864fc069338e7ffe7aa2fa6ba346efdad393215c912ce924f8d9887ed (1 change(s))  https://stellar.expert/explorer/testnet/tx/489d61b864fc069338e7ffe7aa2fa6ba346efdad393215c912ce924f8d9887ed
+    ~ extend TTL of 1 contract instance(s) to 60 days (CBXJOG…)
+
+Applied 11 change(s) in 3 transaction(s).
+
+$ seedbed destroy -f teardown.yaml --yes   # simulate a testnet reset
+tx 24c97e2d1a311b82bf07b50665367974da884d7d77d7a3edd8bf6ac96daa052d  https://stellar.expert/explorer/testnet/tx/24c97e2d1a311b82bf07b50665367974da884d7d77d7a3edd8bf6ac96daa052d
+    - offer 1522274 by maker (50.0000000 XLM -> USDC)
+    - offer 1522275 by maker (50.0000000 XLM -> USDC)
+    - offer 1522276 by maker (5.9940000 USDC -> XLM)
+    - offer 1522277 by maker (5.9880000 USDC -> XLM)
+    - AMM withdraw 34.6410161 shares by maker (pool f2f4fec6…)
+tx 5c675a6a8af9e555731b371c6f0802e330b40504fb84ff3ce9d7ccec6597e5bd  https://stellar.expert/explorer/testnet/tx/5c675a6a8af9e555731b371c6f0802e330b40504fb84ff3ce9d7ccec6597e5bd
+    - return 23.9820140 USDC from maker to issuer
+    - trustline maker -> pool share
+    - trustline maker -> USDC
+    - merge maker into issuer
+Destroyed in 2 transaction(s). Contracts (SACs, pairs) cannot be deleted and will expire.
+
+$ seedbed reset-recover -f teardown.yaml
+1/2 account(s) missing (maker). Rebuilding at the same addresses.
++ fund maker (GAXB7DJMKGVHWJVUSEEJG22VL6K5XGYEGG3TTARQPIFLDZAGIFLSPTP6) via friendbot
+tx 3e88e4874064d64ea5ff64ef96830489e57b4d8e6a0f7fb9ae4d82d2bf85e690 (7 change(s))  https://stellar.expert/explorer/testnet/tx/3e88e4874064d64ea5ff64ef96830489e57b4d8e6a0f7fb9ae4d82d2bf85e690
+    + trustline maker -> USDC
+    + mint 23.9820140 USDC to maker
+    + AMM XLM/USDC deposit 100.0000000 + 12.0000000 by maker (pool f2f4fec6…)
+    + ask 50.0000000 XLM @ 0.1201200 USDC by maker
+    + ask 50.0000000 XLM @ 0.1202400 USDC by maker
+    + bid 50.0000000 XLM @ 0.1198800 USDC by maker
+    + bid 50.0000000 XLM @ 0.1197600 USDC by maker
+
+Applied 8 change(s) in 1 transaction(s).
+Lock: docs/evidence/teardown.lock.json
+
+$ seedbed plan -f teardown.yaml
+No changes. Testnet matches docs/evidence/teardown.yaml.

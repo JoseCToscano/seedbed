@@ -4,7 +4,7 @@ import { existsSync, copyFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadScenario } from "./scenario.js";
-import { context, planFor, applyFor, readLock, writeEnvFile, EXPLORER } from "./engine.js";
+import { context, planFor, applyFor, destroyFor, readLock, writeEnvFile, EXPLORER } from "./engine.js";
 
 const lockPathFor = (file: string) => join(dirname(file), basename(file).replace(/\.ya?ml$/, "") + ".lock.json");
 const program = new Command().name("seedbed").description("Declarative testnet economies for Stellar").version("0.1.0");
@@ -42,6 +42,13 @@ program.command("reset-recover").description("detect a testnet reset and rebuild
   if (!missing.length) console.log("All accounts exist: no reset detected. Applying any drift.");
   else console.log(`${missing.length}/${ctx.scenario.accounts.length} account(s) missing (${missing.join(", ")})${lock ? " although the lock says they existed: testnet was reset." : "."} Rebuilding at the same addresses.`);
   await program.parseAsync(["node", "seedbed", "apply", "-f", o.file]);
+});
+
+program.command("destroy").description("cancel offers, withdraw pools, return assets, drop trustlines and merge accounts into the first one").option(...fileOpt).option("--yes", "skip the confirmation hint").action(async (o) => {
+  if (!o.yes) { console.error("This tears down the scenario's accounts on testnet. Re-run with --yes."); process.exitCode = 1; return; }
+  const ctx = context(loadScenario(o.file));
+  const txs = await destroyFor(ctx, (t) => { console.log(`tx ${t.hash}  ${EXPLORER}/tx/${t.hash}`); t.summary.forEach((s) => console.log(`    ${s}`)); });
+  console.log(txs.length ? `Destroyed in ${txs.length} transaction(s). Contracts (SACs, pairs) cannot be deleted and will expire.` : "Nothing to destroy.");
 });
 
 program.command("addresses").description("print public addresses and contract ids from the lock file").option(...fileOpt).action((o) => {

@@ -1,0 +1,9 @@
+version: 1
+name: teardown-demo
+accounts: [issuer, maker]
+assets:
+  USDC: { issuer: issuer, sac: true }
+books:
+  - { pair: XLM/USDC, maker: maker, mid: 0.12, levels: 2, depth: 100 }
+amm:
+  - { pair: XLM/USDC, provider: maker, amounts: [100, 12] }

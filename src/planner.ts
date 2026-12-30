@@ -131,6 +131,10 @@ export function describeAction(a: Action, r: Resolved): string {
     case "cancelOffer": return `- offer ${a.offer.id} by ${who(a.account)} (${a.offer.amount} ${short(a.offer.selling)} -> ${short(a.offer.buying)})`;
     case "createOffer": return `+ ${a.side} ${a.amount} ${short(a.base)} @ ${a.price} ${short(a.quote)} by ${who(a.account)}`;
     case "extendTtl": return `~ ${a.restore ? "restore + " : ""}extend TTL of ${a.contracts.length} contract instance(s) to ${Math.round(a.ledgers / LEDGERS_PER_DAY)} days (${a.contracts.map((c) => c.slice(0, 6) + "…").join(", ")})`;
+    case "ammWithdraw": return `- AMM withdraw ${a.shares} shares by ${who(a.account)} (pool ${a.poolId.slice(0, 8)}…)`;
+    case "burn": return `- return ${a.amount} ${short(a.asset)} from ${who(a.account)} to issuer`;
+    case "untrust": return `- trustline ${who(a.account)} -> ${a.asset.startsWith("pool:") ? "pool share" : short(a.asset)}`;
+    case "merge": return `- merge ${who(a.account)} into ${who(a.into)}`;
     case "soroswapAdd": return `+ Soroswap ${short(a.assets[0])}/${short(a.assets[1])} add_liquidity ${a.amounts[0]} + ${a.amounts[1]} by ${who(a.account)}`;
   }
 }

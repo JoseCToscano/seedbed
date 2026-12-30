@@ -27,8 +27,18 @@ function classicOps(a: Action): xdr.Operation[] {
     case "createOffer": return [a.side === "ask"
       ? Operation.manageSellOffer({ source: a.account, selling: toAsset(a.base), buying: toAsset(a.quote), amount: a.amount, price: a.price })
       : Operation.manageBuyOffer({ source: a.account, selling: toAsset(a.quote), buying: toAsset(a.base), buyAmount: a.amount, price: a.price })];
+    case "ammWithdraw": return [Operation.liquidityPoolWithdraw({ source: a.account, liquidityPoolId: a.poolId, amount: a.shares, minAmountA: "0", minAmountB: "0" })];
+    case "burn": return [Operation.payment({ source: a.account, destination: a.asset.split(":")[1], asset: toAsset(a.asset), amount: a.amount })];
+    case "untrust": return [Operation.changeTrust({ source: a.account, limit: "0", asset: a.asset.startsWith("pool:") ? poolShare(a) : toAsset(a.asset) })];
+    case "merge": return [Operation.accountMerge({ source: a.account, destination: a.into })];
     default: return [];
   }
+}
+
+function poolShare(a: Extract<Action, { kind: "untrust" }>) {
+  if (!a.pool) throw new Error(`unknown pool ${a.asset}: not declared in the scenario`);
+  const [x, y] = poolIdFor(...a.pool).ordered ? a.pool : [a.pool[1], a.pool[0]];
+  return new LiquidityPoolAsset(toAsset(x), toAsset(y), LiquidityPoolFeeV18);
 }
 
 /** Accounts whose signature an action's ops need. */

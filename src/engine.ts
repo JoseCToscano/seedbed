@@ -83,3 +83,17 @@ export function writeEnvFile(ctx: Ctx, path: string): string {
   writeFileSync(path, lines.join("\n") + "\n", { mode: 0o600 });
   return path;
 }
+
+/** Tear down: up to 3 rounds of destroyActions until nothing is left. */
+export async function destroyFor(ctx: Ctx, onTx?: (t: TxRecord) => void) {
+  const { destroyActions } = await import("./destroy.js");
+  const feePayer = ctx.resolved.accounts[ctx.scenario.accounts[0]];
+  const txs: TxRecord[] = [];
+  for (let round = 0; round < 3; round++) {
+    const { chain } = await planFor(ctx);
+    const actions = destroyActions(ctx.scenario, ctx.resolved, chain);
+    if (!actions.length) return txs;
+    txs.push(...(await execute(actions, ctx.resolved, ctx.keys, feePayer, onTx)));
+  }
+  return txs;
+}

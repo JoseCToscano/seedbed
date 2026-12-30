@@ -28,6 +28,11 @@ export type Action =
   | { kind: "cancelOffer"; account: string; offer: ChainOffer }
   | { kind: "createOffer"; account: string; side: "ask" | "bid"; base: AssetKey; quote: AssetKey; price: string; amount: string }
   | { kind: "soroswapAdd"; account: string; assets: [AssetKey, AssetKey]; amounts: [string, string]; pairKey: string }
-  | { kind: "extendTtl"; contracts: string[]; restore: boolean; ledgers: number };
+  | { kind: "extendTtl"; contracts: string[]; restore: boolean; ledgers: number }
+  // destroy only
+  | { kind: "ammWithdraw"; account: string; poolId: string; shares: string }
+  | { kind: "burn"; account: string; asset: AssetKey; amount: string }
+  | { kind: "untrust"; account: string; asset: AssetKey; pool?: [AssetKey, AssetKey] }
+  | { kind: "merge"; account: string; into: string };
 
 export interface Plan { actions: Action[]; warnings: string[] }
