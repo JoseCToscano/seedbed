@@ -1,0 +1,128 @@
+// MCP server: the same plan/apply operations as the CLI, as tools. Returns public addresses only; secrets stay on disk.
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve as resolvePath } from "node:path";
+import { fileURLToPath } from "node:url";
+import { stringify } from "yaml";
+import { parseScenario, loadScenario, type Scenario } from "./scenario.js";
+import { context, planFor, applyFor, readLock, writeEnvFile } from "./engine.js";
+import { marketScenario, walletsScenario } from "./quick.js";
+
+const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), "..", "examples");
+
+export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): McpServer {
+  const HOME = resolvePath(home);
+  const SCENARIOS = join(HOME, "scenarios");
+  mkdirSync(SCENARIOS, { recursive: true });
+
+  const text = (v: unknown) => ({ content: [{ type: "text" as const, text: typeof v === "string" ? v : JSON.stringify(v, null, 2) }] });
+  const fail = (e: unknown) => ({ isError: true, content: [{ type: "text" as const, text: String((e as Error)?.message ?? e) }] });
+
+  function save(s: Scenario): string {
+    const file = join(SCENARIOS, `${s.name}.yaml`);
+    writeFileSync(file, stringify(s));
+    return file;
+  }
+  const lockOf = (file: string) => file.replace(/\.ya?ml$/, ".lock.json");
+
+  /** A scenario comes from inline YAML, a saved name, or an example name. */
+  function scenarioFrom(a: { yaml?: string; name?: string }): { s: Scenario; file: string } {
+    if (a.yaml) { const s = parseScenario(a.yaml); return { s, file: save(s) }; }
+    if (a.name) {
+      for (const dir of [SCENARIOS, EXAMPLES]) {
+        const file = join(dir, `${a.name}.yaml`);
+        try { return { s: loadScenario(file), file: dir === SCENARIOS ? file : save(loadScenario(file)) }; } catch (e: any) { if (e?.code !== "ENOENT") throw e; }
+      }
+      throw new Error(`no scenario named "${a.name}" (see seedbed_list_scenarios)`);
+    }
+    throw new Error("pass either yaml or name");
+  }
+
+  async function apply(s: Scenario, file: string) {
+    const res = await applyFor(context(s, HOME), lockOf(file));
+    const { last_apply, ...addresses } = res.lock;
+    return {
+      applied: res.applied,
+      transactions: res.txs.filter((t) => t.hash).map((t) => `https://stellar.expert/explorer/testnet/tx/${t.hash}`),
+      warnings: res.warnings,
+      still_drifting: res.remaining,
+      addresses,
+      secrets: `not returned; run seedbed_write_env to write them to a local file`,
+    };
+  }
+
+  const server = new McpServer({ name: "seedbed", version: "0.1.0" });
+  const ref = { yaml: z.string().optional().describe("full seedbed.yaml scenario text"), name: z.string().optional().describe("name of a saved scenario or example") };
+
+  server.registerTool("seedbed_list_scenarios", {
+    description: "List saved scenarios and bundled examples (stablecoin FX book, lending demo, agent payments).",
+    inputSchema: {},
+  }, async () => {
+    const names = (d: string) => readdirSync(d).filter((f) => /\.ya?ml$/.test(f)).map((f) => f.replace(/\.ya?ml$/, ""));
+    return text({ saved: names(SCENARIOS), examples: names(EXAMPLES), example_yaml: Object.fromEntries(names(EXAMPLES).map((n) => [n, readFileSync(join(EXAMPLES, `${n}.yaml`), "utf8")])) });
+  });
+
+  server.registerTool("seedbed_plan", {
+    description: "Diff a scenario against Stellar testnet and list the changes apply would make. Read-only.",
+    inputSchema: ref,
+    annotations: { readOnlyHint: true },
+  }, async (a) => {
+    try {
+      const { s } = scenarioFrom(a);
+      const { plan, lines } = await planFor(context(s, HOME));
+      return text({ scenario: s.name, changes: lines, warnings: plan.warnings, in_sync: lines.length === 0 });
+    } catch (e) { return fail(e); }
+  });
+
+  server.registerTool("seedbed_apply", {
+    description: "Make Stellar testnet match a scenario: fund wallets, issue assets, deploy SACs, place order books, seed AMM and Soroswap pools. Idempotent: a second call is a no-op. Returns addresses and explorer links.",
+    inputSchema: ref,
+    annotations: { idempotentHint: true, openWorldHint: true },
+  }, async (a) => { try { const { s, file } = scenarioFrom(a); return text(await apply(s, file)); } catch (e) { return fail(e); } });
+
+  server.registerTool("seedbed_market", {
+    description: "One-shot market: e.g. 'EURC/USDC at 1.08 with 10k depth'. Issues the non-XLM assets (your own testnet issuer), funds issuer/maker/trader, places a laddered order book around mid and optionally seeds a classic AMM pool and a Soroswap pair. Returns addresses.",
+    inputSchema: {
+      base: z.string().describe("base asset code, e.g. EURC or XLM"),
+      quote: z.string().describe("quote asset code, e.g. USDC"),
+      mid: z.number().positive().describe("mid price in quote per base"),
+      depth: z.number().positive().describe("base amount per side of the book"),
+      spread_bps: z.number().positive().optional(),
+      levels: z.number().int().min(1).max(50).optional(),
+      amm: z.boolean().optional().describe("also seed a classic AMM pool"),
+      soroswap: z.boolean().optional().describe("also seed a Soroswap pair"),
+      trader_balance: z.number().nonnegative().optional().describe("amount of each issued asset for the trader wallet"),
+      name: z.string().optional(),
+    },
+    annotations: { idempotentHint: true, openWorldHint: true },
+  }, async (a) => { try { const s = marketScenario(a); return text(await apply(s, save(s))); } catch (e) { return fail(e); } });
+
+  server.registerTool("seedbed_wallets", {
+    description: "Funded test wallets (e.g. payer and payee) holding an issued asset with its SAC deployed, for payment or agent tests.",
+    inputSchema: {
+      asset: z.string().describe("asset code to issue, or XLM for XLM-only wallets"),
+      wallets: z.record(z.string(), z.number().nonnegative()).describe("wallet name -> balance of the asset, e.g. {payer: 100, payee: 0}"),
+      name: z.string().optional(),
+    },
+    annotations: { idempotentHint: true, openWorldHint: true },
+  }, async (a) => { try { const s = walletsScenario(a); return text(await apply(s, save(s))); } catch (e) { return fail(e); } });
+
+  server.registerTool("seedbed_addresses", {
+    description: "Addresses and contract ids from a scenario's lock file (after apply).",
+    inputSchema: { name: z.string() },
+    annotations: { readOnlyHint: true },
+  }, async ({ name }) => {
+    const lock = readLock(join(SCENARIOS, `${name}.lock.json`));
+    return lock ? text(lock) : fail(`no lock for "${name}"; apply it first`);
+  });
+
+  server.registerTool("seedbed_write_env", {
+    description: "Write the scenario's account keypairs to a local .env file (mode 600) for test code. Returns only the file path, never the secrets.",
+    inputSchema: { name: z.string() },
+  }, async ({ name }) => {
+    try { const { s } = scenarioFrom({ name }); return text({ path: writeEnvFile(context(s, HOME), join(HOME, `${s.name}.env`)) }); } catch (e) { return fail(e); }
+  });
+
+  return server;
+}

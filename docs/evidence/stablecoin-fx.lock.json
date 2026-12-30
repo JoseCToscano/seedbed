@@ -1,0 +1,71 @@
+{
+  "scenario": "stablecoin-fx",
+  "network": "testnet",
+  "updated": "2026-12-30T19:07:44.156Z",
+  "accounts": {
+    "issuer": "GC5OZJYYWRQCWMFXDLKFCVZKYQN2RR4HPZHUWMEMOPFWCQBF4Q66KJRN",
+    "maker": "GDU4I34ZOWGNIHXONHLCASJGFGIJZ2TYGTL763VGANUCVSBXY6BSGPZM",
+    "trader": "GDQR5WWFLQYN5AO7V75PJAJJ4XDWD2QLE3YPMQX5ZD5OGIBK2QJYEYVN"
+  },
+  "assets": {
+    "USDC": {
+      "asset": "USDC:GC5OZJYYWRQCWMFXDLKFCVZKYQN2RR4HPZHUWMEMOPFWCQBF4Q66KJRN",
+      "issuer": "GC5OZJYYWRQCWMFXDLKFCVZKYQN2RR4HPZHUWMEMOPFWCQBF4Q66KJRN",
+      "sac": "CDE2LSEI5YZJ5AWOJ5YH2DRUS7KLNZQX4Z3HGCT4P6RBOWOVJPTLBCSZ"
+    },
+    "EURC": {
+      "asset": "EURC:GC5OZJYYWRQCWMFXDLKFCVZKYQN2RR4HPZHUWMEMOPFWCQBF4Q66KJRN",
+      "issuer": "GC5OZJYYWRQCWMFXDLKFCVZKYQN2RR4HPZHUWMEMOPFWCQBF4Q66KJRN",
+      "sac": "CCSLIM7W5U4KQFZS6UZIRHMEMDN4VZWTAT2L2KWKNF5UAOCTK3PIVEJQ"
+    }
+  },
+  "books": [
+    {
+      "pair": "EURC/USDC",
+      "maker": "GDU4I34ZOWGNIHXONHLCASJGFGIJZ2TYGTL763VGANUCVSBXY6BSGPZM",
+      "offers": [
+        "1522094",
+        "1522095",
+        "1522096",
+        "1522097",
+        "1522098",
+        "1522099",
+        "1522100",
+        "1522101",
+        "1522102",
+        "1522103"
+      ]
+    }
+  ],
+  "amm": [
+    {
+      "pair": "XLM/USDC",
+      "pool_id": "2be5a887ddd4d436f673f9c3c81e85c36642bd840c2af329ed783eccf52450b4"
+    }
+  ],
+  "soroswap": [
+    {
+      "pair": "EURC/USDC",
+      "address": "CCZVZCGPIVC3TGCNXSDQ7GV7VE7FRSH53CCGXCISMZYDLXP34F6JDGVP"
+    }
+  ],
+  "last_apply": {
+    "at": "2026-12-30T19:07:39.264Z",
+    "txs": [
+      {
+        "hash": "b71fe0f780fdd475c1b4db7b9b4b63751a141fef8bad0f506b0716dc09540a09",
+        "url": "https://stellar.expert/explorer/testnet/tx/b71fe0f780fdd475c1b4db7b9b4b63751a141fef8bad0f506b0716dc09540a09",
+        "summary": [
+          "+ mint 0.0107654 USDC to maker"
+        ]
+      },
+      {
+        "hash": "308d13bab656f1298c4f611f9a9b910e758e393864bfb16178bb3a1a74b8d450",
+        "url": "https://stellar.expert/explorer/testnet/tx/308d13bab656f1298c4f611f9a9b910e758e393864bfb16178bb3a1a74b8d450",
+        "summary": [
+          "+ Soroswap EURC/USDC add_liquidity 5000.0000000 + 5400.0000000 by maker"
+        ]
+      }
+    ]
+  }
+}

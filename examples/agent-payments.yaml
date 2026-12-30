@@ -1,0 +1,12 @@
+# Agent payments: a payer wallet (the agent) holding USDC, a payee (the merchant) with a trustline,
+# the USDC SAC deployed for Soroban-based payment flows, and an XLM/USDC book so either side can convert.
+version: 1
+name: agent-payments
+accounts: [issuer, agent, merchant, maker]
+assets:
+  USDC:
+    issuer: issuer
+    sac: true
+    distribute: { agent: 500, merchant: 0 }
+books:
+  - { pair: XLM/USDC, maker: maker, mid: 0.12, spread_bps: 30, levels: 3, step_bps: 15, depth: 3000 }

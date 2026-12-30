@@ -1,0 +1,64 @@
+$ seedbed plan -f examples/lending-demo.yaml
++ fund issuer (GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX) via friendbot
++ fund maker (GBDTREJ6THGTQC6XGUTPWBOQ6BDTXBPKE7JZXZIS6BQ52FQV2GYC54AO) via friendbot
++ fund lender (GCOVHI5A2AS3N7KHOLW4KAWCLKNXR3AUZP7FJPFTWK67IF2NV3VUHUYD) via friendbot
++ fund borrower (GDGJPV667YIYQLH7Q52YINPN54H2DHP62LSB5YYCRBXRUYLL4PQS5F76) via friendbot
++ trustline lender -> USDC
++ trustline borrower -> BTC
++ trustline maker -> BTC
++ trustline maker -> USDC
++ mint 50000.0000000 USDC to lender
++ mint 2.0000000 BTC to borrower
++ mint 1.5000000 BTC to maker
++ mint 142717.5948614 USDC to maker
++ deploy SAC for USDC
++ deploy SAC for BTC
++ AMM XLM/USDC deposit 3000.0000000 + 360.0000000 by maker (pool d523fe95…)
++ ask 0.1000000 BTC @ 95047.5000000 USDC by maker
++ ask 0.2000000 BTC @ 95095.0000000 USDC by maker
++ ask 0.3000000 BTC @ 95142.5000000 USDC by maker
++ ask 0.4000000 BTC @ 95190.0000000 USDC by maker
++ bid 0.1000000 BTC @ 94952.5000000 USDC by maker
++ bid 0.2000000 BTC @ 94905.0000000 USDC by maker
++ bid 0.3000000 BTC @ 94857.5000000 USDC by maker
++ bid 0.4000000 BTC @ 94810.0000000 USDC by maker
++ Soroswap BTC/USDC add_liquidity 0.5000000 + 47500.0000000 by maker
+
+Plan: 24 change(s). Run `seedbed apply -f examples/lending-demo.yaml` to apply.
+
+$ seedbed apply -f examples/lending-demo.yaml
++ fund issuer (GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX) via friendbot
++ fund maker (GBDTREJ6THGTQC6XGUTPWBOQ6BDTXBPKE7JZXZIS6BQ52FQV2GYC54AO) via friendbot
++ fund lender (GCOVHI5A2AS3N7KHOLW4KAWCLKNXR3AUZP7FJPFTWK67IF2NV3VUHUYD) via friendbot
++ fund borrower (GDGJPV667YIYQLH7Q52YINPN54H2DHP62LSB5YYCRBXRUYLL4PQS5F76) via friendbot
+tx 6498deb38a3cac21f840030712c8316beb19f425b519993d0a042bfb2e56a512 (17 change(s))  https://stellar.expert/explorer/testnet/tx/6498deb38a3cac21f840030712c8316beb19f425b519993d0a042bfb2e56a512
+    + trustline lender -> USDC
+    + trustline borrower -> BTC
+    + trustline maker -> BTC
+    + trustline maker -> USDC
+    + mint 50000.0000000 USDC to lender
+    + mint 2.0000000 BTC to borrower
+    + mint 1.5000000 BTC to maker
+    + mint 142717.5948614 USDC to maker
+    + AMM XLM/USDC deposit 3000.0000000 + 360.0000000 by maker (pool d523fe95…)
+    + ask 0.1000000 BTC @ 95047.5000000 USDC by maker
+    + ask 0.2000000 BTC @ 95095.0000000 USDC by maker
+    + ask 0.3000000 BTC @ 95142.5000000 USDC by maker
+    + ask 0.4000000 BTC @ 95190.0000000 USDC by maker
+    + bid 0.1000000 BTC @ 94952.5000000 USDC by maker
+    + bid 0.2000000 BTC @ 94905.0000000 USDC by maker
+    + bid 0.3000000 BTC @ 94857.5000000 USDC by maker
+    + bid 0.4000000 BTC @ 94810.0000000 USDC by maker
+tx d528622c38ef5a62d5be1109e1f8370fe42d472af59201b6e470b8ef6a12a123 (1 change(s))  https://stellar.expert/explorer/testnet/tx/d528622c38ef5a62d5be1109e1f8370fe42d472af59201b6e470b8ef6a12a123
+    + deploy SAC for USDC
+tx 932cfbfe4ae8a2c8c01fca5a801240bc5937634ecf3770a43d2ce63a44bd22fe (1 change(s))  https://stellar.expert/explorer/testnet/tx/932cfbfe4ae8a2c8c01fca5a801240bc5937634ecf3770a43d2ce63a44bd22fe
+    + deploy SAC for BTC
+tx 766c6d1b44a03629c1e8624d7d1c2bbb5b21118d28265120406a9dc6dea9e7b8 (1 change(s))  https://stellar.expert/explorer/testnet/tx/766c6d1b44a03629c1e8624d7d1c2bbb5b21118d28265120406a9dc6dea9e7b8
+    + Soroswap BTC/USDC add_liquidity 0.5000000 + 47500.0000000 by maker
+
+Applied 24 change(s) in 4 transaction(s).
+Lock: examples/lending-demo.lock.json
+
+$ seedbed apply -f examples/lending-demo.yaml   # second run
+No changes. Testnet matches examples/lending-demo.yaml.
+Lock: examples/lending-demo.lock.json

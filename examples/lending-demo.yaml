@@ -1,0 +1,15 @@
+# Lending demo: collateral (BTC look-alike) and debt (USDC look-alike) assets with SACs, a lender and a borrower,
+# and price references on three venues (SDEX book, classic AMM, Soroswap) for a lending UI or oracle adapter.
+# Note: activating a Blend pool on the shared testnet deployment needs a BLND backstop; see docs/spikes/S01.
+version: 1
+name: lending-demo
+accounts: [issuer, maker, lender, borrower]
+assets:
+  USDC: { issuer: issuer, sac: true, distribute: { lender: 50000 } }
+  BTC: { issuer: issuer, sac: true, distribute: { borrower: 2 } }
+books:
+  - { pair: BTC/USDC, maker: maker, mid: 95000, spread_bps: 10, levels: 4, step_bps: 5, depth: 1, shape: linear }
+amm:
+  - { pair: XLM/USDC, provider: maker, amounts: [3000, 360] }
+soroswap:
+  - { pair: BTC/USDC, provider: maker, amounts: [0.5, 47500] }

@@ -1,0 +1,63 @@
+{
+  "scenario": "agent-payments",
+  "network": "testnet",
+  "updated": "2026-12-30T19:11:23.341Z",
+  "accounts": {
+    "issuer": "GDGV47VH55K2C37BT55OKXBVE4CUYTZIE72RO34C3AQ23SVY4GICE75N",
+    "agent": "GD6RSJZOPVC67JP37RHLOCDDWC6DSPKVTKSK3FNBW3RWMSGVDSZ63USU",
+    "merchant": "GADI2QW6IP2LMCKWGOMP5WX4HPQDYLBKZNDGHN6KLDPE5TPVP2ZMQQAK",
+    "maker": "GAS2SNYGKX4WAPIXPBC3YQAG7U6IQVRHE6UVMCN7O2BWISPYFJ226NMF"
+  },
+  "assets": {
+    "USDC": {
+      "asset": "USDC:GDGV47VH55K2C37BT55OKXBVE4CUYTZIE72RO34C3AQ23SVY4GICE75N",
+      "issuer": "GDGV47VH55K2C37BT55OKXBVE4CUYTZIE72RO34C3AQ23SVY4GICE75N",
+      "sac": "CBYWIFT22QPOXLMSB7IF5T3753INI4ONEVDEVZFXCQUJJE5KEZGJPTKD"
+    }
+  },
+  "books": [
+    {
+      "pair": "XLM/USDC",
+      "maker": "GAS2SNYGKX4WAPIXPBC3YQAG7U6IQVRHE6UVMCN7O2BWISPYFJ226NMF",
+      "offers": [
+        "1522136",
+        "1522137",
+        "1522138",
+        "1522139",
+        "1522140",
+        "1522141"
+      ]
+    }
+  ],
+  "amm": [],
+  "soroswap": [],
+  "last_apply": {
+    "at": "2026-12-30T19:11:19.339Z",
+    "txs": [
+      {
+        "hash": "b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b",
+        "url": "https://stellar.expert/explorer/testnet/tx/b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b",
+        "summary": [
+          "+ trustline agent -> USDC",
+          "+ trustline merchant -> USDC",
+          "+ trustline maker -> USDC",
+          "+ mint 500.0000000 USDC to agent",
+          "+ mint 358.9203619 USDC to maker",
+          "+ ask 1000.0000000 XLM @ 0.1201800 USDC by maker",
+          "+ ask 1000.0000000 XLM @ 0.1203600 USDC by maker",
+          "+ ask 1000.0000000 XLM @ 0.1205400 USDC by maker",
+          "+ bid 1000.0000000 XLM @ 0.1198200 USDC by maker",
+          "+ bid 1000.0000000 XLM @ 0.1196400 USDC by maker",
+          "+ bid 1000.0000000 XLM @ 0.1194600 USDC by maker"
+        ]
+      },
+      {
+        "hash": "c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb",
+        "url": "https://stellar.expert/explorer/testnet/tx/c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb",
+        "summary": [
+          "+ deploy SAC for USDC"
+        ]
+      }
+    ]
+  }
+}

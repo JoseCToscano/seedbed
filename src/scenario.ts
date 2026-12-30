@@ -45,8 +45,10 @@ export const ScenarioSchema = z.object({
 
 export type Scenario = z.infer<typeof ScenarioSchema>;
 
-export function parseScenario(text: string): Scenario {
-  const r = ScenarioSchema.safeParse(parse(text));
+export const parseScenario = (text: string): Scenario => validateScenario(parse(text));
+
+export function validateScenario(obj: unknown): Scenario {
+  const r = ScenarioSchema.safeParse(obj);
   if (!r.success) throw new Error("invalid scenario:\n" + r.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n"));
   return r.data;
 }
