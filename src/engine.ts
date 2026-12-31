@@ -128,3 +128,15 @@ export async function destroyFor(ctx: Ctx, onTx?: (t: TxRecord) => void) {
   }
   return txs;
 }
+
+/** Diagnose the scenario's environment: what is broken or about to break, and the command that fixes it. */
+export async function doctorFor(ctx: Ctx, lockPath: string | null) {
+  const { diagnose } = await import("./doctor.js");
+  if (lockPath) {
+    try { checkLock(ctx, lockPath); } catch (e: any) {
+      return [{ level: "error" as const, area: "seed", message: e.message }]; // every read would be about someone else's addresses
+    }
+  }
+  const { plan, chain } = await planFor(ctx);
+  return diagnose(ctx.scenario, ctx.resolved, chain, plan, lockPath ? readLock(lockPath)?.accounts : undefined);
+}

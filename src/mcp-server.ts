@@ -6,7 +6,7 @@ import { dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stringify } from "yaml";
 import { parseScenario, loadScenario, type Scenario } from "./scenario.js";
-import { context, planFor, applyFor, readLock, writeEnvFile } from "./engine.js";
+import { context, planFor, applyFor, doctorFor, readLock, writeEnvFile } from "./engine.js";
 import { marketScenario, walletsScenario, lendingScenario } from "./quick.js";
 
 const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), "..", "examples");
@@ -81,6 +81,18 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
       const { s } = scenarioFrom(a);
       const { plan, lines } = await planFor(context(s, HOME));
       return text({ scenario: s.name, changes: lines, warnings: plan.warnings, in_sync: lines.length === 0 });
+    } catch (e) { return fail(e); }
+  });
+
+  server.registerTool("seedbed_doctor", {
+    description: "Diagnose a scenario's testnet environment: missing accounts (testnet reset), archived or expiring contracts, stale Blend oracle prices, inactive pools, missing book levels, short balances. Each finding names the fix. Read-only.",
+    inputSchema: ref,
+    annotations: { readOnlyHint: true },
+  }, async (a) => {
+    try {
+      const { s, file } = scenarioFrom(a);
+      const findings = await doctorFor(context(s, HOME), lockOf(file));
+      return text({ scenario: s.name, healthy: !findings.some((f) => f.level !== "ok"), findings });
     } catch (e) { return fail(e); }
   });
 

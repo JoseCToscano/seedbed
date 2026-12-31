@@ -4,7 +4,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadScenario } from "./scenario.js";
-import { checkLock, context as mkContext, planFor, applyFor, destroyFor, readLock, writeEnvFile, EXPLORER } from "./engine.js";
+import { checkLock, context as mkContext, planFor, applyFor, destroyFor, doctorFor, readLock, writeEnvFile, EXPLORER } from "./engine.js";
+import { formatFindings } from "./doctor.js";
 
 const lockPathFor = (file: string) => join(dirname(file), basename(file).replace(/\.ya?ml$/, "") + ".lock.json");
 const program = new Command().name("seedbed").description("Declarative testnet economies for Stellar").version("0.1.0");
@@ -48,8 +49,14 @@ program.command("reset-recover").description("detect a testnet reset and rebuild
   const missing = Object.entries(ctx.resolved.accounts).filter(([, a]) => !chain.accounts[a]).map(([n]) => n);
   const lock = readLock(lockPathFor(o.file));
   if (!missing.length) console.log("All accounts exist: no reset detected. Applying any drift.");
-  else console.log(`${missing.length}/${ctx.scenario.accounts.length} account(s) missing (${missing.join(", ")})${lock ? " although the lock says they existed: testnet was reset." : "."} Rebuilding at the same addresses.`);
+  else console.log(`${missing.length}/${ctx.scenario.accounts.length} account(s) missing (${missing.join(", ")})${lock ? " although the lock lists them (testnet reset, or destroy)." : "."} Rebuilding at the same addresses.`);
   await program.parseAsync(["node", "seedbed", "apply", "-f", o.file]);
+});
+
+program.command("doctor").description("diagnose the environment: what is broken or about to break (rent, oracle, books, reset) and the fix").option(...fileOpt).action(async (o) => {
+  const findings = await doctorFor(mkContext(loadScenario(o.file), program.opts().seedDir), lockPathFor(o.file));
+  formatFindings(findings).forEach((l) => console.log(l));
+  if (findings.some((f) => f.level === "error")) process.exitCode = 1;
 });
 
 program.command("destroy").description("cancel offers, withdraw pools, return assets, drop trustlines and merge accounts into the first one").option(...fileOpt).option("--yes", "skip the confirmation hint").action(async (o) => {
