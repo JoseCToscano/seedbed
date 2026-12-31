@@ -58,6 +58,7 @@
     "dist",
     "examples/*.yaml",
     "examples/consumer-app",
+    "!examples/consumer-app/*.lock.json",
     "schema",
     "action.yml",
     "README.md",
