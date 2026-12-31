@@ -31,6 +31,42 @@ rebuilds the same environment at the same addresses ([what is proven](#what-same
 
 All evidence: [`docs/evidence/`](docs/evidence/README.md).
 
+## Judge this in 5 minutes
+
+Three commands from a fresh clone (Node 20+, pnpm). Output excerpts and times are from a run on Dec 31, 2026, in a
+fresh clone at `f811b6a` with a cold pnpm store and a fresh seed.
+
+```bash
+git clone https://github.com/JoseCToscano/seedbed && cd seedbed && pnpm install   # 13 s (clone 2 s, install 11 s)
+pnpm verify --apply                                   # 62 s: tests, typecheck, read-only plan, live apply, no-op apply
+pnpm seedbed doctor -f examples/stablecoin-fx.yaml    # 1.5 s: checks what the apply just built
+```
+
+```text
+$ pnpm verify --apply
+      Tests  86 passed (86)
+Applied 27 change(s) in 6 transaction(s).
+No changes. Testnet matches examples/stablecoin-fx.yaml.
+── summary
+PASS  tests                        3.0 s
+PASS  typecheck                    1.2 s
+PASS  typecheck tests              1.2 s
+PASS  plan (testnet, read-only)    1.6 s
+PASS  apply (testnet)              50.6 s
+PASS  second apply is a no-op      1.8 s
+
+PASS
+
+$ pnpm seedbed doctor -f examples/stablecoin-fx.yaml
+✓ accounts  3 accounts exist
+✓ rent      3 contract(s) alive; the first expires in 60.0 days
+✓ books     EURC/USDC: all 10 levels in place
+
+Healthy.
+```
+
+Every `tx` line in the apply output links to stellar.expert, so each change can be checked on the public explorer.
+
 ## Quickstart
 
 ```bash
