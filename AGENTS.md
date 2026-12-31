@@ -21,7 +21,7 @@ git clone https://github.com/JoseCToscano/seedbed && cd seedbed && pnpm install
 | `pnpm verify` | reads testnet | tests, typecheck, a read-only `plan` of `examples/stablecoin-fx.yaml`, then `PASS` |
 | `pnpm seedbed plan -f examples/lending-demo.yaml` | reads testnet | `+` lines for everything a fresh seed would create; writes nothing |
 | `pnpm tsx scripts/predict-addresses.ts examples/lending-demo.yaml` | none | JSON with every wallet, SAC and Blend contract address for your seed |
-| `pnpm verify --apply` | **writes testnet** | `Applied 27 change(s) in 6 transaction(s).`, then `No changes. Testnet matches examples/stablecoin-fx.yaml.`, then `PASS` (about 68 s) |
+| `pnpm verify --apply` | **writes testnet** | `Applied 27 change(s) in 6 transaction(s).`, then `No changes. Testnet matches examples/stablecoin-fx.yaml.`, then `PASS` (about 65–90 s) |
 | `pnpm seedbed apply -f examples/lending-demo.yaml` | **writes testnet** | on a fresh seed, `Applied 32 change(s) in 26 transaction(s).` with the line `+ Blend main: borrower collateral 1.0000000 BTC, borrow 10000.0000000 USDC` (about 161 s) |
 | run the same `apply` again | reads testnet | `No changes. Testnet matches examples/<name>.yaml.` |
 | `pnpm seedbed doctor -f examples/stablecoin-fx.yaml` | reads testnet | after an apply: `✓` lines, then `Healthy.` |
@@ -53,9 +53,9 @@ testnet unless it says otherwise, with stellar.expert links for each transaction
 | All six Blend contracts land at addresses predicted offline | `grep -n "^match\|identical" docs/evidence/blend-deterministic-addresses.txt`. Or run `predict-addresses`, then `apply`, then compare with `examples/lending-demo.lock.json` |
 | A second apply changes nothing | run any `apply` twice. Also the logs `e2e-live-*.txt` |
 | `reset-recover` rebuilds wallets at the same addresses | `docs/evidence/e2e-live-*.txt`: compare the `fund` lines before `destroy` and after `reset-recover` |
-| `pnpm verify --apply` takes 68 s | `tail -3 docs/evidence/verify-apply-fresh-clone.txt` prints `real 67.53 s` |
+| `pnpm verify --apply` takes about 65–90 s | `tail -3 docs/evidence/verify-apply-fresh-clone.txt` prints `real 67.53 s`; `tail -3 docs/evidence/verify-apply-fresh-clone-2.txt` prints `real 64.38` (a second fresh clone). Slower machines take longer, mostly vitest startup |
 | MCP: the same request twice, the second applies 0 changes | `docs/evidence/mcp-client-run.txt` |
-| The Action runs in a real app's CI | `docs/evidence/gh-actions-consumer-example.txt` |
+| The Action runs in the CI of the example app in this repo (`examples/consumer-app`, `uses: ./`) | `docs/evidence/gh-actions-consumer-example.txt` |
 
 ## What's mocked
 

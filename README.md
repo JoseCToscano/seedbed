@@ -5,7 +5,8 @@ them.** You spend hours on friendbot, trustlines and hand-placed offers, then de
 backstop wants ~245k testnet BLND you can't get. The next testnet reset wipes all of it.
 
 **Seedbed grows all of it from one YAML file:** an active Blend pool with a real borrow, your own USDC and EURC, SDEX
-order books, AMM and Soroswap pools. Run it again and nothing changes. Rebuild it and it lands at the same addresses.
+order books, AMM and Soroswap pools. Run it again and nothing changes. Rebuild it and it lands at the same addresses
+([what is proven](#what-same-addresses-means)).
 
 ```bash
 npx @josectoscano/seedbed init     # writes a starter seedbed.yaml (USDC, EURC, a book, an AMM and a Soroswap pool)
@@ -24,11 +25,13 @@ Applied 32 change(s) in 26 transaction(s).
 - **Lending, not just tokens.** Seedbed deploys contracts, not only accounts and offers: SACs, Soroswap pairs and a
   whole Blend stack (comet, emitter, backstop, pool factory, oracle). It activates the pool and borrows from it, with
   no BLND from anyone.
-- **Same addresses, provably.** On a fresh seed, all six Blend contracts landed exactly at the addresses predicted
-  offline ([log](docs/evidence/blend-deterministic-addresses.txt)). After `destroy`, `reset-recover` rebuilt every wallet
-  at its old address, and the next apply printed "No changes" ([3 live runs](docs/evidence/README.md)).
-- **Tested like a ledger, shipped as a product.** 96 offline tests replay Seedbed's real signed transactions with
-  core's rules. It ships on npm, as a GitHub Action a real app's CI uses
+- **Same addresses from one seed.** Every address is derived from your seed. On a fresh seed, all six Blend contracts
+  landed exactly at the addresses predicted offline ([log](docs/evidence/blend-deterministic-addresses.txt)). After `destroy`, `reset-recover` rebuilt every wallet
+  at its old address, and the next apply printed "No changes" ([3 live runs](docs/evidence/README.md)). A real testnet
+  reset hasn't happened yet ([what is proven](#what-same-addresses-means)).
+- **Tested like a ledger, shipped as a product.** 96 offline tests replay Seedbed's real signed transactions on a
+  fake ledger that enforces the core rules Seedbed relies on (sequence numbers, signers, op limits, liabilities, TTLs).
+  It ships on npm, as a GitHub Action that the example app in this repo uses in CI
   ([log](docs/evidence/gh-actions-consumer-example.txt)), and as an MCP server with 10 tools.
 
 ![Terminal recording: seedbed apply on examples/agent-payments.yaml funds four wallets, sets trustlines, mints USDC, places three asks and three bids, deploys the USDC contract and extends its rent: 17 changes in 3 transactions. Running the same command again prints "No changes. Testnet matches examples/agent-payments.yaml."](docs/media/demo.gif)
@@ -61,18 +64,18 @@ flowchart LR
   M["MCP server · GitHub Action"] --> P
 ```
 
-The tests run every example against [`test/fake-ledger.ts`](test/fake-ledger.ts), which applies the real signed
-transactions with core's rules (sequence numbers, signers, op limits, liabilities, TTLs) and injects faults: timeouts
-that land, lagging RPC nodes, resets. Fee bids follow `getFeeStats` under surge pricing, capped by `SEEDBED_MAX_FEE`.
+The tests run every example against [`test/fake-ledger.ts`](test/fake-ledger.ts), a fake ledger that applies the real
+signed transactions and enforces the core rules Seedbed relies on (sequence numbers, signers, op limits, liabilities,
+TTLs). It also injects faults: timeouts that land, lagging RPC nodes, resets. Fee bids follow `getFeeStats` under surge pricing, capped by `SEEDBED_MAX_FEE`.
 
-## How to run: a live testnet market from a fresh clone in about a minute
+## How to run: a live testnet market from a fresh clone in under two minutes
 
 Output and times are from a fresh clone at `12042e0` with a fresh seed, Dec 31 2026 15:37 UTC
 ([full log](docs/evidence/verify-apply-fresh-clone.txt)). Node 20+ and pnpm.
 
 ```bash
 git clone https://github.com/JoseCToscano/seedbed && cd seedbed && pnpm install   # 7 to 13 s with a cold pnpm store
-pnpm verify --apply                                   # 68 s: tests, typecheck, read-only plan, live apply, no-op apply
+pnpm verify --apply                                   # about 65–90 s: tests, typecheck, read-only plan, live apply, no-op apply
 pnpm seedbed doctor -f examples/stablecoin-fx.yaml    # read-only: checks what the apply just built
 pnpm seedbed apply  -f examples/lending-demo.yaml     # 161 s, 26 txs: the Blend stack, pool, supply and borrow
 ```
