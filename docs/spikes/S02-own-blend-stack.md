@@ -126,3 +126,15 @@ Planner/executor mapping: `deployBlendStack` → `deployMockOracle` → `deployB
 (per position). Asset names refer to `assets:` (USDC-like is the scenario's own USDC; BLND-like is created implicitly).
 Open for the integration: convergence (read state back from `get_config`, `get_reserve_list`, `get_positions` instead of a
 state file), and refreshing oracle prices on each `apply`.
+
+## Addendum (Dec 31, 2026): which Blend version?
+
+Builders were told to use Blend v2.1, not v2, and that the v2 backstop has a known exploit. What we checked, read-only:
+- `blend-capital/blend-contracts-v2` has releases and tags only for `v2.0.0` (pool, pool-factory, backstop). There is
+  no v2.1 tag. Its `main` branch has had no contract changes since August 2025.
+- `blend-capital/blend-utils` `testnet.contracts.json` was last redeployed on Dec 18, 2025. It lists `poolFactoryV2`,
+  `backstopV2` and `lendingPoolV2`, the same hashes as `BLEND_TESTNET_WASM` in `src/blend.ts`.
+
+Decision: keep those hashes. Seedbed's stack is private to a seed, testnet only, and its backstop holds only the
+scenario's own look-alike BLND and USDC, so it is a test fixture, not a place for value. Once Blend publishes v2.1 wasm
+on testnet, switch the hashes in `BLEND_TESTNET_WASM` and re-run `docs/evidence/blend-deterministic-addresses.sh`.

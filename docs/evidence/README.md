@@ -5,7 +5,7 @@ stellar.expert. Addresses come from throwaway seeds.
 
 | File | What it shows |
 |---|---|
-| [verify-apply-fresh-clone.txt](verify-apply-fresh-clone.txt) | The README's "Judge this in 5 minutes" run: `pnpm verify --apply` in a fresh clone at 12042e0 with a fresh seed, output streamed live: 96 tests, typecheck, plan (25 changes), apply (27 changes in 6 tx), then "No changes" |
+| [verify-apply-fresh-clone.txt](verify-apply-fresh-clone.txt) | The README's "How to run" run: `pnpm verify --apply` in a fresh clone at 12042e0 with a fresh seed, output streamed live: 96 tests, typecheck, plan (25 changes), apply (27 changes in 6 tx), then "No changes" |
 | [e2e-live-agent-payments.txt](e2e-live-agent-payments.txt) | Fresh clone, fresh seed: plan, apply, a second apply prints "No changes", destroy, reset-recover at the same addresses, "No changes" again |
 | [e2e-live-stablecoin-fx.txt](e2e-live-stablecoin-fx.txt) | The same lifecycle for the quickstart example (book, AMM, Soroswap pair) |
 | [e2e-live-lending-demo.txt](e2e-live-lending-demo.txt) | The same lifecycle for the private Blend v2 stack with supply and borrow positions |

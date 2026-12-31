@@ -148,9 +148,9 @@ footer p{margin:0}
     <div>
       <div class="labels"><span class="star" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 0c.5 3.9 3.6 7 7.5 7.5v1C11.6 9 8.5 12.1 8 16h0c-.5-3.9-3.6-7-7.5-7.5v-1C4.4 7 7.5 3.9 8 0z" fill="#0E9F4F"/></svg></span><span class="label">[ seedbed.yaml → testnet ]</span></div>
       <h1>Stellar testnet setup takes days. Seedbed grows it from <span class="acc">one file</span>.</h1>
-      <p class="lede">An <strong>active Blend lending pool on testnet</strong>, with real supply and borrow positions and no BLND backstop to beg for,
-        plus your own USDC/EURC-style assets, SDEX order books, AMM and Soroswap pools. <code>seedbed apply</code> builds it; run it again and nothing changes.
-        Every address comes from one seed, so the same file rebuilds at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/README.md#what-same-addresses-means">what is proven</a>).</p>
+      <p class="lede">Your demo needs stablecoins, an order book and a lending pool you can borrow from, and a testnet reset wipes all of it.
+        From one YAML file Seedbed grows an <strong>active Blend pool with a real borrow</strong>, your own USDC and EURC, SDEX order books, AMM and Soroswap pools.
+        Run it again and nothing changes. Rebuild it and it lands at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/README.md#what-same-addresses-means">what is proven</a>).</p>
       <div class="cta">
         <a class="pill dark" href="#quickstart">Quickstart ↓</a>
         <a class="pill" href="https://github.com/JoseCToscano/seedbed"><span class="label" style="color:inherit">[ github ]</span> ↗</a>
@@ -313,7 +313,9 @@ Applied 17 change(s) in 3 transaction(s).
           <li><b>10,000</b>USDC borrowed against 1 BTC</li>
         </ul>
         <p style="font-size:.88rem;margin-bottom:0">From <a href="https://github.com/JoseCToscano/seedbed/blob/main/examples/lending-demo.yaml"><code>examples/lending-demo.yaml</code></a>.
-          The pool lives on a private stack with a mock oracle, so it won't show up in Blend's own UI.</p>
+          The pool lives on a private stack with a mock oracle, so it won't show up in Blend's own UI.
+          The wasm is Blend's own, unmodified: the "V2" hashes in Blend's published <code>testnet.contracts.json</code> (no v2.1 testnet build is published yet).
+          The backstop is private to your seed and holds only your own testnet look-alikes.</p>
       </div>
       <div class="card">
         <span class="label">[ testnet transactions ]</span>
