@@ -1,9 +1,9 @@
 # ci-local: replay of .github/workflows/ci.yml in a fresh clone
-# date: 2026-12-31T02:30:35Z   host: Darwin arm64
+# date: 2026-12-31T02:36:52Z   host: Darwin arm64
 # paths shortened (~ = home, /tmp/seedbed-ci = clone dir); script: docs/evidence/ci-local.sh
 
 $ git clone -q ~/Projects/seedbed /tmp/seedbed-ci
-# commit: a1ffced01248546efd03a9791dc34ff25ffb341d
+# commit: 91007ff85cf3f079dc920b3be909395ce421372e
 
 ## job: test
 
@@ -19,8 +19,6 @@ Packages are cloned from the content-addressable store to the virtual store.
 Packages: +165
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Progress: resolved 165, reused 165, downloaded 0, added 165, done
-.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
-.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
 . prepare$ tsc -p tsconfig.json
 . prepare: Done
 
@@ -38,7 +36,7 @@ devDependencies:
 + typescript 5.9.3
 + vitest 5.1.2
 
-Done in 1.8s using pnpm v12.16.1
+Done in 1.3s using pnpm v12.16.1
 
 $ npx -y pnpm@12.16.1 typecheck
 $ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
@@ -49,10 +47,10 @@ $ vitest run
  RUN  v5.1.2 /tmp/seedbed-ci
 
 
- Test Files  11 passed (11)
-      Tests  70 passed (70)
-   Start at  20:30:42
-   Duration  1.06s (import 82%, transform 10%, tests 8%)
+ Test Files  12 passed (12)
+      Tests  77 passed (77)
+   Start at  20:36:57
+   Duration  1.18s (import 84%, transform 8%, tests 8%)
 
 
 $ npx -y pnpm@12.16.1 build
@@ -74,6 +72,8 @@ Commands:
   apply [options]          make testnet match the scenario (idempotent)
   reset-recover [options]  detect a testnet reset and rebuild the scenario at
                            the same addresses
+  doctor [options]         diagnose the environment: what is broken or about to
+                           break (rent, oracle, books, reset) and the fix
   destroy [options]        cancel offers, withdraw pools, return assets, drop
                            trustlines and merge accounts into the first one
   addresses [options]      print public addresses and contract ids from the lock
@@ -97,10 +97,10 @@ $ gitleaks version
 8.30.1
 
 $ gitleaks detect --source . --no-banner --redact
-8:30PM INF Unknown SCM platform. Use --platform to include links in findings. host=
-8:30PM INF 17 commits scanned.
-8:30PM INF scanned ~402155 bytes (402.15 KB) in 67.8ms
-8:30PM INF no leaks found
+8:37PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+8:37PM INF 20 commits scanned.
+8:37PM INF scanned ~468427 bytes (468.43 KB) in 68.8ms
+8:37PM INF no leaks found
 
 ## workflow lint
 
