@@ -1,9 +1,10 @@
 // Scripted MCP client: drives the seedbed MCP server over stdio the way an agent would, against real testnet.
-// Usage: pnpm tsx scripts/mcp-client.ts
+// Usage: SEEDBED_HOME=/tmp/fresh pnpm tsx scripts/mcp-client.ts   (the server keeps scenarios, locks and its seed there)
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const transport = new StdioClientTransport({ command: "npx", args: ["tsx", "src/mcp.ts"] });
+const home = process.env.SEEDBED_HOME;
+const transport = new StdioClientTransport({ command: "npx", args: ["tsx", "src/mcp.ts"], env: { ...getDefaultEnvironment(), ...(home ? { SEEDBED_HOME: home } : {}) } });
 const client = new Client({ name: "seedbed-scripted-client", version: "0.1.0" });
 await client.connect(transport);
 
@@ -31,4 +32,9 @@ await call("seedbed_plan", { name: "agent-pay" });
 const lend = await call("seedbed_lending_pool", { collateral: "XLM", prices: { USDC: 1, XLM: 0.12 }, supply: 5000, collateral_amount: 4000, borrow: 200, name: "agent-lending" });
 if (lend) console.log(`\nblend pool ${lend.addresses.blend.pools.main.address} status ${lend.addresses.blend.pools.main.status}`);
 await call("seedbed_plan", { name: "agent-lending" });
+// "Is my FX env healthy?"
+await call("seedbed_doctor", { name: "agent-eurc-usdc" });
+// "Copy the real mainnet EURC/USDC book onto testnet" (mainnet is read-only), then build it
+const imp = await call("seedbed_import_market", { base: "EURC", quote: "USDC", levels: 5, name: "agent-mainnet-fx" });
+if (imp) await call("seedbed_apply", { name: imp.name });
 await client.close();

@@ -1,11 +1,23 @@
-tools: seedbed_list_scenarios, seedbed_plan, seedbed_apply, seedbed_market, seedbed_wallets, seedbed_addresses, seedbed_write_env
+# scripted MCP client over stdio against public testnet; fresh SEEDBED_HOME (fresh seed)
+# date: 2026-12-31T06:07:19Z   commit: 843981b + uncommitted scripts/mcp-client.ts and src/mcp-server.ts (committed right after this run)
+$ SEEDBED_HOME=/tmp/seedbed-mcp pnpm tsx scripts/mcp-client.ts
+tools: seedbed_list_scenarios, seedbed_plan, seedbed_import_market, seedbed_doctor, seedbed_apply, seedbed_market, seedbed_wallets, seedbed_lending_pool, seedbed_addresses, seedbed_write_env
 
 >>> seedbed_market {"base":"EURC","quote":"USDC","mid":1.08,"depth":10000,"amm":true,"soroswap":true,"name":"agent-eurc-usdc"}
+  … 1: + fund issuer (GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW) via friendbot
+  … 2: + fund maker (GDQ2HN5XHOTCU4RXTK4DJSDUR57UI45EY7JF6V4SWTAHCAVGIKQ3Z6YK) via friendbot
+  … 3: + fund trader (GBGRTYGJVUDV4M76ZU3CX5IGUL3X4YTGHA7D35QJWXWITCJBF2RKRWOU) via friendbot
+  … 4: + bid 3333.3333333 EURC @ 1.0746000 USDC by maker 78c2ee47029961d8429b60d44b39360a78583603b5ab2e03e1a0cf4e6e6023d9
+  … 5: + deploy SAC for EURC 0a47ff59a7a5fcec42abb88a36bef1fc7042a9a13e9ca86515d5579cdc84484f
+  … 6: + deploy SAC for USDC 7254fb462c32eb81db11f7aa1bec726b01521ab49f32a912eb6a8dcae9341b1c
+  … 7: + Soroswap EURC/USDC add_liquidity 1000.0000000 + 1080.0000000 by maker 76c2164c5bb4f7d742e3185618c705049f658a861be24b318295b16f89b30bad
+  … 8: ~ extend TTL of 2 contract instance(s) to 60 days (CCEFUK…, CDWULQ…) 8f1b4d22b4fb959fa3395b41363c5c194c9e8956b4c1b62eccb8934ba09c340f
+  … 9: ~ extend TTL of 1 contract instance(s) to 60 days (CCZWJZ…) 5d605267d5821e95943bf038acb75c456972288ef6e3d8ab2d2507bb19dc18f9
 {
   "applied": [
-    "+ fund issuer (GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4) via friendbot",
-    "+ fund maker (GALQJI3KDSXWL4N7AN56XC2EAOHMNEI5RM4CWFHR6IDDLHJK3NFTIX7U) via friendbot",
-    "+ fund trader (GDZCFUUD7F3PSGFYRVW2HSY7N2KW6355VWEP2XZBYE7UDKT7KKFQUATN) via friendbot",
+    "+ fund issuer (GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW) via friendbot",
+    "+ fund maker (GDQ2HN5XHOTCU4RXTK4DJSDUR57UI45EY7JF6V4SWTAHCAVGIKQ3Z6YK) via friendbot",
+    "+ fund trader (GBGRTYGJVUDV4M76ZU3CX5IGUL3X4YTGHA7D35QJWXWITCJBF2RKRWOU) via friendbot",
     "+ trustline trader -> EURC",
     "+ trustline trader -> USDC",
     "+ trustline maker -> EURC",
@@ -16,7 +28,7 @@ tools: seedbed_list_scenarios, seedbed_plan, seedbed_apply, seedbed_market, seed
     "+ mint 12920.4107654 USDC to maker",
     "+ deploy SAC for EURC",
     "+ deploy SAC for USDC",
-    "+ AMM EURC/USDC deposit 1000.0000000 + 1080.0000000 by maker (pool 95b91c7b…)",
+    "+ AMM EURC/USDC deposit 1000.0000000 + 1080.0000000 by maker (pool 55b7673e…)",
     "+ ask 666.6666667 EURC @ 1.0810800 USDC by maker",
     "+ ask 1333.3333333 EURC @ 1.0821600 USDC by maker",
     "+ ask 2000.0000000 EURC @ 1.0832400 USDC by maker",
@@ -27,65 +39,69 @@ tools: seedbed_list_scenarios, seedbed_plan, seedbed_apply, seedbed_market, seed
     "+ bid 2000.0000000 EURC @ 1.0767600 USDC by maker",
     "+ bid 2666.6666667 EURC @ 1.0756800 USDC by maker",
     "+ bid 3333.3333333 EURC @ 1.0746000 USDC by maker",
-    "+ Soroswap EURC/USDC add_liquidity 1000.0000000 + 1080.0000000 by maker"
+    "+ Soroswap EURC/USDC add_liquidity 1000.0000000 + 1080.0000000 by maker",
+    "~ extend TTL of 2 contract instance(s) to 60 days (CCEFUK…, CDWULQ…)",
+    "~ extend TTL of 1 contract instance(s) to 60 days (CCZWJZ…)"
   ],
   "transactions": [
-    "https://stellar.expert/explorer/testnet/tx/97f5871a09cb4eb7740f12911a666ed50a771723ce966dc73a5f4224cf5cc4db",
-    "https://stellar.expert/explorer/testnet/tx/bd1a6974a963d8cb766910983feb9720e1d404a76b424385ac0562c62aba34b7",
-    "https://stellar.expert/explorer/testnet/tx/292cb149c66e451f8ce8187b8e3b4d9518206bf2749337a241051ac622146880",
-    "https://stellar.expert/explorer/testnet/tx/0f58f787f701de1d5cce7374590afc08ffd850cdd634e5c1c41948d7d19503f5"
+    "https://stellar.expert/explorer/testnet/tx/78c2ee47029961d8429b60d44b39360a78583603b5ab2e03e1a0cf4e6e6023d9",
+    "https://stellar.expert/explorer/testnet/tx/0a47ff59a7a5fcec42abb88a36bef1fc7042a9a13e9ca86515d5579cdc84484f",
+    "https://stellar.expert/explorer/testnet/tx/7254fb462c32eb81db11f7aa1bec726b01521ab49f32a912eb6a8dcae9341b1c",
+    "https://stellar.expert/explorer/testnet/tx/76c2164c5bb4f7d742e3185618c705049f658a861be24b318295b16f89b30bad",
+    "https://stellar.expert/explorer/testnet/tx/8f1b4d22b4fb959fa3395b41363c5c194c9e8956b4c1b62eccb8934ba09c340f",
+    "https://stellar.expert/explorer/testnet/tx/5d605267d5821e95943bf038acb75c456972288ef6e3d8ab2d2507bb19dc18f9"
   ],
   "warnings": [],
   "still_drifting": [],
   "addresses": {
     "scenario": "agent-eurc-usdc",
     "network": "testnet",
-    "updated": "2026-12-30T19:10:08.840Z",
+    "updated": "2026-12-31T06:08:12.051Z",
     "accounts": {
-      "issuer": "GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-      "maker": "GALQJI3KDSXWL4N7AN56XC2EAOHMNEI5RM4CWFHR6IDDLHJK3NFTIX7U",
-      "trader": "GDZCFUUD7F3PSGFYRVW2HSY7N2KW6355VWEP2XZBYE7UDKT7KKFQUATN"
+      "issuer": "GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+      "maker": "GDQ2HN5XHOTCU4RXTK4DJSDUR57UI45EY7JF6V4SWTAHCAVGIKQ3Z6YK",
+      "trader": "GBGRTYGJVUDV4M76ZU3CX5IGUL3X4YTGHA7D35QJWXWITCJBF2RKRWOU"
     },
     "assets": {
       "EURC": {
-        "asset": "EURC:GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "issuer": "GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "sac": "CCNR23NNU6HMCSO6RDXHHL5FCRL2HRMOM3XYJLAB6GXQ24SKMM2ZOKWU"
+        "asset": "EURC:GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "issuer": "GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "sac": "CCEFUK7ITSYEE6WYVX5K6TEZEWFOYS6RYQJXWQIUSMZ2OSGJWV5CV736"
       },
       "USDC": {
-        "asset": "USDC:GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "issuer": "GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "sac": "CBXQZH3FQQJG5MDJXKPICJ6N3IOR67L3A4EROMAXHCL6G2XJEZQZ76AS"
+        "asset": "USDC:GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "issuer": "GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "sac": "CDWULQRJLVIWYQWAQTBI35VOISVPH7J4LZOZI2WYIC7OENCXFOW3TM3P"
       }
     },
     "books": [
       {
         "pair": "EURC/USDC",
-        "maker": "GALQJI3KDSXWL4N7AN56XC2EAOHMNEI5RM4CWFHR6IDDLHJK3NFTIX7U",
+        "maker": "GDQ2HN5XHOTCU4RXTK4DJSDUR57UI45EY7JF6V4SWTAHCAVGIKQ3Z6YK",
         "offers": [
-          "1522125",
-          "1522126",
-          "1522127",
-          "1522128",
-          "1522129",
-          "1522130",
-          "1522131",
-          "1522132",
-          "1522133",
-          "1522134"
+          "1528458",
+          "1528459",
+          "1528460",
+          "1528461",
+          "1528462",
+          "1528463",
+          "1528464",
+          "1528465",
+          "1528466",
+          "1528467"
         ]
       }
     ],
     "amm": [
       {
         "pair": "EURC/USDC",
-        "pool_id": "95b91c7b6cac6c96a616de73cbbcce9f6dc69bc9b75bb1ddf80552ac52c4f999"
+        "pool_id": "55b7673e6ceffb344819b781c378b387334b8eb797f37b9b058a1a85ec02db3d"
       }
     ],
     "soroswap": [
       {
         "pair": "EURC/USDC",
-        "address": "CAONIPNAT7YDJXZZI7VNNAUL4YTIFX7JLGQBMACSLNGNWFH7KCLGBMPX"
+        "address": "CCZWJZJ5IFEOYLPF7JE4OKJSASIIIB36XECUOW6VAMCVXR4ASYGX7J2L"
       }
     ]
   },
@@ -101,52 +117,52 @@ tools: seedbed_list_scenarios, seedbed_plan, seedbed_apply, seedbed_market, seed
   "addresses": {
     "scenario": "agent-eurc-usdc",
     "network": "testnet",
-    "updated": "2026-12-30T19:10:09.892Z",
+    "updated": "2026-12-31T06:08:12.593Z",
     "accounts": {
-      "issuer": "GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-      "maker": "GALQJI3KDSXWL4N7AN56XC2EAOHMNEI5RM4CWFHR6IDDLHJK3NFTIX7U",
-      "trader": "GDZCFUUD7F3PSGFYRVW2HSY7N2KW6355VWEP2XZBYE7UDKT7KKFQUATN"
+      "issuer": "GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+      "maker": "GDQ2HN5XHOTCU4RXTK4DJSDUR57UI45EY7JF6V4SWTAHCAVGIKQ3Z6YK",
+      "trader": "GBGRTYGJVUDV4M76ZU3CX5IGUL3X4YTGHA7D35QJWXWITCJBF2RKRWOU"
     },
     "assets": {
       "EURC": {
-        "asset": "EURC:GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "issuer": "GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "sac": "CCNR23NNU6HMCSO6RDXHHL5FCRL2HRMOM3XYJLAB6GXQ24SKMM2ZOKWU"
+        "asset": "EURC:GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "issuer": "GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "sac": "CCEFUK7ITSYEE6WYVX5K6TEZEWFOYS6RYQJXWQIUSMZ2OSGJWV5CV736"
       },
       "USDC": {
-        "asset": "USDC:GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "issuer": "GBOUP52TGAYYJJNVYFLYOPDZLPA75ZCVLA6ZIIKRC6PN2AC2XUZKMLJ4",
-        "sac": "CBXQZH3FQQJG5MDJXKPICJ6N3IOR67L3A4EROMAXHCL6G2XJEZQZ76AS"
+        "asset": "USDC:GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "issuer": "GDQWH3MJKQ3XU4I6EOFL2WBLHJTOCGIL6CV6DIPW4LLPDXSZUWMIBPEW",
+        "sac": "CDWULQRJLVIWYQWAQTBI35VOISVPH7J4LZOZI2WYIC7OENCXFOW3TM3P"
       }
     },
     "books": [
       {
         "pair": "EURC/USDC",
-        "maker": "GALQJI3KDSXWL4N7AN56XC2EAOHMNEI5RM4CWFHR6IDDLHJK3NFTIX7U",
+        "maker": "GDQ2HN5XHOTCU4RXTK4DJSDUR57UI45EY7JF6V4SWTAHCAVGIKQ3Z6YK",
         "offers": [
-          "1522125",
-          "1522126",
-          "1522127",
-          "1522128",
-          "1522129",
-          "1522130",
-          "1522131",
-          "1522132",
-          "1522133",
-          "1522134"
+          "1528458",
+          "1528459",
+          "1528460",
+          "1528461",
+          "1528462",
+          "1528463",
+          "1528464",
+          "1528465",
+          "1528466",
+          "1528467"
         ]
       }
     ],
     "amm": [
       {
         "pair": "EURC/USDC",
-        "pool_id": "95b91c7b6cac6c96a616de73cbbcce9f6dc69bc9b75bb1ddf80552ac52c4f999"
+        "pool_id": "55b7673e6ceffb344819b781c378b387334b8eb797f37b9b058a1a85ec02db3d"
       }
     ],
     "soroswap": [
       {
         "pair": "EURC/USDC",
-        "address": "CAONIPNAT7YDJXZZI7VNNAUL4YTIFX7JLGQBMACSLNGNWFH7KCLGBMPX"
+        "address": "CCZWJZJ5IFEOYLPF7JE4OKJSASIIIB36XECUOW6VAMCVXR4ASYGX7J2L"
       }
     ]
   },
@@ -156,36 +172,44 @@ tools: seedbed_list_scenarios, seedbed_plan, seedbed_apply, seedbed_market, seed
 idempotent: second call applied 0 change(s)
 
 >>> seedbed_wallets {"asset":"USDC","wallets":{"payer":250,"payee":0},"name":"agent-pay"}
+  … 1: + fund issuer (GB4NJHRQ6BBNVCVXFVGCDRVCVWNCVEE4FRLY54YYMGTY65FTHVX65UES) via friendbot
+  … 2: + fund payer (GC3HBFG6GNDHWINAJZO53ZOQABIH7LAEJLPNLWTVWVZCUBICKTDQN5ZP) via friendbot
+  … 3: + fund payee (GBWR5OA7ILY44EEAJAFFZE6BVZJMPYVO3BNLWQ4LB4F2DZZ3KGSAZ7XC) via friendbot
+  … 4: + mint 250.0000000 USDC to payer f2f5ac103044793e18e9e684572862d3b3150e98a80f04a809f09ecfdd2378e2
+  … 5: + deploy SAC for USDC a3f9be5ae93f088116e7b42e5767291a8b99b8677ecd5b958d7c678cea5d8ad5
+  … 6: ~ extend TTL of 1 contract instance(s) to 60 days (CABTVF…) af04228d540f8311ac602c3946dea05a94928d7b656d7f692e025f13fa86035b
 {
   "applied": [
-    "+ fund issuer (GA63RSCPDZYCHVU55G3QOESYT42UKFB7E2U4LAWHELQ43D4B7EWPR5SD) via friendbot",
-    "+ fund payer (GCQKH2CSKIMVMPFVJJQFNUOT6H4FFYBKXB26FCJBUI3UCULJYYEK3U2J) via friendbot",
-    "+ fund payee (GBRTFOC5AA2WYKPX75SRUPYJQ2XIXPNJLFIMXQXN3SGLSQOKG5AIGLCZ) via friendbot",
+    "+ fund issuer (GB4NJHRQ6BBNVCVXFVGCDRVCVWNCVEE4FRLY54YYMGTY65FTHVX65UES) via friendbot",
+    "+ fund payer (GC3HBFG6GNDHWINAJZO53ZOQABIH7LAEJLPNLWTVWVZCUBICKTDQN5ZP) via friendbot",
+    "+ fund payee (GBWR5OA7ILY44EEAJAFFZE6BVZJMPYVO3BNLWQ4LB4F2DZZ3KGSAZ7XC) via friendbot",
     "+ trustline payer -> USDC",
     "+ trustline payee -> USDC",
     "+ mint 250.0000000 USDC to payer",
-    "+ deploy SAC for USDC"
+    "+ deploy SAC for USDC",
+    "~ extend TTL of 1 contract instance(s) to 60 days (CABTVF…)"
   ],
   "transactions": [
-    "https://stellar.expert/explorer/testnet/tx/80602b68395ad782bd8065fa754e185ef90ce18591555c2db19356f202212c17",
-    "https://stellar.expert/explorer/testnet/tx/c814788e182cd7d7f7c1abeb9cc36aef0f755554ba8f006dfd347950069a877a"
+    "https://stellar.expert/explorer/testnet/tx/f2f5ac103044793e18e9e684572862d3b3150e98a80f04a809f09ecfdd2378e2",
+    "https://stellar.expert/explorer/testnet/tx/a3f9be5ae93f088116e7b42e5767291a8b99b8677ecd5b958d7c678cea5d8ad5",
+    "https://stellar.expert/explorer/testnet/tx/af04228d540f8311ac602c3946dea05a94928d7b656d7f692e025f13fa86035b"
   ],
   "warnings": [],
   "still_drifting": [],
   "addresses": {
     "scenario": "agent-pay",
     "network": "testnet",
-    "updated": "2026-12-30T19:10:37.293Z",
+    "updated": "2026-12-31T06:08:47.099Z",
     "accounts": {
-      "issuer": "GA63RSCPDZYCHVU55G3QOESYT42UKFB7E2U4LAWHELQ43D4B7EWPR5SD",
-      "payer": "GCQKH2CSKIMVMPFVJJQFNUOT6H4FFYBKXB26FCJBUI3UCULJYYEK3U2J",
-      "payee": "GBRTFOC5AA2WYKPX75SRUPYJQ2XIXPNJLFIMXQXN3SGLSQOKG5AIGLCZ"
+      "issuer": "GB4NJHRQ6BBNVCVXFVGCDRVCVWNCVEE4FRLY54YYMGTY65FTHVX65UES",
+      "payer": "GC3HBFG6GNDHWINAJZO53ZOQABIH7LAEJLPNLWTVWVZCUBICKTDQN5ZP",
+      "payee": "GBWR5OA7ILY44EEAJAFFZE6BVZJMPYVO3BNLWQ4LB4F2DZZ3KGSAZ7XC"
     },
     "assets": {
       "USDC": {
-        "asset": "USDC:GA63RSCPDZYCHVU55G3QOESYT42UKFB7E2U4LAWHELQ43D4B7EWPR5SD",
-        "issuer": "GA63RSCPDZYCHVU55G3QOESYT42UKFB7E2U4LAWHELQ43D4B7EWPR5SD",
-        "sac": "CBZ7VLCU5YDVI4AB5IGDR4TYZ7CEN4ZMJ6SUUOTVYAWEHBERYYJMBGL4"
+        "asset": "USDC:GB4NJHRQ6BBNVCVXFVGCDRVCVWNCVEE4FRLY54YYMGTY65FTHVX65UES",
+        "issuer": "GB4NJHRQ6BBNVCVXFVGCDRVCVWNCVEE4FRLY54YYMGTY65FTHVX65UES",
+        "sac": "CABTVFEFN3TLL3FC7QUYJ4V4FMRS3VO5FGEC5KWOWGCPELSSATXUMAE2"
       }
     },
     "books": [],
@@ -202,3 +226,250 @@ idempotent: second call applied 0 change(s)
   "warnings": [],
   "in_sync": true
 }
+
+>>> seedbed_lending_pool {"collateral":"XLM","prices":{"USDC":1,"XLM":0.12},"supply":5000,"collateral_amount":4000,"borrow":200,"name":"agent-lending"}
+  … 1: + fund issuer (GADN2FE2QQESYZMIGI2JJG3B2OBC5HRFCYLNUJEKAN6ZNGFA4M3JY2AJ) via friendbot
+  … 2: + fund lender (GBOFIWSMNQ36PZ7LPZI7IPEE25R3OFXJLTVOXLNVWGAZMUEOCQIFCRSM) via friendbot
+  … 3: + fund borrower (GALMIWVTPWO32B5GWJ62ORPKBCFFQT4OYFR323MRHEMLHV424EWSNR2L) via friendbot
+  … 4: + mint 5000.0000000 USDC to lender 3908e5abdc6c9e76f045f46073c3ee4dcc28c4b8ee648d14dd8b6edd77386c39
+  … 5: + deploy SAC for USDC f865116aa60407f2e53fb8fa3c421b292ad5d309dce7488b5d70e75b09ec49c4
+  … 6: + deploy SAC for BLND 9b5f8df3eafa852599204da1b6adb05d093e7faff8d80358f79f1e89394b7206
+  … 7: blend: deploy comet a99e1c06e823ed73e11078592a047c7e6673545c4f62a2e3b7708d7bb7752891
+  … 8: blend: init comet 80/20 84441937d1e508e2195f3bc487810db3ca3829f013fc3d3b04c641db3be1f0ab
+  … 9: blend: deploy emitter 2606daaa0f700fd7d132c7f1f387db66a73ab0a4d81ef4ac362920e8ed964e4f
+  … 10: blend: init emitter 8049d999d78802cf9d41e748e8a47d3760e5cea3d0b45a82f674603813e86b2c
+  … 11: blend: deploy pool factory 4335b37e6cc43d46092587d1f59f06894abdda1efdb7591192e39ddfe9312b50
+  … 12: blend: deploy backstop 71d6d6c56d9ae11fda99b43bf2c58a381dabd7ddab772ebe12ef68cd2159553a
+  … 13: blend: deploy mock oracle 591d107cb4fb3f4554faaefda6d77aea632248ea82c70d05a433fda8edffeb6b
+  … 14: blend: oracle set_data 579c99b5d2c5a4c5739557bdf207eaea314c7d02f971938ed619703291ff1a82
+  … 15: blend: oracle set_price_stable 1e7836c7b9998d9e880b2d62f6fecef81e271a1552d238b826bcbee3b874df97
+  … 16: blend: deploy pool main 034dff35375744b100f8ae067af73be726a6e11519c116e67369343fc7f3a524
+  … 17: blend: queue_set_reserve main#0 b56cae1b54491d27f3d77ce4737eb8389e8db3ebbdd3280baa2a9c62875d5ffc
+  … 18: blend: set_reserve main#0 67d908bfe294c9c8005656707fe1ec6784c7a0405fd229e5ff3cb0a4f4a9b259
+  … 19: blend: queue_set_reserve main#1 19087988c039843095f38a35223f95e94404cdae309a2df91195392ee1af7738
+  … 20: blend: set_reserve main#1 003880a7e7299db3dbb809f7d2437d88c9ca7e7f7d99df2a4d439003b6e76992
+  … 21: blend: backstop deposit for main 048e70ec038e91c12158e3a0a2e595860d44d78377d758a1cc3a27a565701273
+  … 22: blend: set_status(0) main 5ca84f4472da8e0bc499ba2c959da13743d8e4df1f8b8ae2e03f94ca4c070f19
+  … 23: + Blend main: lender supply 5000.0000000 USDC 9f92162a2dceb547318df943ca7e13f2c6304c7ce2930555c4cdbfcbd01658d6
+  … 24: + Blend main: borrower collateral 4000.0000000 XLM, borrow 200.0000000 USDC a5055e7fdb50870b2135f236aedf9e2c104a5b8f404e94c2c01924cd4551a5f3
+  … 25: ~ extend TTL of 3 contract instance(s) to 60 days (CAHOZM…, CD4NFI…, CBGBOD…) e07f6dfec25b6cafec2c3826d12d2e3733549beed27510411d3b7f4617257c9d
+{
+  "applied": [
+    "+ fund issuer (GADN2FE2QQESYZMIGI2JJG3B2OBC5HRFCYLNUJEKAN6ZNGFA4M3JY2AJ) via friendbot",
+    "+ fund lender (GBOFIWSMNQ36PZ7LPZI7IPEE25R3OFXJLTVOXLNVWGAZMUEOCQIFCRSM) via friendbot",
+    "+ fund borrower (GALMIWVTPWO32B5GWJ62ORPKBCFFQT4OYFR323MRHEMLHV424EWSNR2L) via friendbot",
+    "+ trustline lender -> USDC",
+    "+ trustline borrower -> USDC",
+    "+ mint 5000.0000000 USDC to lender",
+    "+ deploy SAC for USDC",
+    "+ deploy SAC for BLND",
+    "+ Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory",
+    "~ Blend mock oracle prices: USDC=$1, XLM=$0.12",
+    "+ Blend pool main: reserves USDC (stable), XLM (volatile), backstop deposit, activate",
+    "+ Blend main: lender supply 5000.0000000 USDC",
+    "+ Blend main: borrower collateral 4000.0000000 XLM, borrow 200.0000000 USDC",
+    "~ extend TTL of 3 contract instance(s) to 60 days (CAHOZM…, CD4NFI…, CBGBOD…)"
+  ],
+  "transactions": [
+    "https://stellar.expert/explorer/testnet/tx/3908e5abdc6c9e76f045f46073c3ee4dcc28c4b8ee648d14dd8b6edd77386c39",
+    "https://stellar.expert/explorer/testnet/tx/f865116aa60407f2e53fb8fa3c421b292ad5d309dce7488b5d70e75b09ec49c4",
+    "https://stellar.expert/explorer/testnet/tx/9b5f8df3eafa852599204da1b6adb05d093e7faff8d80358f79f1e89394b7206",
+    "https://stellar.expert/explorer/testnet/tx/a99e1c06e823ed73e11078592a047c7e6673545c4f62a2e3b7708d7bb7752891",
+    "https://stellar.expert/explorer/testnet/tx/84441937d1e508e2195f3bc487810db3ca3829f013fc3d3b04c641db3be1f0ab",
+    "https://stellar.expert/explorer/testnet/tx/2606daaa0f700fd7d132c7f1f387db66a73ab0a4d81ef4ac362920e8ed964e4f",
+    "https://stellar.expert/explorer/testnet/tx/8049d999d78802cf9d41e748e8a47d3760e5cea3d0b45a82f674603813e86b2c",
+    "https://stellar.expert/explorer/testnet/tx/4335b37e6cc43d46092587d1f59f06894abdda1efdb7591192e39ddfe9312b50",
+    "https://stellar.expert/explorer/testnet/tx/71d6d6c56d9ae11fda99b43bf2c58a381dabd7ddab772ebe12ef68cd2159553a",
+    "https://stellar.expert/explorer/testnet/tx/591d107cb4fb3f4554faaefda6d77aea632248ea82c70d05a433fda8edffeb6b",
+    "https://stellar.expert/explorer/testnet/tx/579c99b5d2c5a4c5739557bdf207eaea314c7d02f971938ed619703291ff1a82",
+    "https://stellar.expert/explorer/testnet/tx/1e7836c7b9998d9e880b2d62f6fecef81e271a1552d238b826bcbee3b874df97",
+    "https://stellar.expert/explorer/testnet/tx/034dff35375744b100f8ae067af73be726a6e11519c116e67369343fc7f3a524",
+    "https://stellar.expert/explorer/testnet/tx/b56cae1b54491d27f3d77ce4737eb8389e8db3ebbdd3280baa2a9c62875d5ffc",
+    "https://stellar.expert/explorer/testnet/tx/67d908bfe294c9c8005656707fe1ec6784c7a0405fd229e5ff3cb0a4f4a9b259",
+    "https://stellar.expert/explorer/testnet/tx/19087988c039843095f38a35223f95e94404cdae309a2df91195392ee1af7738",
+    "https://stellar.expert/explorer/testnet/tx/003880a7e7299db3dbb809f7d2437d88c9ca7e7f7d99df2a4d439003b6e76992",
+    "https://stellar.expert/explorer/testnet/tx/048e70ec038e91c12158e3a0a2e595860d44d78377d758a1cc3a27a565701273",
+    "https://stellar.expert/explorer/testnet/tx/5ca84f4472da8e0bc499ba2c959da13743d8e4df1f8b8ae2e03f94ca4c070f19",
+    "https://stellar.expert/explorer/testnet/tx/9f92162a2dceb547318df943ca7e13f2c6304c7ce2930555c4cdbfcbd01658d6",
+    "https://stellar.expert/explorer/testnet/tx/a5055e7fdb50870b2135f236aedf9e2c104a5b8f404e94c2c01924cd4551a5f3",
+    "https://stellar.expert/explorer/testnet/tx/e07f6dfec25b6cafec2c3826d12d2e3733549beed27510411d3b7f4617257c9d"
+  ],
+  "warnings": [],
+  "still_drifting": [],
+  "addresses": {
+    "scenario": "agent-lending",
+    "network": "testnet",
+    "updated": "2026-12-31T06:11:03.736Z",
+    "accounts": {
+      "issuer": "GADN2FE2QQESYZMIGI2JJG3B2OBC5HRFCYLNUJEKAN6ZNGFA4M3JY2AJ",
+      "lender": "GBOFIWSMNQ36PZ7LPZI7IPEE25R3OFXJLTVOXLNVWGAZMUEOCQIFCRSM",
+      "borrower": "GALMIWVTPWO32B5GWJ62ORPKBCFFQT4OYFR323MRHEMLHV424EWSNR2L"
+    },
+    "assets": {
+      "USDC": {
+        "asset": "USDC:GADN2FE2QQESYZMIGI2JJG3B2OBC5HRFCYLNUJEKAN6ZNGFA4M3JY2AJ",
+        "issuer": "GADN2FE2QQESYZMIGI2JJG3B2OBC5HRFCYLNUJEKAN6ZNGFA4M3JY2AJ",
+        "sac": "CAHOZM53MQOPTPJZZVAADIVBXCTEF7MT3OOFH3PFG5BQ6RHRTGK7NEWZ"
+      },
+      "BLND": {
+        "asset": "BLND:GADN2FE2QQESYZMIGI2JJG3B2OBC5HRFCYLNUJEKAN6ZNGFA4M3JY2AJ",
+        "issuer": "GADN2FE2QQESYZMIGI2JJG3B2OBC5HRFCYLNUJEKAN6ZNGFA4M3JY2AJ",
+        "sac": "CD4NFILFGREIBM7QZZM67RPHTXEKRAB723LDBEM2NLEUAZUPF3ZZ5H77"
+      }
+    },
+    "books": [],
+    "amm": [],
+    "soroswap": [],
+    "blend": {
+      "comet": "CAKXGS5Y5CEOJPM3RKMIUYEU7LIVY7OEKDPFYFD3CE5QNL5GPX4VERDC",
+      "emitter": "CDUVWKG23WSYQHKNVHH3GDXR7EJX7NXMJON3AHTEWUZOYRRBVUHKPT45",
+      "backstop": "CA6GXBZ6VA7XTGSM22FAUSDSIT7XNXU267APNBRVHLGWP5YE75K4BLQU",
+      "pool_factory": "CDHTU2XRXVKYN5DUKYLKYFMG6IKXUQPWYRVMMYNVFINMNM3WJHCGVX42",
+      "oracle": "CBGBOD4VR57TSIM3BCQDGKLT7DRLVMFX4RS7WENQPFW2HDGURPIGLEWM",
+      "pools": {
+        "main": {
+          "address": "CBHLM2ONVJBPPMIUIA2ETYHWNWGOLBKTGJEYJ2JL2TY6F4OT4ZWLXVCY",
+          "status": 0
+        }
+      }
+    }
+  },
+  "secrets": "not returned; run seedbed_write_env to write them to a local file"
+}
+
+blend pool CBHLM2ONVJBPPMIUIA2ETYHWNWGOLBKTGJEYJ2JL2TY6F4OT4ZWLXVCY status 0
+
+>>> seedbed_plan {"name":"agent-lending"}
+{
+  "scenario": "agent-lending",
+  "changes": [],
+  "warnings": [],
+  "in_sync": true
+}
+
+>>> seedbed_doctor {"name":"agent-eurc-usdc"}
+{
+  "scenario": "agent-eurc-usdc",
+  "healthy": true,
+  "findings": [
+    {
+      "level": "ok",
+      "area": "accounts",
+      "message": "3 accounts exist"
+    },
+    {
+      "level": "ok",
+      "area": "rent",
+      "message": "3 contract(s) alive; the first expires in 60.0 days"
+    },
+    {
+      "level": "ok",
+      "area": "books",
+      "message": "EURC/USDC: all 10 levels in place"
+    }
+  ]
+}
+
+>>> seedbed_import_market {"base":"EURC","quote":"USDC","levels":5,"name":"agent-mainnet-fx"}
+{
+  "name": "agent-mainnet-fx",
+  "mainnet_ledger": 66281188,
+  "read_at": "2026-12-31T06:11:03Z",
+  "yaml": "# Imported by `seedbed import` from Stellar mainnet (read-only, https://horizon.stellar.org) at ledger 66281188, 2026-12-31T06:11:03Z.\n# Source: EURC GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2 / USDC GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN.\n# Top 5 asks and 5 bids at their mainnet prices (best bid 1.0568093, best ask 1.0575215);\n# amounts x1 so a side fits 20000 EURC. AMM: mainnet pool 328306d8… reserve ratio.\n# On testnet the assets are look-alikes from your own issuer.\nversion: 1\nname: agent-mainnet-fx\naccounts: [ issuer, maker, trader ]\nassets:\n  EURC:\n    issuer: issuer\n    sac: true\n    distribute:\n      trader: 1000\n  USDC:\n    issuer: issuer\n    sac: true\n    distribute:\n      trader: 1000\nbooks:\n  - pair: EURC/USDC\n    maker: maker\n    offers:\n      asks:\n        - [ 1.0575215, 21.6115186 ]\n        - [ 1.057616, 1.8910455 ]\n        - [ 1.0576184, 118.2419801 ]\n        - [ 1.0576228, 217.8272127 ]\n        - [ 1.0576551, 121.058126 ]\n      bids:\n        - [ 1.0568093, 346.3254914 ]\n        - [ 1.0568092, 154.6379708 ]\n        - [ 1.0567869, 4.7300332 ]\n        - [ 1.0567027, 319.1367104 ]\n        - [ 1.0567027, 230.8549526 ]\namm:\n  - pair: EURC/USDC\n    provider: maker\n    amounts: [ 1887.5355696, 2000 ]\n",
+  "next": "seedbed_apply with name \"agent-mainnet-fx\""
+}
+
+>>> seedbed_apply {"name":"agent-mainnet-fx"}
+  … 1: + fund issuer (GBMR7JIM4FWWYSSYSYBYEAYDPNNRJDSB4R5VHZHHA26A56ZSFF5FF6EP) via friendbot
+  … 2: + fund maker (GAVIIUVRTEDGWSAG7FJ4UOVGQAOZWWALL3WDDFI7F72BJDYJ7KQXWUCF) via friendbot
+  … 3: + fund trader (GDVRRWTT4EWNI3XB2TVUZGCZC7NMNEDI57BGJEEOH54XUBQKAOM7FPIK) via friendbot
+  … 4: + bid 230.8549526 EURC @ 1.0567027 USDC by maker 2f4b79297012cf940e7ccca3c4dae62f7a8d081fe61a5f8048676e1f93713766
+  … 5: + deploy SAC for EURC 4aa49a97ddbd374743042ec4826f7d00f9def6a59bd07716b2c62b6021800775
+  … 6: + deploy SAC for USDC 2c515c34086f144265e4478b1d3285777620677cff5e74c237b35b0adb6c7f64
+  … 7: ~ extend TTL of 2 contract instance(s) to 60 days (CBPUTN…, CB3VCV…) 1616ece0863c7c3422b710ed228b986e844f6fec90e3bdd0d5daf7a4d0bff281
+{
+  "applied": [
+    "+ fund issuer (GBMR7JIM4FWWYSSYSYBYEAYDPNNRJDSB4R5VHZHHA26A56ZSFF5FF6EP) via friendbot",
+    "+ fund maker (GAVIIUVRTEDGWSAG7FJ4UOVGQAOZWWALL3WDDFI7F72BJDYJ7KQXWUCF) via friendbot",
+    "+ fund trader (GDVRRWTT4EWNI3XB2TVUZGCZC7NMNEDI57BGJEEOH54XUBQKAOM7FPIK) via friendbot",
+    "+ trustline trader -> EURC",
+    "+ trustline trader -> USDC",
+    "+ trustline maker -> EURC",
+    "+ trustline maker -> USDC",
+    "+ mint 1000.0000000 EURC to trader",
+    "+ mint 1000.0000000 USDC to trader",
+    "+ mint 2368.1654525 EURC to maker",
+    "+ mint 3115.6002633 USDC to maker",
+    "+ deploy SAC for EURC",
+    "+ deploy SAC for USDC",
+    "+ AMM EURC/USDC deposit 1887.5355696 + 2000.0000000 by maker (pool ec208bab…)",
+    "+ ask 21.6115186 EURC @ 1.0575215 USDC by maker",
+    "+ ask 1.8910455 EURC @ 1.0576160 USDC by maker",
+    "+ ask 118.2419801 EURC @ 1.0576184 USDC by maker",
+    "+ ask 217.8272127 EURC @ 1.0576228 USDC by maker",
+    "+ ask 121.0581260 EURC @ 1.0576551 USDC by maker",
+    "+ bid 346.3254914 EURC @ 1.0568093 USDC by maker",
+    "+ bid 154.6379708 EURC @ 1.0568092 USDC by maker",
+    "+ bid 4.7300332 EURC @ 1.0567869 USDC by maker",
+    "+ bid 319.1367104 EURC @ 1.0567027 USDC by maker",
+    "+ bid 230.8549526 EURC @ 1.0567027 USDC by maker",
+    "~ extend TTL of 2 contract instance(s) to 60 days (CBPUTN…, CB3VCV…)"
+  ],
+  "transactions": [
+    "https://stellar.expert/explorer/testnet/tx/2f4b79297012cf940e7ccca3c4dae62f7a8d081fe61a5f8048676e1f93713766",
+    "https://stellar.expert/explorer/testnet/tx/4aa49a97ddbd374743042ec4826f7d00f9def6a59bd07716b2c62b6021800775",
+    "https://stellar.expert/explorer/testnet/tx/2c515c34086f144265e4478b1d3285777620677cff5e74c237b35b0adb6c7f64",
+    "https://stellar.expert/explorer/testnet/tx/1616ece0863c7c3422b710ed228b986e844f6fec90e3bdd0d5daf7a4d0bff281"
+  ],
+  "warnings": [],
+  "still_drifting": [],
+  "addresses": {
+    "scenario": "agent-mainnet-fx",
+    "network": "testnet",
+    "updated": "2026-12-31T06:11:41.498Z",
+    "accounts": {
+      "issuer": "GBMR7JIM4FWWYSSYSYBYEAYDPNNRJDSB4R5VHZHHA26A56ZSFF5FF6EP",
+      "maker": "GAVIIUVRTEDGWSAG7FJ4UOVGQAOZWWALL3WDDFI7F72BJDYJ7KQXWUCF",
+      "trader": "GDVRRWTT4EWNI3XB2TVUZGCZC7NMNEDI57BGJEEOH54XUBQKAOM7FPIK"
+    },
+    "assets": {
+      "EURC": {
+        "asset": "EURC:GBMR7JIM4FWWYSSYSYBYEAYDPNNRJDSB4R5VHZHHA26A56ZSFF5FF6EP",
+        "issuer": "GBMR7JIM4FWWYSSYSYBYEAYDPNNRJDSB4R5VHZHHA26A56ZSFF5FF6EP",
+        "sac": "CBPUTNLSGIEF4ZXHIGMDJPNJEKGD47XTKFLMAVKSC6C6ZBW7IZ5AZRCJ"
+      },
+      "USDC": {
+        "asset": "USDC:GBMR7JIM4FWWYSSYSYBYEAYDPNNRJDSB4R5VHZHHA26A56ZSFF5FF6EP",
+        "issuer": "GBMR7JIM4FWWYSSYSYBYEAYDPNNRJDSB4R5VHZHHA26A56ZSFF5FF6EP",
+        "sac": "CB3VCVRH6SW2VGAS6O4V6OCKL5BC74YZCQ3XSJ2O6JZBKVE6257RD2YH"
+      }
+    },
+    "books": [
+      {
+        "pair": "EURC/USDC",
+        "maker": "GAVIIUVRTEDGWSAG7FJ4UOVGQAOZWWALL3WDDFI7F72BJDYJ7KQXWUCF",
+        "offers": [
+          "1528514",
+          "1528515",
+          "1528516",
+          "1528517",
+          "1528518",
+          "1528519",
+          "1528520",
+          "1528521",
+          "1528522",
+          "1528523"
+        ]
+      }
+    ],
+    "amm": [
+      {
+        "pair": "EURC/USDC",
+        "pool_id": "ec208babc854da3413d6130521d78c3f8edb31ab20f56c02f4fe6e6fc2ad1f9b"
+      }
+    ],
+    "soroswap": []
+  },
+  "secrets": "not returned; run seedbed_write_env to write them to a local file"
+}
+[exit 0]

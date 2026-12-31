@@ -21,6 +21,7 @@ stellar.expert. Addresses come from throwaway seeds.
 | [cli-blend-second-pool.txt](cli-blend-second-pool.txt) | A second pool added later gets its own backstop liquidity ([scenario](lending-demo-2pools.yaml)) |
 | [cli-book-refill.txt](cli-book-refill.txt) | A trader sells into the book; the next apply re-places only the filled levels |
 | [cli-destroy-and-reset-recover.txt](cli-destroy-and-reset-recover.txt) | Destroy, then reset-recover rebuilds at the same addresses ([scenario](teardown.yaml)) |
-| [mcp-client-run.txt](mcp-client-run.txt), [mcp-client-run-2.txt](mcp-client-run-2.txt) | A scripted MCP client over stdio: a market, the same call again (0 changes), wallets, a plan, an active lending pool |
+| [mcp-client-run.txt](mcp-client-run.txt) | A scripted MCP client over stdio, fresh seed, all 10 tools listed: a market, the same call again (0 changes), wallets, a plan, an active lending pool, doctor (healthy), a mainnet import and its apply |
+| [mcp-client-run-2.txt](mcp-client-run-2.txt) | An earlier run of the same client (8 tools at the time) |
 | [e2e-fresh-clone-stablecoin-fx.txt](e2e-fresh-clone-stablecoin-fx.txt), [e2e-local-fresh-clone.txt](e2e-local-fresh-clone.txt) | Earlier fresh-clone runs (before the e2e-live lifecycle runs) |
 | `*.lock.json` | Lock files written by those runs: every address, offer id, pool id and tx link |
