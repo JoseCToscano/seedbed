@@ -12,6 +12,38 @@ export const soroban = new rpc.Server(TESTNET.rpcUrl);
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Progress notes (retries, fee bumps) go to stderr, so a run shows what it retried without mixing into stdout. */
+export const note = (m: string) => { process.stderr.write(`seedbed: ${m}\n`); };
+
+// Inclusion fee bids per op, in stroops. Stellar charges the clearing price, not the bid, so a generous bid costs nothing
+// extra; it only matters under surge pricing.
+const DEFAULT_BID = { classic: 10_000, soroban: 1_000_000 } as const;
+export type FeeKind = keyof typeof DEFAULT_BID;
+const maxFee = () => Number(process.env.SEEDBED_MAX_FEE ?? 10_000_000);
+
+/** Our default bid, raised to 2x the network's current p99 inclusion fee (RPC getFeeStats) under surge, capped by SEEDBED_MAX_FEE. */
+export async function feeBid(kind: FeeKind): Promise<number> {
+  let p99 = 0;
+  try {
+    const s = await soroban.getFeeStats();
+    p99 = Number((kind === "classic" ? s.inclusionFee : s.sorobanInclusionFee).p99) || 0;
+  } catch (e: any) {
+    note(`fee stats unavailable (${e?.message ?? e}); bidding the default ${DEFAULT_BID[kind]} stroops per op`);
+  }
+  const bid = Math.min(maxFee(), Math.max(DEFAULT_BID[kind], 2 * p99));
+  if (bid > DEFAULT_BID[kind]) note(`surge pricing: ${kind} p99 inclusion fee ${p99} stroops; bidding ${bid} per op`);
+  return bid;
+}
+
+/** After a rejection: the bid to retry with (10x, capped), or undefined if it wasn't a fee rejection or the cap is reached. */
+export function bumpedFee(kind: FeeKind, bid: number, e: unknown): number | undefined {
+  if (!/insufficient_?fee/i.test(String((e as Error)?.message))) return undefined;
+  const next = Math.min(maxFee(), bid * 10);
+  if (next <= bid) return undefined;
+  note(`${kind} tx rejected: tx_insufficient_fee at ${bid} stroops per op; retrying once at ${next}${next === maxFee() ? " (capped by SEEDBED_MAX_FEE)" : ""}`);
+  return next;
+}
+
 /** Retries transient network failures (queue full, 429/5xx, timeouts). */
 export async function retry<T>(fn: () => Promise<T>, label: string, tries = 6): Promise<T> {
   let last: unknown;
@@ -25,6 +57,7 @@ export async function retry<T>(fn: () => Promise<T>, label: string, tries = 6): 
       const transient = status === 429 || status === 503 || status === 504 || status === 502 ||
         /queue|TRY_AGAIN_LATER|timeout|ECONNRESET|ETIMEDOUT|fetch failed|socket/i.test(text);
       if (!transient) throw e;
+      if (i < tries - 1) note(`retrying ${label} (${i + 1}/${tries}): ${String(e?.message ?? text).slice(0, 120)}`);
       await sleep(1000 * 2 ** i);
     }
   }
@@ -96,7 +129,7 @@ export async function submitSoroban(tx: Transaction, signers: Keypair[], onSent:
   const sent = await retry(async () => {
     const r = await soroban.sendTransaction(prepared);
     if (r.status === "TRY_AGAIN_LATER") throw new Error("TRY_AGAIN_LATER queue full");
-    if (r.status === "ERROR") throw new Error(`send failed: ${errorCode(r.errorResult)}`);
+    if (r.status === "ERROR") { const code = errorCode(r.errorResult); throw new Error(`send failed: ${/insufficient_?fee/i.test(code) ? "tx_insufficient_fee" : code}`); }
     return r;
   }, "sendTransaction");
   for (let i = 0; i < 60; i++) {
@@ -125,12 +158,15 @@ export function builder(account: { accountId(): string; sequenceNumber(): string
  */
 export async function sendSorobanOp(signer: Keypair, op: xdr.Operation, configure?: (b: TransactionBuilder) => TransactionBuilder) {
   const sent: string[] = [];
+  let fee = await feeBid("soroban"), bumped = false;
   for (let i = 0; ; i++) {
-    const b = builder(await sourceAccount(signer.publicKey()), "1000000").addOperation(op).setTimeout(120);
+    const b = builder(await sourceAccount(signer.publicKey()), String(fee)).addOperation(op).setTimeout(120);
     try {
       return await submitSoroban((configure ? configure(b) : b).build(), [signer], (h) => sent.push(h));
     } catch (e: any) {
       const msg = String(e?.message);
+      const next = bumped ? undefined : bumpedFee("soroban", fee, e); // rejected before applying, so resending is safe
+      if (next) { fee = next; bumped = true; continue; }
       // A tx that failed on-chain had no effect, so re-simulating and resending is safe. It happens when the simulating
       // node lags the one that applies the tx (e.g. a pair created right after its SACs: resource limit exceeded).
       if (i < 2 && /^soroban tx \w+ failed/.test(msg)) { await sleep(3000); continue; }

@@ -23,7 +23,7 @@ rebuilds the same environment at the same addresses ([what is proven](#what-same
 | All 3 examples work live from a fresh clone and a fresh seed: apply, a second apply prints "No changes", destroy (wallets merged away), reset-recover rebuilds the wallets at the same addresses, then "No changes" again | [agent-payments](docs/evidence/e2e-live-agent-payments.txt) · [stablecoin-fx](docs/evidence/e2e-live-stablecoin-fx.txt) · [lending-demo](docs/evidence/e2e-live-lending-demo.txt) |
 | An active Blend v2 pool with a real supply and borrow, with no BLND from anyone | [run log](docs/evidence/cli-lending-demo-blend.txt), [design spike S02](docs/spikes/S02-own-blend-stack.md) |
 | The whole Blend stack lands at addresses predicted offline from the seed (fresh seed, deployed from scratch) | [blend-deterministic-addresses.txt](docs/evidence/blend-deterministic-addresses.txt) |
-| 90 offline tests in under 2 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
+| 96 offline tests in under 2 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
 | A real app's test suite runs in CI against an environment the Action grows (swap XLM into USDC, pay a shop) | [gh-actions-consumer-example.txt](docs/evidence/gh-actions-consumer-example.txt) |
 | The repo's own GitHub Action, on GitHub-hosted runners, applies each example and a second apply prints "No changes" | [gh-actions-e2e-run.txt](docs/evidence/gh-actions-e2e-run.txt) |
 | Every CI step replayed in a fresh clone on Node 22 | [ci-local-2026-12-30.txt](docs/evidence/ci-local-2026-12-30.txt) |
@@ -303,10 +303,14 @@ flowchart LR
   signature from every op source, at most 100 ops and 20 signatures, trustlines, selling liabilities, offer ids, pool
   shares, contract creation and TTLs. The examples converge on it in one apply, and so do runs with injected faults:
   a submit that lands but times out (never resubmitted), a lagging node's stale sequence, friendbot rate limits, RPC
-  reporting a new contract late, and a testnet reset in a long-lived process.
+  reporting a new contract late, surge pricing with fee stats that lag it, and a testnet reset in a long-lived process.
 - **Batching.** Classic operations go into transactions of up to 100 ops, signed by every account involved. SAC deploys,
   Soroswap calls and TTL extensions go through Soroban RPC. Every network call retries on "try again later" errors and
-  rate limits.
+  rate limits, and each retry is printed to stderr (`seedbed: retrying friendbot (1/6): …`).
+- **Fees.** Seedbed bids 10,000 stroops per classic op and 1,000,000 per Soroban tx, raised to twice the network's p99
+  inclusion fee (RPC `getFeeStats`) under surge pricing. Stellar charges the clearing price, not the bid. A tx rejected
+  with `tx_insufficient_fee` is rebuilt once at 10× the bid. No bid goes above `SEEDBED_MAX_FEE` (stroops per op,
+  default 10,000,000). Every bump is printed to stderr.
 - **Convergence passes.** Anything that depends on a contract created in the same run, such as the TTL of a new SAC or
   Soroswap pair, is applied in follow-up passes (up to 4). When RPC reports a just-created contract late, seedbed
   re-reads it instead of planning without it, so the first `apply` already leaves nothing to do.

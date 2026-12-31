@@ -1,6 +1,6 @@
 import { Keypair, Operation, SorobanDataBuilder, LiquidityPoolAsset, LiquidityPoolFeeV18, Contract, Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import type { Action, Resolved } from "./types.js";
-import { builder, classicLanded, friendbot, sourceAccount, submitClassic, sendSorobanOp } from "./net.js";
+import { builder, bumpedFee, classicLanded, feeBid, friendbot, sourceAccount, submitClassic, sendSorobanOp } from "./net.js";
 import { toAsset, poolIdFor, describeAction } from "./planner.js";
 import { sacAddress, SOROSWAP_TESTNET } from "./chain.js";
 import { toStroops } from "./amount.js";
@@ -60,8 +60,9 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
   let batch: { ops: xdr.Operation[]; signers: Set<string>; summary: string[] } = { ops: [], signers: new Set(), summary: [] };
   const flush = async () => {
     if (!batch.ops.length) return;
+    let fee = await feeBid("classic"), bumped = false;
     for (let i = 0; ; i++) {
-      const b = builder(await sourceAccount(feePayer));
+      const b = builder(await sourceAccount(feePayer), String(fee));
       batch.ops.forEach((o) => b.addOperation(o));
       const tx = b.setTimeout(120).build();
       tx.sign(kp(feePayer));
@@ -71,6 +72,8 @@ export async function execute(actions: Action[], r: Resolved, keys: Map<string, 
         rec({ hash: await submitClassic(tx), kind: "classic", summary: batch.summary });
         break;
       } catch (e: any) {
+        const next = bumped ? undefined : bumpedFee("classic", fee, e); // rejected before applying: no seq used, safe to resend
+        if (next) { fee = next; bumped = true; continue; }
         if (i >= 3 || !/tx_bad_seq/.test(String(e?.message))) throw e;
         await new Promise((r) => setTimeout(r, 3000));
         // bad_seq after a timeout can mean our own earlier attempt landed: never resubmit a batch that already applied

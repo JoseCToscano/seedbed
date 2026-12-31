@@ -52,7 +52,11 @@ export class FakeLedger {
     sorobanFailOnce: false,
     /** friendbot answers 429 this many times first */
     friendbot429: 0,
+    /** surge pricing: txs whose inclusion fee per op is below this are rejected with tx_insufficient_fee (no seq consumed) */
+    minInclusionFee: 0,
   };
+  /** what getFeeStats reports as the p99 inclusion fee per op (it can lag the real surge) */
+  feeStats = { classic: 100, soroban: 100 };
   private hidden = new Map<string, number>();
   calls: Record<string, number> = {};
   /** why the last soroban tx failed on-chain (for test diagnostics) */
@@ -83,6 +87,7 @@ export class FakeLedger {
   }
 
   private checkEnvelope(tx: Transaction, st: State) {
+    if (Number(tx.fee) / tx.operations.length < this.faults.minInclusionFee) throw txFailed({ transaction: "tx_insufficient_fee" });
     if (tx.operations.length > 100) throw txFailed({ transaction: "tx_too_many_operations" });
     if (tx.signatures.length > 20) throw txFailed({ transaction: "tx_bad_auth_extra" });
     const src = st.accounts.get(tx.source);
@@ -377,6 +382,10 @@ export class FakeLedger {
         const errorResult = new xdr.TransactionResult({ feeCharged: 100n, result: xdr.TransactionResultResult.txBadSeq(), ext: xdr.TransactionResultExt.v0() });
         return { status: "ERROR", hash: h, errorResult, latestLedger: this.ledger, latestLedgerCloseTime: 0 } as any;
       }
+      if (Number(tx.fee) < this.faults.minInclusionFee) {
+        const errorResult = new xdr.TransactionResult({ feeCharged: 0n, result: xdr.TransactionResultResult.txInsufficientFee(), ext: xdr.TransactionResultExt.v0() });
+        return { status: "ERROR", hash: h, errorResult, latestLedger: this.ledger, latestLedgerCloseTime: 0 } as any;
+      }
       if (!this.signedBy(tx, tx.source)) throw new Error("fake: unsigned soroban tx");
       src.seq = BigInt(tx.sequence);
       if (this.faults.sorobanFailOnce) {
@@ -422,6 +431,11 @@ export class FakeLedger {
       return { latestLedger: this.ledger, entries } as any;
     });
 
+    vi.spyOn(soroban, "getFeeStats").mockImplementation(async () => {
+      count("getFeeStats");
+      const d = (p99: number) => ({ max: String(p99), min: "100", mode: "100", p10: "100", p20: "100", p30: "100", p40: "100", p50: "100", p60: "100", p70: "100", p80: "100", p90: "100", p95: "100", p99: String(p99), transactionCount: "10", ledgerCount: 10 });
+      return { inclusionFee: d(this.feeStats.classic), sorobanInclusionFee: d(this.feeStats.soroban), latestLedger: this.ledger } as any;
+    });
     vi.spyOn(soroban, "getLatestLedger").mockImplementation(async () => ({ id: "x", sequence: this.ledger, protocolVersion: 23, closeTime: String(1_767_000_000 + this.ledger * 5) }) as any);
     return this;
   }

@@ -142,6 +142,74 @@ books:
   });
 });
 
+describe("fees", () => {
+  const sc = parseScenario(`
+version: 1
+name: fees
+accounts: [issuer, maker, trader]
+assets:
+  USDC: { issuer: issuer, sac: true, distribute: { trader: 750 } }
+books:
+  - { pair: XLM/USDC, maker: maker, mid: 0.12, levels: 2, depth: 1000 }
+`);
+  let err: string;
+  beforeEach(() => { err = ""; vi.spyOn(process.stderr, "write").mockImplementation((c: any) => { err += String(c); return true; }); });
+  afterEach(() => { delete process.env.SEEDBED_MAX_FEE; });
+  const perOp = (k: "classic" | "soroban") => fake.accepted.filter((t) => t.kind === k).map((t) => Number(t.tx.fee) / t.tx.operations.length);
+
+  it("bids 2x the network's p99 inclusion fee under surge pricing, and says so", async () => {
+    fake.feeStats.classic = 40_000;
+    fake.faults.minInclusionFee = 50_000;
+    const r = await apply(ctxFor(sc));
+    expect(r.remaining).toEqual([]);
+    expect(perOp("classic")).toEqual([80_000]);
+    expect(fake.calls.submitClassic).toBe(1);
+    expect(err).toMatch(/surge pricing: classic p99 inclusion fee 40000 stroops; bidding 80000 per op/);
+  });
+
+  it("without surge it keeps the default bids (10,000 per classic op, 1,000,000 per soroban tx)", async () => {
+    const r = await apply(ctxFor(sc));
+    expect(r.remaining).toEqual([]);
+    expect(perOp("classic")).toEqual([10_000]);
+    expect(Math.min(...perOp("soroban"))).toBeGreaterThanOrEqual(1_000_000);
+    expect(err).not.toMatch(/surge|insufficient/);
+  });
+
+  it("a classic tx rejected with tx_insufficient_fee is retried once at 10x, printed to stderr", async () => {
+    fake.faults.minInclusionFee = 50_000; // fee stats lag: they still say 100
+    const r = await apply(ctxFor(sc));
+    expect(r.remaining).toEqual([]);
+    expect(fake.calls.submitClassic).toBe(2);
+    expect(perOp("classic")).toEqual([100_000]);
+    expect(err).toMatch(/classic tx rejected: tx_insufficient_fee at 10000 stroops per op; retrying once at 100000/);
+  });
+
+  it("a soroban tx rejected with txInsufficientFee is retried once at 10x", async () => {
+    fake.faults.minInclusionFee = 5_000_000;
+    fake.feeStats.classic = 5_000_000; // let the classic tx through on its first bid
+    const r = await apply(ctxFor(sc));
+    expect(r.remaining).toEqual([]);
+    expect(Math.min(...perOp("soroban"))).toBeGreaterThanOrEqual(10_000_000);
+    expect(err).toMatch(/soroban tx rejected: tx_insufficient_fee at 1000000 stroops per op; retrying once at 10000000/);
+  });
+
+  it("never bids above SEEDBED_MAX_FEE: fails with the reason instead of looping", async () => {
+    process.env.SEEDBED_MAX_FEE = "20000";
+    fake.faults.minInclusionFee = 50_000;
+    await expect(apply(ctxFor(sc))).rejects.toThrow(/tx_insufficient_fee/);
+    expect(fake.calls.submitClassic).toBe(2); // 10,000 then the capped 20,000
+    expect(err).toMatch(/retrying once at 20000 \(capped by SEEDBED_MAX_FEE\)/);
+  });
+
+  it("transient retries are printed, so a run shows it retried", async () => {
+    fake.faults.friendbot429 = 2;
+    const r = await apply(ctxFor(sc));
+    expect(r.remaining).toEqual([]);
+    expect(err).toMatch(/retrying friendbot \(1\/6\): .*429/);
+    expect(err).toMatch(/retrying friendbot \(2\/6\)/);
+  });
+});
+
 describe("batching limits", () => {
   it("25 wallets: every tx has <= 100 ops and <= 20 signatures, all signed by each op source", async () => {
     const names = Array.from({ length: 25 }, (_, i) => `w${i}`);
