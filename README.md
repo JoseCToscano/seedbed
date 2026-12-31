@@ -95,7 +95,7 @@ Healthy.
 
 161 s is from [the lending lifecycle log](docs/evidence/e2e-live-lending-demo.txt). Offline only: `pnpm test`, `pnpm typecheck`;
 a [devcontainer](.devcontainer/devcontainer.json) has Node 22 and pnpm. Your seed lives in `.seedbed/seed`,
-which git-ignores itself; Seedbed never prints secrets. AI assistants: [AGENTS.md](AGENTS.md) has commands and expected output.
+which git-ignores itself; Seedbed never prints secrets.
 
 ## Contract IDs & transactions
 
