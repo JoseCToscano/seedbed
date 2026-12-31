@@ -8,6 +8,8 @@ backstop wants ~245k testnet BLND you can't get. The next testnet reset wipes al
 order books, AMM and Soroswap pools. Run it again and nothing changes. Rebuild it and it lands at the same addresses
 ([what is proven](#what-same-addresses-means)).
 
+**▶ [Watch the 90-second video](https://youtu.be/t2PHb6PZN6I)**
+
 ```bash
 npx @josectoscano/seedbed init     # writes a starter seedbed.yaml (USDC, EURC, a book, an AMM and a Soroswap pool)
 npx @josectoscano/seedbed apply    # builds it on testnet; a second apply prints "No changes."
