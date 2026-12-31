@@ -1,0 +1,102 @@
+# date: 2026-12-31T19:17:24Z (start of the run, UTC). Fresh clone at 451e450, warm pnpm store, fresh seed, Node v24.22.2, public testnet.
+# stdout and stderr of the command below; no "seedbed:" lines, so no retries or fee bumps. Timed with /usr/bin/time -p.
+$ tsx scripts/verify.ts --apply
+
+── tests: vitest run
+
+ RUN  v5.1.2 <fresh clone>
+
+
+ Test Files  14 passed (14)
+      Tests  96 passed (96)
+   Start at  13:17:27
+   Duration  1.10s (import 76%, tests 12%, transform 10%, setup 1%)
+
+
+── typecheck: tsc -p tsconfig.json --noEmit
+
+── typecheck tests: tsc -p test/tsconfig.json
+
+── plan (testnet, read-only): tsx src/cli.ts plan -f examples/stablecoin-fx.yaml
++ fund issuer (GD56Y4WSM5WNSRCWVRKZSL4P3ZOODOS6XNK67WMVSWZIJAO75IFMYWW5) via friendbot
++ fund maker (GB7RTDIFTARU22TF4S4HOQLVHOFBT77ZP5QXHNKXGIXUJHD2Y2LUKNPB) via friendbot
++ fund trader (GA3R22AD7KUHOEJ4UMRX2BXLRRZGKW3DCMJANYYJLLBWOH6CYHOSGODJ) via friendbot
++ trustline trader -> USDC
++ trustline trader -> EURC
++ trustline maker -> EURC
++ trustline maker -> USDC
++ mint 5000.0000000 USDC to trader
++ mint 5000.0000000 EURC to trader
++ mint 15000.0000000 EURC to maker
++ mint 16400.4107654 USDC to maker
++ deploy SAC for USDC
++ deploy SAC for EURC
++ AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool 9fa2c103…)
++ ask 666.6666667 EURC @ 1.0810800 USDC by maker
++ ask 1333.3333333 EURC @ 1.0821600 USDC by maker
++ ask 2000.0000000 EURC @ 1.0832400 USDC by maker
++ ask 2666.6666667 EURC @ 1.0843200 USDC by maker
++ ask 3333.3333333 EURC @ 1.0854000 USDC by maker
++ bid 666.6666667 EURC @ 1.0789200 USDC by maker
++ bid 1333.3333333 EURC @ 1.0778400 USDC by maker
++ bid 2000.0000000 EURC @ 1.0767600 USDC by maker
++ bid 2666.6666667 EURC @ 1.0756800 USDC by maker
++ bid 3333.3333333 EURC @ 1.0746000 USDC by maker
++ Soroswap EURC/USDC add_liquidity 5000.0000000 + 5400.0000000 by maker
+
+Plan: 25 change(s). Run `seedbed apply -f examples/stablecoin-fx.yaml` to apply.
+
+── apply (testnet): tsx src/cli.ts apply -f examples/stablecoin-fx.yaml
++ fund issuer (GD56Y4WSM5WNSRCWVRKZSL4P3ZOODOS6XNK67WMVSWZIJAO75IFMYWW5) via friendbot
++ fund maker (GB7RTDIFTARU22TF4S4HOQLVHOFBT77ZP5QXHNKXGIXUJHD2Y2LUKNPB) via friendbot
++ fund trader (GA3R22AD7KUHOEJ4UMRX2BXLRRZGKW3DCMJANYYJLLBWOH6CYHOSGODJ) via friendbot
+tx c35fa62219dcaf7a9f719dcb95b864980df9af36718fc308bc99dfcae149ce78 (19 changes)  https://stellar.expert/explorer/testnet/tx/c35fa62219dcaf7a9f719dcb95b864980df9af36718fc308bc99dfcae149ce78
+    + trustline trader -> USDC
+    + trustline trader -> EURC
+    + trustline maker -> EURC
+    + trustline maker -> USDC
+    + mint 5000.0000000 USDC to trader
+    + mint 5000.0000000 EURC to trader
+    + mint 15000.0000000 EURC to maker
+    + mint 16400.4107654 USDC to maker
+    + AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool 9fa2c103…)
+    + ask 666.6666667 EURC @ 1.0810800 USDC by maker
+    + ask 1333.3333333 EURC @ 1.0821600 USDC by maker
+    + ask 2000.0000000 EURC @ 1.0832400 USDC by maker
+    + ask 2666.6666667 EURC @ 1.0843200 USDC by maker
+    + ask 3333.3333333 EURC @ 1.0854000 USDC by maker
+    + bid 666.6666667 EURC @ 1.0789200 USDC by maker
+    + bid 1333.3333333 EURC @ 1.0778400 USDC by maker
+    + bid 2000.0000000 EURC @ 1.0767600 USDC by maker
+    + bid 2666.6666667 EURC @ 1.0756800 USDC by maker
+    + bid 3333.3333333 EURC @ 1.0746000 USDC by maker
+tx 38fbc37de8439f3a1d5a5a202c4e9ae038102d21e9aaeab98e26d8784b8e978e  https://stellar.expert/explorer/testnet/tx/38fbc37de8439f3a1d5a5a202c4e9ae038102d21e9aaeab98e26d8784b8e978e
+    + deploy SAC for USDC
+tx d7f5d543cd1837e35f141ae4199b4a918cddb571824a3122a391b6ff5ca8a1fc  https://stellar.expert/explorer/testnet/tx/d7f5d543cd1837e35f141ae4199b4a918cddb571824a3122a391b6ff5ca8a1fc
+    + deploy SAC for EURC
+tx ec8a2560e8fd044c705bed08161c5b2bace6f8a9f57ccbc376d5c2a86113abc5  https://stellar.expert/explorer/testnet/tx/ec8a2560e8fd044c705bed08161c5b2bace6f8a9f57ccbc376d5c2a86113abc5
+    + Soroswap EURC/USDC add_liquidity 5000.0000000 + 5400.0000000 by maker
+tx c5da71ca9c2614a8b213687a2fe525714e84fe5e563d89702a2c51354045899f  https://stellar.expert/explorer/testnet/tx/c5da71ca9c2614a8b213687a2fe525714e84fe5e563d89702a2c51354045899f
+    ~ extend TTL of 2 contract instance(s) to 60 days (CBIX7R…, CC5QF5…)
+tx 4530c674e688f0e45aad079ea882089eb2dafa611d18b4efa8259980dbb85421  https://stellar.expert/explorer/testnet/tx/4530c674e688f0e45aad079ea882089eb2dafa611d18b4efa8259980dbb85421
+    ~ extend TTL of 1 contract instance(s) to 60 days (CCH4BQ…)
+
+Applied 27 change(s) in 6 transaction(s).
+Lock: examples/stablecoin-fx.lock.json
+
+── second apply is a no-op: tsx src/cli.ts apply -f examples/stablecoin-fx.yaml
+No changes. Testnet matches examples/stablecoin-fx.yaml.
+Lock: examples/stablecoin-fx.lock.json
+
+── summary
+PASS  tests                        2.2 s
+PASS  typecheck                    1.1 s
+PASS  typecheck tests              0.9 s
+PASS  plan (testnet, read-only)    1.2 s
+PASS  apply (testnet)              55.9 s
+PASS  second apply is a no-op      1.9 s
+
+PASS
+real 64.38
+user 12.41
+sys 3.87
