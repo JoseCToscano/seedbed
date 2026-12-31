@@ -1,0 +1,129 @@
+# seedbed import: copy a mainnet market's shape onto testnet
+# date: 2026-12-31T03:04:31Z   mainnet reads are read-only GETs to https://horizon.stellar.org; no mainnet keys exist
+
+$ pnpm seedbed import --base EURC --quote USDC --levels 10 -o examples/mainnet-eurc-usdc.yaml
+Read mainnet EURC/USDC at ledger 66278943 (2026-12-31T03:03:56Z): 10 asks, 10 bids, 1 AMM pool.
+Wrote examples/mainnet-eurc-usdc.yaml (amounts x1.00). Next: seedbed apply -f examples/mainnet-eurc-usdc.yaml
+
+$ cat examples/mainnet-eurc-usdc.yaml
+# yaml-language-server: $schema=../schema/seedbed.schema.json
+# Imported by `seedbed import` from Stellar mainnet (read-only, https://horizon.stellar.org) at ledger 66278943, 2026-12-31T03:03:56Z.
+# Source: EURC GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2 / USDC GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN.
+# Top 10 asks and 10 bids at their mainnet prices (best bid 1.0581754, best ask 1.0589232);
+# amounts x1 so a side fits 20000 EURC. AMM: mainnet pool 328306d8… reserve ratio.
+# On testnet the assets are look-alikes from your own issuer.
+version: 1
+name: mainnet-eurc-usdc
+accounts: [ issuer, maker, trader ]
+assets:
+  EURC:
+    issuer: issuer
+    sac: true
+    distribute:
+      trader: 1000
+  USDC:
+    issuer: issuer
+    sac: true
+    distribute:
+      trader: 1000
+books:
+  - pair: EURC/USDC
+    maker: maker
+    offers:
+      asks:
+        - [ 1.0589232, 0.256091 ]
+        - [ 1.0589303, 118.0854476 ]
+        - [ 1.0590898, 503.2570231 ]
+        - [ 1.0590898, 47.2103504 ]
+        - [ 1.0590898, 250 ]
+        - [ 1.0591131, 523.2028634 ]
+        - [ 1.0591181, 88.2567443 ]
+        - [ 1.0593661, 487.3197279 ]
+        - [ 1.0594079, 64.6452326 ]
+        - [ 1.059437, 40.2815723 ]
+      bids:
+        - [ 1.0581754, 42.092597 ]
+        - [ 1.0580898, 118.0854461 ]
+        - [ 1.0580545, 397.1325394 ]
+        - [ 1.0579519, 1.8904451 ]
+        - [ 1.057944, 47.2614808 ]
+        - [ 1.057944, 445.2731583 ]
+        - [ 1.0576348, 448.0500876 ]
+        - [ 1.0576348, 275.404908 ]
+        - [ 1.0572852, 141.8727889 ]
+        - [ 1.0572852, 500.8850121 ]
+amm:
+  - pair: EURC/USDC
+    provider: maker
+    amounts: [ 1887.5350283, 2000 ]
+
+$ pnpm seedbed apply -f examples/mainnet-eurc-usdc.yaml
++ fund issuer (GCWW6FILIUIICEIXPJOE43AD7WONUIPXGD6UI2XUK6AWHWXJFPDFFCV5) via friendbot
++ fund maker (GDCR33Q23M47L3FP27QF52QLNSH7PP5YXGVQGDSOHQRGF2E4BJTVID5L) via friendbot
++ fund trader (GCOLDOWW5PL53WL6A7WABZJHQSW3JQZZFREB37U2QRS4WLI3LHKE4M2Z) via friendbot
+tx 6927b67ecb4ee3231714f274609fa3f3f10db40992f1ac3f9371fa89401c3f9e (29 changes)  https://stellar.expert/explorer/testnet/tx/6927b67ecb4ee3231714f274609fa3f3f10db40992f1ac3f9371fa89401c3f9e
+    + trustline trader -> EURC
+    + trustline trader -> USDC
+    + trustline maker -> EURC
+    + trustline maker -> USDC
+    + mint 1000.0000000 EURC to trader
+    + mint 1000.0000000 USDC to trader
+    + mint 4010.0500809 EURC to maker
+    + mint 4557.4803507 USDC to maker
+    + AMM EURC/USDC deposit 1887.5350283 + 2000.0000000 by maker (pool b709c9eb…)
+    + ask 0.2560910 EURC @ 1.0589232 USDC by maker
+    + ask 118.0854476 EURC @ 1.0589303 USDC by maker
+    + ask 503.2570231 EURC @ 1.0590898 USDC by maker
+    + ask 47.2103504 EURC @ 1.0590898 USDC by maker
+    + ask 250.0000000 EURC @ 1.0590898 USDC by maker
+    + ask 523.2028634 EURC @ 1.0591131 USDC by maker
+    + ask 88.2567443 EURC @ 1.0591181 USDC by maker
+    + ask 487.3197279 EURC @ 1.0593661 USDC by maker
+    + ask 64.6452326 EURC @ 1.0594079 USDC by maker
+    + ask 40.2815723 EURC @ 1.0594370 USDC by maker
+    + bid 42.0925970 EURC @ 1.0581754 USDC by maker
+    + bid 118.0854461 EURC @ 1.0580898 USDC by maker
+    + bid 397.1325394 EURC @ 1.0580545 USDC by maker
+    + bid 1.8904451 EURC @ 1.0579519 USDC by maker
+    + bid 47.2614808 EURC @ 1.0579440 USDC by maker
+    + bid 445.2731583 EURC @ 1.0579440 USDC by maker
+    + bid 448.0500876 EURC @ 1.0576348 USDC by maker
+    + bid 275.4049080 EURC @ 1.0576348 USDC by maker
+    + bid 141.8727889 EURC @ 1.0572852 USDC by maker
+    + bid 500.8850121 EURC @ 1.0572852 USDC by maker
+tx 49e52b5f20e5ea2a2b127fdb6c8f5e172e4702a45f7504fa45404bbbe98a30b7  https://stellar.expert/explorer/testnet/tx/49e52b5f20e5ea2a2b127fdb6c8f5e172e4702a45f7504fa45404bbbe98a30b7
+    + deploy SAC for EURC
+tx 503d973c2041aa0c0c2d5f3a47a45ced364cd0c22a6f704ae811de8244362ac7  https://stellar.expert/explorer/testnet/tx/503d973c2041aa0c0c2d5f3a47a45ced364cd0c22a6f704ae811de8244362ac7
+    + deploy SAC for USDC
+tx 196757fdb36fecbe2508f03e82a986d2bcca17f7f47f076850037a5ed2fa1916  https://stellar.expert/explorer/testnet/tx/196757fdb36fecbe2508f03e82a986d2bcca17f7f47f076850037a5ed2fa1916
+    ~ extend TTL of 2 contract instance(s) to 60 days (CDELKF…, CARHIU…)
+
+Applied 35 change(s) in 4 transaction(s).
+Lock: examples/mainnet-eurc-usdc.lock.json
+[exit 0]
+
+$ pnpm seedbed apply -f examples/mainnet-eurc-usdc.yaml   # second run
+No changes. Testnet matches examples/mainnet-eurc-usdc.yaml.
+Lock: examples/mainnet-eurc-usdc.lock.json
+
+$ pnpm tsx scripts/compare-book.ts examples/mainnet-eurc-usdc.yaml
+EURC/USDC on testnet (Horizon order_book)
+ side  wanted price  wanted EURC   testnet price  testnet EURC
+ ask      1.0589232       0.2560910       1.0589232       0.2560910  match
+ ask      1.0589303     118.0854476       1.0589303     118.0854476  match
+ ask      1.0590898     800.4673735       1.0590898     800.4673735  match
+ ask      1.0591131     523.2028634       1.0591131     523.2028634  match
+ ask      1.0591181      88.2567443       1.0591181      88.2567443  match
+ ask      1.0593661     487.3197279       1.0593661     487.3197279  match
+ ask      1.0594079      64.6452326       1.0594079      64.6452326  match
+ ask      1.0594370      40.2815723       1.0594370      40.2815723  match
+ bid      1.0581754      42.0925970       1.0581754      42.0925970  match
+ bid      1.0580898     118.0854461       1.0580898     118.0854462  match
+ bid      1.0580545     397.1325394       1.0580545     397.1325395  match
+ bid      1.0579519       1.8904451       1.0579519       1.8904451  match
+ bid      1.0579440     492.5346391       1.0579440     492.5346392  match
+ bid      1.0576348     723.4549956       1.0576348     723.4549956  match
+ bid      1.0572852     642.7578010       1.0572852     642.7578010  match
+
+Every wanted level is on the testnet book at the same price and size.
+[exit 0]

@@ -190,7 +190,7 @@ footer p{margin:0}
   </div>
   <ul class="proof" aria-label="Proof">
     <li><b>All 3 examples, live</b>fresh clone and seed: apply, "No changes", destroy, reset-recover rebuilds the wallets at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-stablecoin-fx.txt">FX</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-lending-demo.txt">Blend</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-agent-payments.txt">payments</a>)</li>
-    <li><b>78 offline tests, ~1 s</b>a fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>)</li>
+    <li><b>84 offline tests, ~1 s</b>a fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>)</li>
     <li><b>A real Blend borrow</b>an active v2 pool on a private stack, no BLND from anyone (<a href="#seed">transactions below</a>)</li>
   </ul>
   <div class="cta">
@@ -363,6 +363,20 @@ Lock: examples/agent-payments.lock.json
   </div>
 </section>
 
+<section id="import" aria-labelledby="import-h">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">seedbed import</p>
+      <h2 id="import-h">Copy a real mainnet market onto testnet.</h2>
+    </div>
+    <div>
+      <p style="margin-top:0"><code>seedbed import --base EURC --quote USDC</code> reads the mainnet SDEX book and the pair's AMM pool (read-only, public Horizon, no keys) and writes a scenario with the same price levels,
+        the same depth profile and the pool's reserve ratio, stamped with the mainnet ledger. Applied on testnet, all 20 offers of Circle's EURC/USDC book landed at their mainnet price and size
+        (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-import-mainnet-eurc-usdc.txt">side-by-side log</a>). Agents get it as <code>seedbed_import_market</code>.</p>
+    </div>
+  </div>
+</section>
+
 <section id="mcp" aria-labelledby="mcp-h">
   <div class="wrap">
     <p class="eyebrow">MCP server</p>
@@ -374,6 +388,7 @@ Lock: examples/agent-payments.lock.json
       <li><code>seedbed_lending_pool</code><p>"An active Blend pool where I can borrow USDC against XLM": private Blend stack, reserves, backstop, lender and borrower positions, with progress per transaction.</p></li>
       <li><code>seedbed_wallets</code><p>Funded payer/payee wallets holding an asset with its SAC, for payment and agent tests.</p></li>
       <li><code>seedbed_plan / seedbed_apply</code><p>Any scenario, inline YAML or by name.</p></li>
+      <li><code>seedbed_import_market</code><p>Copies a mainnet market's book and pool shape into a scenario (read-only on mainnet).</p></li>
       <li><code>seedbed_doctor</code><p>What is broken or about to break in an environment, with the fix for each finding.</p></li>
       <li><code>seedbed_list_scenarios, seedbed_addresses</code><p>Bundled examples, saved scenarios, lock files.</p></li>
       <li><code>seedbed_write_env</code><p>Writes keypairs to a local file and returns only the path.</p></li>

@@ -84,6 +84,27 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
     } catch (e) { return fail(e); }
   });
 
+  server.registerTool("seedbed_import_market", {
+    description: "Copy the shape of a real Stellar MAINNET market onto testnet: reads the SDEX order book (and classic AMM pool) for a pair read-only from public mainnet Horizon, and saves a scenario with the same price levels and depth profile (scaled) using look-alike assets. Returns the YAML; run seedbed_apply with the returned name to build it.",
+    inputSchema: {
+      base: z.string().describe("XLM, USDC, EURC or CODE:ISSUER on mainnet"),
+      quote: z.string().describe("XLM, USDC, EURC or CODE:ISSUER on mainnet"),
+      levels: z.number().int().min(1).max(50).optional().describe("levels per side (default 10)"),
+      max_depth: z.number().positive().optional().describe("max base amount per side on testnet"),
+      name: z.string().regex(/^[a-z][a-z0-9_-]{0,31}$/).optional(),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, async (a) => {
+    try {
+      const { readMainnetMarket, resolveMainnetAsset, scenarioFromSnapshot } = await import("./importer.js");
+      const snap = await readMainnetMarket(resolveMainnetAsset(a.base), resolveMainnetAsset(a.quote), a.levels ?? 10);
+      const name = a.name ?? `mainnet-${a.base}-${a.quote}`.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32);
+      const { scenario, yaml } = scenarioFromSnapshot(snap, { name, levels: a.levels, maxDepth: a.max_depth });
+      writeFileSync(join(SCENARIOS, `${scenario.name}.yaml`), yaml);
+      return text({ name: scenario.name, mainnet_ledger: snap.ledger, read_at: snap.closed_at, yaml, next: `seedbed_apply with name "${scenario.name}"` });
+    } catch (e) { return fail(e); }
+  });
+
   server.registerTool("seedbed_doctor", {
     description: "Diagnose a scenario's testnet environment: missing accounts (testnet reset), archived or expiring contracts, stale Blend oracle prices, inactive pools, missing book levels, short balances. Each finding names the fix. Read-only.",
     inputSchema: ref,

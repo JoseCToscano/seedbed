@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../schema/seedbed.schema.json
+# Imported by `seedbed import` from Stellar mainnet (read-only, https://horizon.stellar.org) at ledger 66278943, 2026-12-31T03:03:56Z.
+# Source: EURC GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2 / USDC GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN.
+# Top 10 asks and 10 bids at their mainnet prices (best bid 1.0581754, best ask 1.0589232);
+# amounts x1 so a side fits 20000 EURC. AMM: mainnet pool 328306d8… reserve ratio.
+# On testnet the assets are look-alikes from your own issuer.
+version: 1
+name: mainnet-eurc-usdc
+accounts: [ issuer, maker, trader ]
+assets:
+  EURC:
+    issuer: issuer
+    sac: true
+    distribute:
+      trader: 1000
+  USDC:
+    issuer: issuer
+    sac: true
+    distribute:
+      trader: 1000
+books:
+  - pair: EURC/USDC
+    maker: maker
+    offers:
+      asks:
+        - [ 1.0589232, 0.256091 ]
+        - [ 1.0589303, 118.0854476 ]
+        - [ 1.0590898, 503.2570231 ]
+        - [ 1.0590898, 47.2103504 ]
+        - [ 1.0590898, 250 ]
+        - [ 1.0591131, 523.2028634 ]
+        - [ 1.0591181, 88.2567443 ]
+        - [ 1.0593661, 487.3197279 ]
+        - [ 1.0594079, 64.6452326 ]
+        - [ 1.059437, 40.2815723 ]
+      bids:
+        - [ 1.0581754, 42.092597 ]
+        - [ 1.0580898, 118.0854461 ]
+        - [ 1.0580545, 397.1325394 ]
+        - [ 1.0579519, 1.8904451 ]
+        - [ 1.057944, 47.2614808 ]
+        - [ 1.057944, 445.2731583 ]
+        - [ 1.0576348, 448.0500876 ]
+        - [ 1.0576348, 275.404908 ]
+        - [ 1.0572852, 141.8727889 ]
+        - [ 1.0572852, 500.8850121 ]
+amm:
+  - pair: EURC/USDC
+    provider: maker
+    amounts: [ 1887.5350283, 2000 ]

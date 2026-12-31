@@ -22,14 +22,20 @@ export const ScenarioSchema = z.object({
   books: z.array(z.object({
     pair,
     maker: name,
-    mid: z.number().positive(),
+    mid: z.number().positive().optional(),
     spread_bps: z.number().positive().default(20),
     levels: z.number().int().min(1).max(50).default(5),
     step_bps: z.number().positive().default(10),
     /** Total base-asset amount per side. */
-    depth: z.number().positive(),
+    depth: z.number().positive().optional(),
     shape: z.enum(["flat", "linear"]).default("flat"),
-  })).default([]),
+    /** Explicit levels instead of a curve, e.g. written by `seedbed import`: [price in quote per base, base amount]. */
+    offers: z.object({
+      asks: z.array(z.tuple([z.number().positive(), z.number().positive()])).max(50).default([]),
+      bids: z.array(z.tuple([z.number().positive(), z.number().positive()])).max(50).default([]),
+    }).optional(),
+  }).refine((b) => b.offers ? b.mid === undefined && b.depth === undefined : b.mid !== undefined && b.depth !== undefined,
+    "a book takes either mid + depth (a curve) or offers (explicit levels)")).default([]),
   amm: z.array(z.object({ pair, provider: name, amounts: z.tuple([amount, amount]) })).default([]),
   soroswap: z.array(z.object({ pair, provider: name, amounts: z.tuple([amount, amount]) })).default([]),
   /** A private Blend v2 stack (comet, backstop, emitter, pool factory, mock oracle) deployed from Blend's testnet wasm. */

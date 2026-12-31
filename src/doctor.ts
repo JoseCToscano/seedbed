@@ -6,6 +6,7 @@ import type { ChainState, Plan, Resolved } from "./types.js";
 import { LEDGERS_PER_DAY, describeAction } from "./planner.js";
 import { POOL_STATUS } from "./blend.js";
 import { toStroops } from "./amount.js";
+import { bookOffers } from "./book.js";
 
 export interface Finding { level: "error" | "warn" | "ok"; area: string; message: string; fix?: string }
 
@@ -46,8 +47,9 @@ export function diagnose(s: Scenario, r: Resolved, chain: ChainState, plan: Plan
       || (a.kind === "cancelOffer" && a.account === maker && [base, quote].includes(a.offer.selling) && [base, quote].includes(a.offer.buying)));
     const placed = touches.filter((a) => a.kind === "createOffer").length;
     if (!chain.accounts[maker]) continue;
-    if (touches.length) add({ level: "warn", area: "books", message: `${b.pair}: ${placed} of ${2 * b.levels} levels missing or off-curve${placed < 2 * b.levels ? " (a taker filled them?)" : ""}`, fix: "seedbed apply (re-places only those levels)" });
-    else add({ level: "ok", area: "books", message: `${b.pair}: all ${2 * b.levels} levels in place` });
+    const levels = bookOffers(b).length;
+    if (touches.length) add({ level: "warn", area: "books", message: `${b.pair}: ${placed} of ${levels} levels missing or off-curve${placed < levels ? " (a taker filled them?)" : ""}`, fix: "seedbed apply (re-places only those levels)" });
+    else add({ level: "ok", area: "books", message: `${b.pair}: all ${levels} levels in place` });
   }
 
   for (const a of plan.actions) {

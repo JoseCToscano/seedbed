@@ -12,6 +12,7 @@ the accounts were gone because `destroy` merged them (a simulated reset), not be
 | [e2e-live-stablecoin-fx.txt](e2e-live-stablecoin-fx.txt) | The same lifecycle for the quickstart example (book, AMM, Soroswap pair) |
 | [e2e-live-lending-demo.txt](e2e-live-lending-demo.txt) | The same lifecycle for the private Blend v2 stack with supply and borrow positions |
 | [blend-deterministic-addresses.txt](blend-deterministic-addresses.txt) | Fresh seed: every Blend contract address and the pool predicted offline from the seed, then the stack deployed from scratch; all match |
+| [cli-import-mainnet-eurc-usdc.txt](cli-import-mainnet-eurc-usdc.txt) | `seedbed import` reads Circle's EURC/USDC book and pool on mainnet (read-only), apply copies it to testnet, and a side-by-side table shows every level at the mainnet price and size |
 | [gh-actions-e2e-run.txt](gh-actions-e2e-run.txt) | The e2e workflow on GitHub-hosted runners: this repo's own Action applies each example with a fresh seed, then a second apply prints "No changes" (and the earlier failed run that led to a fix) |
 | [cli-doctor.txt](cli-doctor.txt) | `seedbed doctor` on live environments: a taker empties a book level, doctor names it, apply fixes it, doctor reports healthy; Blend oracle age and pool status |
 | [ci-local-2026-12-30.txt](ci-local-2026-12-30.txt) | Every step of `.github/workflows/ci.yml` replayed in a fresh clone on Node 22 (offline; script: [ci-local.sh](ci-local.sh)) |

@@ -19,7 +19,7 @@ rebuilds the same environment at the same addresses ([what is proven](#what-same
 | All 3 examples work live from a fresh clone and a fresh seed: apply, a second apply prints "No changes", destroy (wallets merged away), reset-recover rebuilds the wallets at the same addresses, then "No changes" again | [agent-payments](docs/evidence/e2e-live-agent-payments.txt) · [stablecoin-fx](docs/evidence/e2e-live-stablecoin-fx.txt) · [lending-demo](docs/evidence/e2e-live-lending-demo.txt) |
 | An active Blend v2 pool with a real supply and borrow, with no BLND from anyone | [run log](docs/evidence/cli-lending-demo-blend.txt), [design spike S02](docs/spikes/S02-own-blend-stack.md) |
 | The whole Blend stack lands at addresses predicted offline from the seed (fresh seed, deployed from scratch) | [blend-deterministic-addresses.txt](docs/evidence/blend-deterministic-addresses.txt) |
-| 78 offline tests in about 1 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
+| 84 offline tests in about 1 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
 | The repo's own GitHub Action, on GitHub-hosted runners, applies each example and a second apply prints "No changes" | [gh-actions-e2e-run.txt](docs/evidence/gh-actions-e2e-run.txt) |
 | Every CI step replayed in a fresh clone on Node 22 | [ci-local-2026-12-30.txt](docs/evidence/ci-local-2026-12-30.txt) |
 | An agent gets the same operations over MCP: a second identical request applies 0 changes | [MCP run](docs/evidence/mcp-client-run.txt) |
@@ -146,12 +146,26 @@ the missing levels back ([run log](docs/evidence/cli-book-refill.txt)). Top-ups 
 Editors with the YAML language server get autocompletion and validation from
 [`schema/seedbed.schema.json`](schema/seedbed.schema.json) (the examples reference it on their first line).
 
+### Copy a mainnet market
+
+```bash
+pnpm seedbed import --base EURC --quote USDC --levels 10 -o my-market.yaml   # read-only, public mainnet Horizon, no keys
+pnpm seedbed apply -f my-market.yaml
+```
+
+`import` reads a real mainnet SDEX book and the pair's classic AMM pool and writes a scenario with the same price
+levels, the same depth profile (scaled to fit testnet when needed) and the pool's reserve ratio, stamped with the
+mainnet ledger it read. [`examples/mainnet-eurc-usdc.yaml`](examples/mainnet-eurc-usdc.yaml) is Circle's EURC/USDC
+book at mainnet ledger 66278943. Applied on testnet, all 20 offers (15 distinct prices) matched the mainnet price and size
+([log with a side-by-side table](docs/evidence/cli-import-mainnet-eurc-usdc.txt), [spike S03](docs/spikes/S03-import-mainnet.md)).
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `seedbed plan -f FILE` | read testnet, print the diff (`+` create, `-` remove, `~` change) |
 | `seedbed apply -f FILE` | make testnet match; idempotent; writes `FILE.lock.json` with every address, offer id, pool id and tx link |
+| `seedbed import --base A --quote B` | read a mainnet book and AMM pool (read-only) and write a scenario with the same shape |
 | `seedbed doctor -f FILE` | diagnose: testnet reset, archived or expiring contracts (days left), Blend oracle prices past 24 h, inactive pools, filled book levels, short balances, wrong seed; each finding names its fix ([log](docs/evidence/cli-doctor.txt)) |
 | `seedbed reset-recover -f FILE` | detect missing accounts (testnet reset) and rebuild at the same addresses |
 | `seedbed destroy -f FILE --yes` | cancel offers, withdraw pools, return assets, drop trustlines, merge wallets into the first account |
@@ -175,6 +189,7 @@ Editors with the YAML language server get autocompletion and validation from
 | `seedbed_lending_pool` | "an active Blend pool where I can borrow USDC against XLM": private Blend stack, reserves, backstop, lender and borrower positions (~2 min the first time; reports progress per transaction) |
 | `seedbed_wallets` | funded payer/payee wallets holding an asset with its SAC, for payment and agent tests |
 | `seedbed_plan` / `seedbed_apply` | any scenario, inline YAML or by name |
+| `seedbed_import_market` | copy a mainnet market's book and pool shape into a saved scenario (read-only on mainnet) |
 | `seedbed_doctor` | what is broken or about to break in a scenario's environment, with the fix for each finding |
 | `seedbed_list_scenarios`, `seedbed_addresses` | bundled examples, saved scenarios, lock files |
 | `seedbed_write_env` | writes keypairs to a local file and returns only the path, so secrets never enter the model's context |
