@@ -186,7 +186,7 @@ footer p{margin:0}
 
   <ul class="proof" aria-label="Proof">
     <li class="card"><span class="label">[ live ]</span><b>All 3 examples, live</b><p>Fresh clone and seed: apply, "No changes", destroy, reset-recover rebuilds the wallets at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-stablecoin-fx.txt">FX</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-lending-demo.txt">Blend</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-agent-payments.txt">payments</a>).</p></li>
-    <li class="card"><span class="label">[ offline ]</span><b>88 offline tests, under 2 s</b><p>A fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>).</p></li>
+    <li class="card"><span class="label">[ offline ]</span><b>90 offline tests, under 2 s</b><p>A fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>).</p></li>
     <li class="card"><span class="label">[ blend ]</span><b>A real Blend borrow</b><p>An active v2 pool on a private stack, no BLND from anyone (<a href="#seed">transactions below</a>).</p></li>
   </ul>
 
@@ -417,7 +417,7 @@ Applied 17 change(s) in 3 transaction(s).
     <div>
       <div class="head"><span class="star" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 0c.5 3.9 3.6 7 7.5 7.5v1C11.6 9 8.5 12.1 8 16h0c-.5-3.9-3.6-7-7.5-7.5v-1C4.4 7 7.5 3.9 8 0z" fill="#0E9F4F"/></svg></span><span class="label">[ quickstart ]</span></div>
       <h2 id="qs-h">A market in about <span class="acc">a minute</span>.</h2>
-      <p style="margin-top:22px">Node 20+. Your seed is created at <code>.seedbed/seed</code> (git-ignored). <code>seedbed env</code> writes wallet secrets to a git-ignored file for your tests; Seedbed never prints secrets.</p>
+      <p style="margin-top:22px">Node 20+. Your seed is created at <code>.seedbed/seed</code>, and <code>.seedbed/</code> gets its own <code>.gitignore</code> of <code>*</code>. <code>seedbed env</code> writes wallet secrets there for your tests; Seedbed never prints secrets.</p>
     </div>
     <div class="card code">
       <button class="copy" type="button" data-copy="qs">Copy</button>

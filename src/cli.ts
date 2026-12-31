@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadScenario } from "./scenario.js";
 import { checkLock, context as mkContext, planFor, applyFor, destroyFor, doctorFor, readLock, writeEnvFile, EXPLORER } from "./engine.js";
 import { formatFindings } from "./doctor.js";
+import { ensureGitIgnored } from "./keys.js";
 
 const lockPathFor = (file: string) => join(dirname(file), basename(file).replace(/\.ya?ml$/, "") + ".lock.json");
 const program = new Command().name("seedbed").description("Declarative testnet economies for Stellar").version("0.2.0");
@@ -88,10 +89,11 @@ program.command("addresses").description("print public addresses and contract id
   console.log(JSON.stringify(rest, null, 2));
 });
 
-program.command("env").description("write account secrets to a git-ignored .env file for your tests (never printed)").option(...fileOpt).option("-o, --out <path>", "output file").action((o) => {
+program.command("env").description("write account secrets to .seedbed/<name>.env for your tests (never printed; .seedbed/ is git-ignored)").option(...fileOpt).option("-o, --out <path>", "output file").action((o) => {
   const ctx = context(o.file);
+  if (!o.out) ensureGitIgnored(".seedbed");
   const out = o.out ?? join(".seedbed", `${ctx.scenario.name}.env`);
-  console.log(`Wrote ${ctx.scenario.accounts.length} keypair(s) to ${writeEnvFile(ctx, out)} (mode 600). Keep it out of git.`);
+  console.log(`Wrote ${ctx.scenario.accounts.length} keypair(s) to ${writeEnvFile(ctx, out)} (mode 600).${o.out ? " Keep it out of git." : " .seedbed/ is git-ignored."}`);
 });
 
 program.command("init").description("write a starter seedbed.yaml").action(() => {

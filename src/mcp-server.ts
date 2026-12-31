@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { stringify } from "yaml";
 import { parseScenario, loadScenario, type Scenario } from "./scenario.js";
 import { context, planFor, applyFor, doctorFor, readLock, writeEnvFile } from "./engine.js";
+import { ensureGitIgnored } from "./keys.js";
 import { marketScenario, walletsScenario, lendingScenario } from "./quick.js";
 
 const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), "..", "examples");
@@ -14,6 +15,7 @@ const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), "..", "examples")
 export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): McpServer {
   const HOME = resolvePath(home);
   const SCENARIOS = join(HOME, "scenarios");
+  ensureGitIgnored(HOME); // write_env puts key files here
   mkdirSync(SCENARIOS, { recursive: true });
 
   const text = (v: unknown) => ({ content: [{ type: "text" as const, text: typeof v === "string" ? v : JSON.stringify(v, null, 2) }] });

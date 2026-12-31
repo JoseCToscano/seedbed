@@ -23,7 +23,7 @@ rebuilds the same environment at the same addresses ([what is proven](#what-same
 | All 3 examples work live from a fresh clone and a fresh seed: apply, a second apply prints "No changes", destroy (wallets merged away), reset-recover rebuilds the wallets at the same addresses, then "No changes" again | [agent-payments](docs/evidence/e2e-live-agent-payments.txt) · [stablecoin-fx](docs/evidence/e2e-live-stablecoin-fx.txt) · [lending-demo](docs/evidence/e2e-live-lending-demo.txt) |
 | An active Blend v2 pool with a real supply and borrow, with no BLND from anyone | [run log](docs/evidence/cli-lending-demo-blend.txt), [design spike S02](docs/spikes/S02-own-blend-stack.md) |
 | The whole Blend stack lands at addresses predicted offline from the seed (fresh seed, deployed from scratch) | [blend-deterministic-addresses.txt](docs/evidence/blend-deterministic-addresses.txt) |
-| 88 offline tests in under 2 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
+| 90 offline tests in under 2 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
 | A real app's test suite runs in CI against an environment the Action grows (swap XLM into USDC, pay a shop) | [gh-actions-consumer-example.txt](docs/evidence/gh-actions-consumer-example.txt) |
 | The repo's own GitHub Action, on GitHub-hosted runners, applies each example and a second apply prints "No changes" | [gh-actions-e2e-run.txt](docs/evidence/gh-actions-e2e-run.txt) |
 | Every CI step replayed in a fresh clone on Node 22 | [ci-local-2026-12-30.txt](docs/evidence/ci-local-2026-12-30.txt) |
@@ -78,8 +78,9 @@ pnpm seedbed apply -f examples/stablecoin-fx.yaml    # "No changes. Testnet matc
 pnpm seedbed doctor -f examples/stablecoin-fx.yaml   # what is broken or about to break, and the fix
 ```
 
-Your seed is created at `.seedbed/seed` (git-ignored) in the directory you run from (`--seed-dir` or `SEEDBED_SEED`
-override it). Seedbed refuses to run if a scenario's lock file was written with a different seed. Run `seedbed env` to
+Your seed is created at `.seedbed/seed` in the directory you run from (`--seed-dir` or `SEEDBED_SEED` override it).
+Seedbed also writes `.seedbed/.gitignore` containing `*`, so the seed and the `.env` files beside it are never staged in
+any project. Seedbed refuses to run if a scenario's lock file was written with a different seed. Run `seedbed env` to
 write the wallets' secret keys to `.seedbed/<scenario>.env` for your tests. Seedbed never prints secrets.
 
 ## A real run
@@ -215,7 +216,7 @@ book at mainnet ledger 66278943. Applied on testnet, all 20 offers (15 distinct 
 | `seedbed reset-recover -f FILE` | detect missing accounts (testnet reset) and rebuild at the same addresses |
 | `seedbed destroy -f FILE --yes` | cancel offers, withdraw pools, return assets, drop trustlines, merge wallets into the first account |
 | `seedbed addresses -f FILE` | print the lock file (public data only) |
-| `seedbed env -f FILE` | write the wallets' keypairs to a git-ignored `.env` file (mode 600) |
+| `seedbed env -f FILE` | write the wallets' keypairs to `.seedbed/<scenario>.env` (mode 600; `.seedbed/` git-ignores itself) |
 | `seedbed init` | write a starter `seedbed.yaml` |
 
 ## MCP server

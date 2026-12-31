@@ -2,8 +2,9 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadSeed } from "../src/keys.js";
-import { context, checkLock } from "../src/engine.js";
+import { loadSeed, ensureGitIgnored } from "../src/keys.js";
+import { execFileSync } from "node:child_process";
+import { context, checkLock, writeEnvFile } from "../src/engine.js";
 import { parseScenario } from "../src/scenario.js";
 
 const sc = parseScenario("version: 1\nname: s\naccounts: [a, b]\n");
@@ -34,5 +35,28 @@ describe("seed safety", () => {
 describe("blend admin", () => {
   it("must be the USDC issuer", () => {
     expect(() => parseScenario(`version: 1\nname: x\naccounts: [admin, issuer]\nassets:\n  USDC: { issuer: issuer, sac: true }\nblend:\n  prices: { USDC: 1 }\n  pools: [{ name: p, reserves: [{ asset: USDC }] }]\n`)).toThrow(/must be the USDC issuer/);
+  });
+});
+
+describe("secrets stay out of git in any project", () => {
+  const staged = (d: string) => {
+    execFileSync("git", ["init", "-q"], { cwd: d });
+    execFileSync("git", ["add", "-A"], { cwd: d });
+    return execFileSync("git", ["diff", "--cached", "--name-only"], { cwd: d, encoding: "utf8" }).trim();
+  };
+  it("a fresh project stages neither the seed nor the keys .env", () => {
+    const d = mkdtempSync(join(tmpdir(), "sb-git-"));
+    const dir = join(d, ".seedbed");
+    writeEnvFile(context(sc, dir), join(dir, "s.env"));
+    writeFileSync(join(d, "seedbed.yaml"), "x");
+    expect(staged(d)).toBe("seedbed.yaml");
+  });
+  it("also when the seed comes from SEEDBED_SEED and only the .env is written", () => {
+    process.env.SEEDBED_SEED = "ab".repeat(32);
+    const d = mkdtempSync(join(tmpdir(), "sb-git-"));
+    const dir = join(d, ".seedbed");
+    ensureGitIgnored(dir);
+    writeEnvFile(context(sc, dir), join(dir, "s.env"));
+    expect(staged(d)).toBe("");
   });
 });

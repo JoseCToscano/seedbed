@@ -15,8 +15,8 @@ export function loadSeed(dir = ".seedbed"): Buffer {
     return Buffer.from(env, "hex");
   }
   const file = join(dir, "seed");
+  ensureGitIgnored(dir);
   if (!existsSync(file)) {
-    mkdirSync(dir, { recursive: true });
     try {
       writeFileSync(file, randomBytes(32).toString("hex"), { mode: 0o600, flag: "wx" }); // never overwrite a seed another process just wrote
     } catch (e: any) {
@@ -26,6 +26,16 @@ export function loadSeed(dir = ".seedbed"): Buffer {
   const hex = readFileSync(file, "utf8").trim();
   if (!/^[0-9a-f]{64}$/i.test(hex)) throw new Error(`${file} is not a 64-hex seed; refusing to derive keys from it`);
   return Buffer.from(hex, "hex");
+}
+
+/** Create `dir` with a `.gitignore` of `*`, so the seed and key files in it are never committed, whatever the project's own .gitignore says. */
+export function ensureGitIgnored(dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  try {
+    writeFileSync(join(dir, ".gitignore"), "# written by seedbed: the seed and .env files here hold secret keys\n*\n", { flag: "wx" });
+  } catch (e: any) {
+    if (e?.code !== "EEXIST") throw e;
+  }
 }
 
 export function deriveKeypair(seed: Buffer, scenario: string, account: string): Keypair {
