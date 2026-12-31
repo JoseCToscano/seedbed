@@ -24,6 +24,7 @@ rebuilds the same environment at the same addresses ([what is proven](#what-same
 | An active Blend v2 pool with a real supply and borrow, with no BLND from anyone | [run log](docs/evidence/cli-lending-demo-blend.txt), [design spike S02](docs/spikes/S02-own-blend-stack.md) |
 | The whole Blend stack lands at addresses predicted offline from the seed (fresh seed, deployed from scratch) | [blend-deterministic-addresses.txt](docs/evidence/blend-deterministic-addresses.txt) |
 | 85 offline tests in about 1 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
+| A real app's test suite runs in CI against an environment the Action grows (swap XLM into USDC, pay a shop) | [gh-actions-consumer-example.txt](docs/evidence/gh-actions-consumer-example.txt) |
 | The repo's own GitHub Action, on GitHub-hosted runners, applies each example and a second apply prints "No changes" | [gh-actions-e2e-run.txt](docs/evidence/gh-actions-e2e-run.txt) |
 | Every CI step replayed in a fresh clone on Node 22 | [ci-local-2026-12-30.txt](docs/evidence/ci-local-2026-12-30.txt) |
 | An agent gets the same operations over MCP: a second identical request applies 0 changes | [MCP run](docs/evidence/mcp-client-run.txt) |
@@ -223,8 +224,8 @@ jobs:
 on the SDEX, pay a shop) written with plain stellar-sdk, and its tests run against the environment in
 [`examples/consumer-app/seedbed.yaml`](examples/consumer-app/seedbed.yaml).
 [`consumer-example.yml`](.github/workflows/consumer-example.yml) grows it with this repo's own Action and runs the
-tests. The local replay of that workflow passed both tests on testnet, and the next apply restored what they used
-([log](docs/evidence/consumer-app-local.txt)).
+tests. It passed on a GitHub-hosted runner ([log](docs/evidence/gh-actions-consumer-example.txt)), and a local replay
+shows the next apply restoring what the tests used ([log](docs/evidence/consumer-app-local.txt)).
 
 [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs the Action on each shipped example (on demand and
 weekly, since it needs testnet): apply, then a second apply that must report no changes. The default CI job

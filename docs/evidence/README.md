@@ -10,6 +10,7 @@ stellar.expert. Addresses come from throwaway seeds.
 | [e2e-live-lending-demo.txt](e2e-live-lending-demo.txt) | The same lifecycle for the private Blend v2 stack with supply and borrow positions |
 | [blend-deterministic-addresses.txt](blend-deterministic-addresses.txt) | Fresh seed: every Blend contract address and the pool predicted offline from the seed, then the stack deployed from scratch; all match |
 | [cli-import-mainnet-eurc-usdc.txt](cli-import-mainnet-eurc-usdc.txt) | `seedbed import` reads Circle's EURC/USDC book and pool on mainnet (read-only), apply copies it to testnet, and a side-by-side table shows every level at the mainnet price and size |
+| [gh-actions-consumer-example.txt](gh-actions-consumer-example.txt) | The consumer-example workflow on a GitHub-hosted runner: the Action grows the environment, then both app tests pass |
 | [consumer-app-local.txt](consumer-app-local.txt) | The consumer-example workflow replayed locally: the Action's steps grow `examples/consumer-app/seedbed.yaml`, then the app's own tests (swap, pay) pass on testnet; the next apply restores what they used |
 | [gh-actions-e2e-run.txt](gh-actions-e2e-run.txt) | The e2e workflow on GitHub-hosted runners: this repo's own Action applies each example with a fresh seed, then a second apply prints "No changes" (and the earlier failed run that led to a fix) |
 | [cli-doctor.txt](cli-doctor.txt) | `seedbed doctor` on live environments: a taker empties a book level, doctor names it, apply fixes it, doctor reports healthy; Blend oracle age and pool status |
