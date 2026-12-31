@@ -44,9 +44,8 @@ def add(im, ms): frames.append(im); durs.append(int(ms))
 cmd = "$ " + T["command"]
 shown = []
 cap1 = "first apply: 44 s on testnet, shown 12x faster"
-for i in range(0, len(cmd) + 1, 3):
-    add(frame(shown + [(cmd[:i], "cmd")], True, cap1), 40)
-shown.append((cmd, "cmd"))
+shown.append((cmd, "cmd"))  # open on the command itself, so the first frame is never a blank terminal
+add(frame(shown, True, cap1), 700)
 last = 0.0
 for t, line in T["first"]:
     gap = (t - last) * 1000 / SPEED
@@ -62,7 +61,7 @@ shown += [("", "out"), (cmd2, "cmd")]
 add(frame(shown, True, cap2), 700)
 for t, line in T["second"]:
     shown.append((short(line), "ok"))
-add(frame(shown, False, cap2), 2600)
+add(frame(shown, False, cap2), 2500)
 
 out = os.path.join(HERE, "demo.gif")
 frames[0].save(out, save_all=True, append_images=frames[1:], duration=durs, loop=0, optimize=True)

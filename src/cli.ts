@@ -8,7 +8,7 @@ import { checkLock, context as mkContext, planFor, applyFor, destroyFor, doctorF
 import { formatFindings } from "./doctor.js";
 
 const lockPathFor = (file: string) => join(dirname(file), basename(file).replace(/\.ya?ml$/, "") + ".lock.json");
-const program = new Command().name("seedbed").description("Declarative testnet economies for Stellar").version("0.1.0");
+const program = new Command().name("seedbed").description("Declarative testnet economies for Stellar").version("0.2.0");
 const fileOpt = ["-f, --file <path>", "scenario file", "seedbed.yaml"] as const;
 program.option("--seed-dir <dir>", "directory holding the seed (default .seedbed, or SEEDBED_SEED)", ".seedbed");
 /** Load the scenario and refuse to continue if its lock was built from another seed. */

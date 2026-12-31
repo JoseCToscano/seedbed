@@ -1,3 +1,4 @@
+# date: 2026-12-30T19:58:57Z (close time of this log's first transaction on testnet; first committed in 4dc2612 at 2026-12-30T20:00:09Z)
 $ seedbed apply -f examples/agent-payments.yaml   # fresh clone, fresh random seed
 + fund issuer (GCGR3R4WMXV3GPJ45NP5B2AGGD2PQ4BY6RSXRBRO6QWLR6ZHOS2EN676) via friendbot
 + fund agent (GBEWJANZ6RTIGYFEE3YJP22UXCWNDOYRRQWTCPXOYZK7KJ65WL5YYVKW) via friendbot

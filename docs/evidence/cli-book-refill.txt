@@ -1,3 +1,4 @@
+# date: 2026-12-30T19:59:32Z (close time of this log's first transaction on testnet; first committed in 4dc2612 at 2026-12-30T20:00:09Z)
 $ pnpm tsx scripts/take-from-book.ts examples/stablecoin-fx.yaml EURC/USDC 1500
 trader sold 1500 EURC into the book: https://stellar.expert/explorer/testnet/tx/3576a0137a75d9cb1fe0c57b86cbb2aa697ca60fc7259db08589334621ea7f9f
 

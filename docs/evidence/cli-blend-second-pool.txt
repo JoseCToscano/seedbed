@@ -1,3 +1,4 @@
+# date: 2026-12-30T20:07:37Z (close time of this log's first transaction on testnet; first committed in 31688d7 at 2026-12-30T20:08:33Z)
 $ seedbed apply -f # lending-demo plus a second pool added later
 tx 2d7fd4364b56528390e57f1938332bd2461a9f89379be111cb356c33e8a59977  https://stellar.expert/explorer/testnet/tx/2d7fd4364b56528390e57f1938332bd2461a9f89379be111cb356c33e8a59977
     + Blend pool second: reserves USDC (stable), XLM (volatile), backstop deposit, activate

@@ -1,3 +1,4 @@
+# date: 2026-12-30T19:21:22Z (close time of this log's first transaction on testnet; first committed in c08510a at 2026-12-30T19:22:26Z)
 $ seedbed apply -f teardown.yaml
 + fund issuer (GD5XDJRWNJYTPVKPKQYIOWVNN4KSEDDTQPCGUW6FLJKL2AW47LMEMBMJ) via friendbot
 + fund maker (GAXB7DJMKGVHWJVUSEEJG22VL6K5XGYEGG3TTARQPIFLDZAGIFLSPTP6) via friendbot

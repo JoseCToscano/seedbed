@@ -1,3 +1,4 @@
+# date: 2026-12-30T19:53:47Z (close time of this log's first transaction on testnet; first committed in b9c970e at 2026-12-30T19:57:34Z)
 tools: seedbed_list_scenarios, seedbed_plan, seedbed_apply, seedbed_market, seedbed_wallets, seedbed_lending_pool, seedbed_addresses, seedbed_write_env
 
 >>> seedbed_market {"base":"EURC","quote":"USDC","mid":1.08,"depth":10000,"amm":true,"soroswap":true,"name":"agent-eurc-usdc"}

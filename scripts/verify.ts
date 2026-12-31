@@ -1,4 +1,4 @@
-// pnpm verify [--apply]: the checks a judge would run, with one PASS/FAIL summary.
+// pnpm verify [--apply]: the checks a reviewer would run, with one PASS/FAIL summary.
 // Offline: tests, typecheck. Read-only testnet: plan on the quickstart example. --apply: apply, then a second apply
 // that must print "No changes" (uses friendbot and your .seedbed seed).
 import { spawnSync } from "node:child_process";

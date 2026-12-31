@@ -43,33 +43,37 @@ pnpm seedbed doctor -f examples/stablecoin-fx.yaml   # what is broken or about t
 ```
 
 Your seed is created at `.seedbed/seed` (git-ignored) in the directory you run from (`--seed-dir` or `SEEDBED_SEED`
-override it). Seedbed refuses to run if a scenario's lock file was written with a different seed. Run `seedbed env` to write the wallets' secret keys to
-`.seedbed/<scenario>.env` for your tests. Seedbed never prints secrets.
-
-Seedbed creates your own testnet versions of the assets you need (your issuer, any code: `USDC`, `EURC`, `BTC`), funds
-wallets, lays out a real SDEX order book around a mid price, and seeds classic AMM and Soroswap pools. It can also deploy
-a **private Blend v2 stack** from the wasm Blend already uploaded to testnet, so you get an active lending pool with real
-supply and borrow positions. Every address comes from one seed.
+override it). Seedbed refuses to run if a scenario's lock file was written with a different seed. Run `seedbed env` to
+write the wallets' secret keys to `.seedbed/<scenario>.env` for your tests. Seedbed never prints secrets.
 
 ## A real run
 
-From [`docs/evidence/cli-agent-payments.txt`](docs/evidence/cli-agent-payments.txt), on public testnet:
+The run in the GIF, from [`docs/evidence/cli-agent-payments-demo.txt`](docs/evidence/cli-agent-payments-demo.txt), on public testnet:
 
 ```text
 $ seedbed apply -f examples/agent-payments.yaml
-+ fund issuer (GDGV47VH55K2C37BT55OKXBVE4CUYTZIE72RO34C3AQ23SVY4GICE75N) via friendbot
-+ fund agent (GD6RSJZOPVC67JP37RHLOCDDWC6DSPKVTKSK3FNBW3RWMSGVDSZ63USU) via friendbot
-+ fund merchant (GADI2QW6IP2LMCKWGOMP5WX4HPQDYLBKZNDGHN6KLDPE5TPVP2ZMQQAK) via friendbot
-+ fund maker (GAS2SNYGKX4WAPIXPBC3YQAG7U6IQVRHE6UVMCN7O2BWISPYFJ226NMF) via friendbot
-tx b84b7551…0f5d2b (11 change(s))  https://stellar.expert/explorer/testnet/tx/b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b
++ fund issuer (GCQ55GP77FLPGE26UP5XI6GB4PIRFVKXYIGMSRNRPYKEBDZZQVZZMEQ3) via friendbot
++ fund agent (GBELGZ5JBHEZZXMKE7Z4PWDQ46IHJ4UD6IUIWEBIOYNGGBDLKKR3VQVR) via friendbot
++ fund merchant (GDXRMBVTC4E2BLVWU5LG3KIFV5YQ27A3HKURT35FLHT5JQPZVK6WMTPB) via friendbot
++ fund maker (GDBNCRWXLXTRZ277QG4DD6EQJ6VJUT26KW3BNHU5SCZGSTADFQIZVG7V) via friendbot
+tx b82f8f55a6a1b6750638d3f667c24ab1d9618a1572b9da4f023745b8ebb4d6a9 (11 changes)  https://stellar.expert/explorer/testnet/tx/b82f8f55a6a1b6750638d3f667c24ab1d9618a1572b9da4f023745b8ebb4d6a9
     + trustline agent -> USDC
+    + trustline merchant -> USDC
+    + trustline maker -> USDC
     + mint 500.0000000 USDC to agent
+    + mint 358.9203619 USDC to maker
     + ask 1000.0000000 XLM @ 0.1201800 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1203600 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1205400 USDC by maker
     + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
-    …
-tx c21cec2e…dcfb (1 change(s))  https://stellar.expert/explorer/testnet/tx/c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb
+    + bid 1000.0000000 XLM @ 0.1196400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+tx b9fa672ed31eebe21bd5705104a5642a5c1761f49d0270834d0446e7801f3e17  https://stellar.expert/explorer/testnet/tx/b9fa672ed31eebe21bd5705104a5642a5c1761f49d0270834d0446e7801f3e17
     + deploy SAC for USDC
-Applied 16 change(s) in 2 transaction(s).
+tx 5188fa03b0a26cf6e216f59685446ad168ad9f2fca7e8a85c6939cb5c775c31d  https://stellar.expert/explorer/testnet/tx/5188fa03b0a26cf6e216f59685446ad168ad9f2fca7e8a85c6939cb5c775c31d
+    ~ extend TTL of 1 contract instance(s) to 60 days (CBXO6G…)
+
+Applied 17 change(s) in 3 transaction(s).
 
 $ seedbed apply -f examples/agent-payments.yaml   # second run
 No changes. Testnet matches examples/agent-payments.yaml.
@@ -220,7 +224,7 @@ jobs:
       - run: npm test                           # your tests read seedbed.lock.json and that file
 ```
 
-[`examples/consumer-app/`](examples/consumer-app) is that setup end to end: a small payments app (swap XLM into USDC
+[`examples/consumer-app/`](examples/consumer-app/README.md) is that setup end to end: a small payments app (swap XLM into USDC
 on the SDEX, pay a shop) written with plain stellar-sdk, and its tests run against the environment in
 [`examples/consumer-app/seedbed.yaml`](examples/consumer-app/seedbed.yaml).
 [`consumer-example.yml`](.github/workflows/consumer-example.yml) grows it with this repo's own Action and runs the

@@ -1,5 +1,6 @@
 # GitHub Actions: e2e-testnet workflow (workflow_dispatch) on GitHub-hosted ubuntu-24.04 runners
 # run 52888219040 at commit 7c3c65a: all 3 jobs green. Key lines from the job logs (timestamps stripped).
+# date: 2026-12-31T02:41:46Z (run start, from GitHub)
 # The run before it (52887650742, commit 7eb7a46) failed stablecoin-fx: Soroswap add_liquidity hit
 # INVOKE_HOST_FUNCTION_RESOURCE_LIMIT_EXCEEDED (tx 2ff6747f905ec98d92830fcc470ae5cbacaa960201ce0686eadfe464b4c1d5e6); fixed in 7c3c65a.
 

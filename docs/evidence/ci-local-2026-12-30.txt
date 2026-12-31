@@ -1,5 +1,5 @@
 # ci-local: replay of .github/workflows/ci.yml in a fresh clone
-# date: 2026-12-31T02:41:52Z   host: Darwin arm64
+# date: 2026-12-31T02:41:52Z   host: Darwin arm64   (2026-12-30 20:41 CST, hence the file name)
 # paths shortened (~ = home, /tmp/seedbed-ci = clone dir); script: docs/evidence/ci-local.sh
 
 $ git clone -q ~/Projects/seedbed /tmp/seedbed-ci

@@ -43,7 +43,8 @@ code{font:500 .88em var(--mono);background:var(--neutral);border-radius:5px;padd
 .hero{padding:80px 0 56px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:end}
 .hero .labels{display:flex;align-items:center;gap:.7rem;margin-bottom:28px}
 h1,h2,h3{font-family:var(--sans);font-weight:700;letter-spacing:-.045em;line-height:1.02;margin:0}
-h1{font-size:clamp(2.5rem,5.2vw,4.5rem)}
+h1{font-size:clamp(2.5rem,5.2vw,4.5rem);text-wrap:balance}
+h2{text-wrap:balance}
 h2{font-size:clamp(2rem,4vw,3.3rem);max-width:18ch}
 h3{font-size:1.35rem;letter-spacing:-.025em;line-height:1.2}
 .lede{font-size:1.15rem;color:var(--ink-3);max-width:40rem;margin:26px 0 0}
@@ -55,7 +56,7 @@ h3{font-size:1.35rem;letter-spacing:-.025em;line-height:1.2}
 .pill:hover{border-color:var(--accent)}
 .art{font:500 12px/16px var(--mono);margin:0;color:var(--ink);white-space:pre;overflow:hidden;justify-self:end}
 .art .i{color:var(--ink)}.art .a{color:var(--accent)}.art .m{color:var(--soil)}
-.art-cap{font:500 .72rem var(--mono);color:var(--mute);letter-spacing:.04em;margin-top:10px;text-align:right}
+.art-cap{font:500 .72rem var(--mono);color:var(--mute);letter-spacing:.04em;margin-top:10px;text-align:right;text-wrap:balance}
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 .proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0;padding:0;list-style:none}
@@ -126,7 +127,7 @@ footer p{margin:0}
 @media (max-width:980px){.hero{grid-template-columns:minmax(0,1fr);padding-top:56px}.art{justify-self:start;font-size:9px;line-height:12px}.art-cap{text-align:left}
   .split,.two,.blend{grid-template-columns:minmax(0,1fr)}.two{gap:12px}}
 @media (max-width:720px){body{font-size:16px}.wrap{padding:0 18px}.bar nav{display:none}.proof,.tools,.stats{grid-template-columns:minmax(0,1fr)}
-  section{padding-top:72px}th,td{padding:12px 16px}.term pre,.code pre{font-size:.76rem;padding:18px}.art{font-size:7px;line-height:9px}}
+  section{padding-top:72px}th,td{padding:12px 16px}.term pre,.code pre{font-size:.76rem;padding:18px}.code > pre{padding-top:52px}.art{font-size:7px;line-height:9px}}
 </style>
 </head>
 <body>
@@ -179,7 +180,7 @@ footer p{margin:0}
    <span class="i">#</span>     <span class="i">#</span>     <span class="i">#</span>     <span class="i">#</span>     <span class="i">#</span>        <span class="i">#</span>     <span class="i">#</span>     <span class="i">#</span>     <span class="i">#</span>     <span class="i">*</span>
 <span class="m">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span>
 <span class="m">:</span> <span class="m">..</span> <span class="m">:.</span> <span class="m">..</span> <span class="m">..</span> <span class="m">.:</span> <span class="m">..</span> <span class="m">:.</span> <span class="m">..</span> <span class="m">..</span> <span class="m">.:</span> <span class="m">..</span> <span class="m">:.</span> <span class="m">..</span> <span class="m">..</span> <span class="m">.:</span> <span class="m">..</span> <span class="m">:.</span> <span class="m">..</span> <span class="m">..</span> <span class="m">.:</span> <span class="m">..</span></pre>
-      <figcaption class="art-cap">[ the stablecoin-fx book: 5 bids, 5 asks, linear depth ]</figcaption>
+      <figcaption class="art-cap">[&nbsp;the stablecoin-fx book: 5&nbsp;bids, 5&nbsp;asks, linear&nbsp;depth&nbsp;]</figcaption>
     </figure>
   </div>
 
@@ -202,11 +203,11 @@ footer p{margin:0}
     <figure class="term card" style="margin:0">
       <div class="term-head" aria-hidden="true"><i></i><i></i><i></i><span class="label">examples/agent-payments.yaml</span></div>
       <pre tabindex="0" aria-label="Terminal output of seedbed apply, run twice"><span class="p">$</span> seedbed apply -f examples/agent-payments.yaml
-<span class="a">+</span> fund issuer (GDGV47VH…GICE75N) via friendbot
-<span class="a">+</span> fund agent (GD6RSJZO…SDZ63USU) via friendbot
-<span class="a">+</span> fund merchant (GADI2QW6…P2ZMQQAK) via friendbot
-<span class="a">+</span> fund maker (GAS2SNYG…FJ226NMF) via friendbot
-tx b84b7551…ea0f5d2b (11 change(s))  <a class="l" href="https://stellar.expert/explorer/testnet/tx/b84b755140b1256324a0cca7e0ccb123c25d23a0822a78579f62e0b9ea0f5d2b">stellar.expert/…/tx/b84b7551…</a>
+<span class="a">+</span> fund issuer (GCQ55GP7…VZZMEQ3) via friendbot
+<span class="a">+</span> fund agent (GBELGZ5J…KR3VQVR) via friendbot
+<span class="a">+</span> fund merchant (GDXRMBVT…K6WMTPB) via friendbot
+<span class="a">+</span> fund maker (GDBNCRWX…QIZVG7V) via friendbot
+tx b82f8f55…ebb4d6a9 (11 changes)  <a class="l" href="https://stellar.expert/explorer/testnet/tx/b82f8f55a6a1b6750638d3f667c24ab1d9618a1572b9da4f023745b8ebb4d6a9">stellar.expert/…/tx/b82f8f55…</a>
     <span class="a">+</span> trustline agent -&gt; USDC
     <span class="a">+</span> trustline merchant -&gt; USDC
     <span class="a">+</span> trustline maker -&gt; USDC
@@ -218,16 +219,17 @@ tx b84b7551…ea0f5d2b (11 change(s))  <a class="l" href="https://stellar.expert
     <span class="a">+</span> bid 1000.0000000 XLM @ 0.1198200 USDC by maker
     <span class="a">+</span> bid 1000.0000000 XLM @ 0.1196400 USDC by maker
     <span class="a">+</span> bid 1000.0000000 XLM @ 0.1194600 USDC by maker
-tx c21cec2e…0ab3dcfb (1 change(s))  <a class="l" href="https://stellar.expert/explorer/testnet/tx/c21cec2e4f044a955a70486290f4c58cf93819984c92efa6d3b6101f0ab3dcfb">stellar.expert/…/tx/c21cec2e…</a>
+tx b9fa672e…801f3e17  <a class="l" href="https://stellar.expert/explorer/testnet/tx/b9fa672ed31eebe21bd5705104a5642a5c1761f49d0270834d0446e7801f3e17">stellar.expert/…/tx/b9fa672e…</a>
     <span class="a">+</span> deploy SAC for USDC
+tx 5188fa03…c775c31d  <a class="l" href="https://stellar.expert/explorer/testnet/tx/5188fa03b0a26cf6e216f59685446ad168ad9f2fca7e8a85c6939cb5c775c31d">stellar.expert/…/tx/5188fa03…</a>
+    <span class="a">~</span> extend TTL of 1 contract instance(s) to 60 days (CBXO6G…)
 
-Applied 16 change(s) in 2 transaction(s).
-Lock: examples/agent-payments.lock.json
+Applied 17 change(s) in 3 transaction(s).
 
 <span class="p">$</span> seedbed apply -f examples/agent-payments.yaml   <span class="c"># second run</span>
 <span class="row-ok"><span class="ok">No changes.</span> Testnet matches examples/agent-payments.yaml.</span></pre>
     </figure>
-    <p class="src">Source: <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-agent-payments.txt"><code>docs/evidence/cli-agent-payments.txt</code></a>.
+    <p class="src">Source: <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-agent-payments-demo.txt"><code>docs/evidence/cli-agent-payments-demo.txt</code></a> (the run in the README GIF).
       More logs: <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-destroy-and-reset-recover.txt">destroy, then reset-recover at the same addresses</a>.</p>
   </div>
 </section>

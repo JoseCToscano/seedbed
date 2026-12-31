@@ -1,3 +1,4 @@
+# date: 2026-12-30T19:11:12Z (close time of this log's first transaction on testnet; first committed in 4f38bc9 at 2026-12-30T19:12:22Z)
 $ seedbed plan -f examples/agent-payments.yaml
 + fund issuer (GDGV47VH55K2C37BT55OKXBVE4CUYTZIE72RO34C3AQ23SVY4GICE75N) via friendbot
 + fund agent (GD6RSJZOPVC67JP37RHLOCDDWC6DSPKVTKSK3FNBW3RWMSGVDSZ63USU) via friendbot

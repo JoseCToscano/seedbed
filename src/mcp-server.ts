@@ -61,7 +61,7 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
     };
   }
 
-  const server = new McpServer({ name: "seedbed", version: "0.1.0" });
+  const server = new McpServer({ name: "seedbed", version: "0.2.0" });
   const ref = { yaml: z.string().optional().describe("full seedbed.yaml scenario text"), name: z.string().optional().describe("name of a saved scenario or example") };
 
   server.registerTool("seedbed_list_scenarios", {

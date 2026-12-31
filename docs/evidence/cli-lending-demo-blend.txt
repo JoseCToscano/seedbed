@@ -1,3 +1,4 @@
+# date: 2026-12-30T19:45:52Z (close time of this log's first transaction on testnet; first committed in de88da9 at 2026-12-30T19:48:46Z)
 $ seedbed apply -f examples/lending-demo.yaml
 tx f128ac7e6de8381e7fc084df58f4ff340c34a9d9c677f0e0390697c7fc407e86 (3 change(s))  https://stellar.expert/explorer/testnet/tx/f128ac7e6de8381e7fc084df58f4ff340c34a9d9c677f0e0390697c7fc407e86
     + trustline borrower -> USDC

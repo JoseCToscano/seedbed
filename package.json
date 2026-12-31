@@ -1,6 +1,6 @@
 {
   "name": "seedbed",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Declarative testnet economies for Stellar: plan/apply assets, wallets, order books and pools, with an MCP server.",
   "license": "MIT",
   "type": "module",

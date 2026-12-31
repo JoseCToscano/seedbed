@@ -1,3 +1,4 @@
+# date: 2026-12-30T19:11:52Z (close time of this log's first transaction on testnet; first committed in 4f38bc9 at 2026-12-30T19:12:22Z)
 $ seedbed plan -f examples/lending-demo.yaml
 + fund issuer (GAQEAB5IA6YKSPLQCORVCX52ZDHCH7JAHJYBEJAOVS36GFI63JNIMHIX) via friendbot
 + fund maker (GBDTREJ6THGTQC6XGUTPWBOQ6BDTXBPKE7JZXZIS6BQ52FQV2GYC54AO) via friendbot

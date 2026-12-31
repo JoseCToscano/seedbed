@@ -15,7 +15,8 @@ stellar.expert. Addresses come from throwaway seeds.
 | [gh-actions-e2e-run.txt](gh-actions-e2e-run.txt) | The e2e workflow on GitHub-hosted runners: this repo's own Action applies each example with a fresh seed, then a second apply prints "No changes" (and the earlier failed run that led to a fix) |
 | [cli-doctor.txt](cli-doctor.txt) | `seedbed doctor` on live environments: a taker empties a book level, doctor names it, apply fixes it, doctor reports healthy; Blend oracle age and pool status |
 | [ci-local-2026-12-30.txt](ci-local-2026-12-30.txt) | Every step of `.github/workflows/ci.yml` replayed in a fresh clone on Node 22 (offline; script: [ci-local.sh](ci-local.sh)) |
-| [cli-agent-payments.txt](cli-agent-payments.txt) | The run quoted in the README: 16 changes in 2 transactions, then "No changes" |
+| [cli-agent-payments-demo.txt](cli-agent-payments-demo.txt) | The run in the README GIF and "A real run": 17 changes in 3 transactions (including the rent extension), then "No changes" |
+| [cli-agent-payments.txt](cli-agent-payments.txt) | An earlier run of the same example (before rent keep-alive existed): 16 changes in 2 transactions, then "No changes" |
 | [cli-lending-demo-blend.txt](cli-lending-demo-blend.txt), [cli-lending-demo.txt](cli-lending-demo.txt) | The Blend stack step by step: pool deploy, reserves, backstop deposit, `set_status(0)`, supply, borrow |
 | [cli-blend-second-pool.txt](cli-blend-second-pool.txt) | A second pool added later gets its own backstop liquidity ([scenario](lending-demo-2pools.yaml)) |
 | [cli-book-refill.txt](cli-book-refill.txt) | A trader sells into the book; the next apply re-places only the filled levels |
