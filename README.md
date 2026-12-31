@@ -7,6 +7,10 @@ no BLND backstop to beg for, plus your own USDC/EURC-style assets, SDEX order bo
 `seedbed apply` builds it. A second `apply` changes nothing. Every address comes from one seed, so the same file
 rebuilds the same environment at the same addresses ([what is proven](#what-same-addresses-means)).
 
+![Terminal recording: seedbed apply on examples/agent-payments.yaml funds four wallets, sets trustlines, mints USDC, places three asks and three bids, deploys the USDC contract and extends its rent: 17 changes in 3 transactions. Running the same command again prints "No changes. Testnet matches examples/agent-payments.yaml."](docs/media/demo.gif)
+
+<sub>Real output on public testnet ([transcript](docs/media/demo-transcript.json)); the first apply took 44 s and is shown 12x faster.</sub>
+
 > **Why.** Pain points builders raised in the Stellar Hacks Telegram group, December 2026 (paraphrased):
 > EURC is hard to get on testnet. Circle's USDC is missing from the Blend v2.1 testnet pools. Backstopping a Blend pool
 > takes about 245k testnet BLND. Testnet state and rent spikes break demos. One builder asked for a harness that sets

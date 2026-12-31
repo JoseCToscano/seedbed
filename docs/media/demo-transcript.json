@@ -1,0 +1,100 @@
+{
+ "note": "Real output of seedbed apply on public testnet, twice, fresh seed; [seconds since start, line]. Rendered by docs/media/render-demo.py.",
+ "command": "seedbed apply -f examples/agent-payments.yaml",
+ "first": [
+  [
+   4.64,
+   "+ fund issuer (GCQ55GP77FLPGE26UP5XI6GB4PIRFVKXYIGMSRNRPYKEBDZZQVZZMEQ3) via friendbot"
+  ],
+  [
+   10.88,
+   "+ fund agent (GBELGZ5JBHEZZXMKE7Z4PWDQ46IHJ4UD6IUIWEBIOYNGGBDLKKR3VQVR) via friendbot"
+  ],
+  [
+   14.48,
+   "+ fund merchant (GDXRMBVTC4E2BLVWU5LG3KIFV5YQ27A3HKURT35FLHT5JQPZVK6WMTPB) via friendbot"
+  ],
+  [
+   21.05,
+   "+ fund maker (GDBNCRWXLXTRZ277QG4DD6EQJ6VJUT26KW3BNHU5SCZGSTADFQIZVG7V) via friendbot"
+  ],
+  [
+   24.33,
+   "tx b82f8f55a6a1b6750638d3f667c24ab1d9618a1572b9da4f023745b8ebb4d6a9 (11 changes)  https://stellar.expert/explorer/testnet/tx/b82f8f55a6a1b6750638d3f667c24ab1d9618a1572b9da4f023745b8ebb4d6a9"
+  ],
+  [
+   24.33,
+   "    + trustline agent -> USDC"
+  ],
+  [
+   24.33,
+   "    + trustline merchant -> USDC"
+  ],
+  [
+   24.33,
+   "    + trustline maker -> USDC"
+  ],
+  [
+   24.33,
+   "    + mint 500.0000000 USDC to agent"
+  ],
+  [
+   24.33,
+   "    + mint 358.9203619 USDC to maker"
+  ],
+  [
+   24.33,
+   "    + ask 1000.0000000 XLM @ 0.1201800 USDC by maker"
+  ],
+  [
+   24.33,
+   "    + ask 1000.0000000 XLM @ 0.1203600 USDC by maker"
+  ],
+  [
+   24.33,
+   "    + ask 1000.0000000 XLM @ 0.1205400 USDC by maker"
+  ],
+  [
+   24.33,
+   "    + bid 1000.0000000 XLM @ 0.1198200 USDC by maker"
+  ],
+  [
+   24.33,
+   "    + bid 1000.0000000 XLM @ 0.1196400 USDC by maker"
+  ],
+  [
+   24.33,
+   "    + bid 1000.0000000 XLM @ 0.1194600 USDC by maker"
+  ],
+  [
+   29.53,
+   "tx b9fa672ed31eebe21bd5705104a5642a5c1761f49d0270834d0446e7801f3e17  https://stellar.expert/explorer/testnet/tx/b9fa672ed31eebe21bd5705104a5642a5c1761f49d0270834d0446e7801f3e17"
+  ],
+  [
+   29.53,
+   "    + deploy SAC for USDC"
+  ],
+  [
+   39.32,
+   "tx 5188fa03b0a26cf6e216f59685446ad168ad9f2fca7e8a85c6939cb5c775c31d  https://stellar.expert/explorer/testnet/tx/5188fa03b0a26cf6e216f59685446ad168ad9f2fca7e8a85c6939cb5c775c31d"
+  ],
+  [
+   39.32,
+   "    ~ extend TTL of 1 contract instance(s) to 60 days (CBXO6G\u2026)"
+  ],
+  [
+   43.93,
+   ""
+  ],
+  [
+   43.93,
+   "Applied 17 change(s) in 3 transaction(s)."
+  ]
+ ],
+ "second": [
+  [
+   2.68,
+   "No changes. Testnet matches examples/agent-payments.yaml."
+  ]
+ ]
+}
