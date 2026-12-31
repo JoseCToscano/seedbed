@@ -17,4 +17,4 @@ jobs:
       - name: Write the wallets' keys for the tests (git-ignored, never printed)
         run: node dist/cli.js env -f examples/consumer-app/seedbed.yaml
       - name: Run the app's tests against the environment
-        run: npx -y pnpm@12.16.1 exec vitest run --root examples/consumer-app
+        run: npx -y pnpm@12.16.1 exec vitest run --root examples/consumer-app --reporter=verbose
