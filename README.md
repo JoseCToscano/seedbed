@@ -71,6 +71,8 @@ Every `tx` line in the apply output links to stellar.expert, so each change can 
 
 ## Quickstart
 
+From npm, no clone: `npx @josectoscano/seedbed init` writes a starter `seedbed.yaml`, then `npx @josectoscano/seedbed apply`.
+
 ```bash
 git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install                                         # Node 20+
@@ -232,6 +234,8 @@ The package ships a `seedbed-mcp` bin (`dist/mcp.js`, stdio). From a clone, run 
   }
 }
 ```
+
+From npm, without a clone: `"command": "npx", "args": ["-y", "-p", "@josectoscano/seedbed", "seedbed-mcp"]`.
 
 | Tool | |
 |---|---|
