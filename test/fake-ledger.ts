@@ -48,6 +48,8 @@ export class FakeLedger {
     staleSeqOnce: false,
     /** getLedgerEntries hides a contract for this many reads after it is created (RPC lag) */
     ttlLagReads: 0,
+    /** the next soroban tx fails on-chain (e.g. resources simulated on a lagging node), with no effect */
+    sorobanFailOnce: false,
     /** friendbot answers 429 this many times first */
     friendbot429: 0,
   };
@@ -377,6 +379,13 @@ export class FakeLedger {
       }
       if (!this.signedBy(tx, tx.source)) throw new Error("fake: unsigned soroban tx");
       src.seq = BigInt(tx.sequence);
+      if (this.faults.sorobanFailOnce) {
+        this.faults.sorobanFailOnce = false;
+        this.lastFailure = "resource limit exceeded";
+        this.results.set(h, { status: "FAILED" });
+        this.close();
+        return { status: "PENDING", hash: h, latestLedger: this.ledger, latestLedgerCloseTime: 0 } as any;
+      }
       try {
         this.results.set(h, { status: "SUCCESS", returnValue: this.invoke(tx, true) });
         this.accepted.push({ kind: "soroban", tx });

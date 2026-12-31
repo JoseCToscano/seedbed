@@ -125,6 +125,15 @@ books:
     expect(r.txs.filter((t) => t.summary[0]?.includes("deploy SAC"))).toHaveLength(1);
   });
 
+  it("a soroban tx that fails on-chain (no effect) is re-simulated and sent again", async () => {
+    const ctx = ctxFor(sc);
+    fake.faults.sorobanFailOnce = true;
+    const r = await apply(ctx);
+    expect(r.remaining).toEqual([]);
+    expect(fake.lastFailure).toBe("resource limit exceeded");
+    expect(r.txs.filter((t) => t.summary[0]?.includes("deploy SAC"))).toHaveLength(1);
+  });
+
   it("friendbot rate limits are retried", async () => {
     fake.faults.friendbot429 = 2;
     const r = await apply(ctxFor(sc));

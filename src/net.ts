@@ -130,7 +130,11 @@ export async function sendSorobanOp(signer: Keypair, op: xdr.Operation, configur
     try {
       return await submitSoroban((configure ? configure(b) : b).build(), [signer], (h) => sent.push(h));
     } catch (e: any) {
-      if (i >= 3 || !/bad_seq|BadSeq/i.test(String(e?.message))) throw e;
+      const msg = String(e?.message);
+      // A tx that failed on-chain had no effect, so re-simulating and resending is safe. It happens when the simulating
+      // node lags the one that applies the tx (e.g. a pair created right after its SACs: resource limit exceeded).
+      if (i < 2 && /^soroban tx \w+ failed/.test(msg)) { await sleep(3000); continue; }
+      if (i >= 3 || !/bad_seq|BadSeq/i.test(msg)) throw e;
       await sleep(3000);
       // a bad_seq can follow our own earlier attempt landing (e.g. after a timeout): don't run the call twice
       for (const h of sent) {
