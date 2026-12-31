@@ -1,7 +1,7 @@
 # S02: A private Blend v2 stack you can borrow from, with no admin rights on anything shared
 
 **Date:** 2026-12-30. **Network:** public testnet (`Test SDF Network ; September 2015`).
-**Method:** fresh keypairs funded by friendbot, [`spikes/s02-blend-stack.ts`](../../spikes/s02-blend-stack.ts) using the
+**Method:** fresh keypairs funded by friendbot, [`scripts/s02-blend-stack.ts`](scripts/s02-blend-stack.ts) using an early version of the
 reusable module [`src/blend.ts`](../../src/blend.ts) and `@stellar/stellar-sdk` 17.5.0. All 21 transactions are real
 testnet transactions. One run took about 2 minutes.
 

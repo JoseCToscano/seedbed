@@ -1,7 +1,7 @@
 # S01: What can be seeded on Stellar testnet with no admin rights?
 
 **Date:** 2026-12-30 (time box: 1 h). **Network:** public testnet (`Test SDF Network ; September 2015`).
-**Method:** fresh keypairs funded by friendbot, scripts in [`spikes/`](../../spikes) using `@stellar/stellar-sdk` 17.5.0.
+**Method:** fresh keypairs funded by friendbot, scripts in [`docs/spikes/scripts/`](scripts) using `@stellar/stellar-sdk` 17.5.0.
 Every claim below is backed by a real testnet transaction.
 
 ## Answer

@@ -1,12 +1,12 @@
 // Spike S02: private Blend v2 stack on testnet with own BLND-like/USDC-like tokens, through to a real borrow.
 // Note: written against src/blend.ts as of commit 56e91e5 (deployBlendStack/deployBlendPool with random salts). The module is
 // now ensure-style with deterministic salts and is driven by the `blend:` section of seedbed.yaml; see examples/lending-demo.yaml.
-// Run: npx tsx spikes/s02-blend-stack.ts   (re-runs skip finished steps; state in .seedbed/s02-blend-state.json)
+// Run: npx tsx docs/spikes/scripts/s02-blend-stack.ts   (re-runs skip finished steps; state in .seedbed/s02-blend-state.json)
 import { Asset, Keypair, Operation } from "@stellar/stellar-sdk";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { builder, friendbot, horizon, soroban, submitClassic, submitSoroban, TESTNET } from "../src/net.js";
-import { readContract } from "../src/chain.js";
-import { addr, deployBlendPool, deployBlendStack, deployMockOracle, POOL_STATUS, REQUEST, seedBlendPool, STABLE_RESERVE, VOLATILE_RESERVE, type BlendStack } from "../src/blend.js";
+import { builder, friendbot, horizon, soroban, submitClassic, submitSoroban, TESTNET } from "../../../src/net.js";
+import { readContract } from "../../../src/chain.js";
+import { addr, deployBlendPool, deployBlendStack, deployMockOracle, POOL_STATUS, REQUEST, seedBlendPool, STABLE_RESERVE, VOLATILE_RESERVE, type BlendStack } from "../../../src/blend.js";
 
 const KEYS = ".seedbed/s02-keys.json", STATE = ".seedbed/s02-blend-state.json";
 mkdirSync(".seedbed", { recursive: true });

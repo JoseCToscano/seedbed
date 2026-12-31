@@ -1,7 +1,7 @@
 // Spike S01 part 1: classic asset + SAC + trustline + SDEX offer + classic AMM, with fresh keys.
 import { Keypair, Asset, Operation, LiquidityPoolAsset, getLiquidityPoolId, LiquidityPoolFeeV18 } from "@stellar/stellar-sdk";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { horizon, friendbot, submitClassic, submitSoroban, builder, soroban } from "../src/net.js";
+import { horizon, friendbot, submitClassic, submitSoroban, builder, soroban } from "../../../src/net.js";
 
 const KEYFILE = ".seedbed/spike-keys.json";
 mkdirSync(".seedbed", { recursive: true });

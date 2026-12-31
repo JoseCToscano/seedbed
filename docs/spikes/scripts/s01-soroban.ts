@@ -2,7 +2,7 @@
 import { Keypair, Asset, Operation, Contract, nativeToScVal, scValToNative, Address } from "@stellar/stellar-sdk";
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
-import { horizon, submitClassic, submitSoroban, simulateRead, builder, soroban } from "../src/net.js";
+import { horizon, submitClassic, submitSoroban, simulateRead, builder, soroban } from "../../../src/net.js";
 
 const PASS = "Test SDF Network ; September 2015";
 const keys: Record<string, string> = JSON.parse(readFileSync(".seedbed/spike-keys.json", "utf8"));
