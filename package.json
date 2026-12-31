@@ -3,6 +3,24 @@
   "version": "0.2.0",
   "description": "Declarative testnet economies for Stellar: plan/apply assets, wallets, order books and pools, with an MCP server.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JoseCToscano/seedbed.git"
+  },
+  "homepage": "https://github.com/JoseCToscano/seedbed#readme",
+  "bugs": {
+    "url": "https://github.com/JoseCToscano/seedbed/issues"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "testnet",
+    "blend",
+    "soroswap",
+    "mcp",
+    "fixtures",
+    "cli"
+  ],
   "type": "module",
   "bin": {
     "seedbed": "dist/cli.js",
@@ -16,9 +34,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
     "test": "vitest run",
     "seedbed": "tsx src/cli.ts",
-    "prepare": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
     "mcp": "tsx src/mcp.ts",
-    "verify": "tsx scripts/verify.ts"
+    "verify": "tsx scripts/verify.ts",
+    "prepublishOnly": "rm -rf dist && npm test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -37,7 +56,9 @@
   "packageManager": "pnpm@12.16.1",
   "files": [
     "dist",
-    "examples",
+    "examples/*.yaml",
+    "examples/consumer-app",
+    "schema",
     "action.yml",
     "README.md",
     "LICENSE"
