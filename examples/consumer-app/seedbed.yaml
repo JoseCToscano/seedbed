@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../schema/seedbed.schema.json
+# The environment the consumer app's tests need: a customer holding USDC, a shop with a USDC trustline, and an
+# XLM/USDC order book so the customer can swap. CI grows it with the seedbed Action, then runs the app's tests.
+version: 1
+name: consumer-app
+accounts: [issuer, maker, alice, shop]
+assets:
+  USDC: { issuer: issuer, sac: true, distribute: { alice: 100, shop: 0 } }
+books:
+  - { pair: XLM/USDC, maker: maker, mid: 0.12, spread_bps: 30, levels: 3, step_bps: 15, depth: 3000 }

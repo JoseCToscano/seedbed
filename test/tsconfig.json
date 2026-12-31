@@ -1,5 +1,13 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "noEmit": true, "rootDir": "..", "noUnusedLocals": true },
-  "include": [".", "../src"]
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "noUnusedLocals": true
+  },
+  "include": [
+    ".",
+    "../src",
+    "../examples/consumer-app"
+  ]
 }
