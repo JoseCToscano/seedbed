@@ -221,10 +221,12 @@ book at mainnet ledger 66278943. Applied on testnet, all 20 offers (15 distinct 
 
 ## MCP server
 
+The package ships a `seedbed-mcp` bin (`dist/mcp.js`, stdio). From a clone, run `pnpm build` once, then:
+
 ```json
 {
   "mcpServers": {
-    "seedbed": { "command": "npx", "args": ["tsx", "/path/to/seedbed/src/mcp.ts"], "env": { "SEEDBED_HOME": "/path/to/your/app/.seedbed" } }
+    "seedbed": { "command": "node", "args": ["/path/to/seedbed/dist/mcp.js"], "env": { "SEEDBED_HOME": "/path/to/your/app/.seedbed" } }
   }
 }
 ```
