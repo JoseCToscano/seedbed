@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = json.load(open(os.path.join(HERE, "demo-transcript.json")))
 W, H, PAD, LH, COLS = 880, 520, 28, 19, 84
-BG, CARD, RULE, INK, DIM, GREEN = "#f4f5f3", "#ffffff", "#d9dcd6", "#15181a", "#7a8079", "#16833a"
+BG, CARD, RULE, INK, DIM, GREEN = "#F8F9F8", "#FFFFFF", "#E4E7E5", "#111111", "#8A908C", "#0E9F4F"  # site tokens
 font = ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 13)
 bold = ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 13, index=1)
 SPEED = 12.0
