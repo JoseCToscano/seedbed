@@ -76,7 +76,7 @@ section{padding:104px 0 0}
 .term pre,.code pre{margin:0;padding:22px 24px;overflow-x:auto;font:500 .84rem/1.7 var(--mono);color:var(--ink-2);tab-size:4}
 .term .p{color:var(--mute)}.term .a{color:var(--accent)}.term .c{color:var(--mute)}.term .ok{color:var(--accent);font-weight:700}
 .term .l{color:var(--mute)}
-.term .row-ok{display:inline-block;width:calc(100% + 48px);margin-left:-24px;padding-left:24px;background:var(--tint);box-shadow:inset 3px 0 0 var(--accent)}
+.term .row-ok{display:inline-block;width:calc(100% + 24px);margin-left:-24px;padding-left:24px;background:var(--tint);box-shadow:inset 3px 0 0 var(--accent),24px 0 0 var(--tint)}
 .k{color:var(--ink);font-weight:700}.s{color:var(--accent)}.y-c{color:var(--mute)}
 .src{font-size:.88rem;color:var(--mute);margin:14px 0 0}
 .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
@@ -103,6 +103,7 @@ tr.hl{background:var(--tint)} tr.hl th{box-shadow:inset 3px 0 0 var(--accent)}
 .txs a{font:500 .82rem var(--mono);color:var(--ink-3);white-space:nowrap}
 .two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
 .two p{color:var(--ink-3);margin-top:0}
+.two.wide{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
 .tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .tools li{padding:18px 22px}
 .tools code{background:none;padding:0;font-weight:700;color:var(--ink)}
@@ -125,7 +126,7 @@ footer p{margin:0}
 .pill,.copy,.bar nav a{transition:border-color .2s,color .2s}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 @media (max-width:980px){.hero{grid-template-columns:minmax(0,1fr);padding-top:56px}.art{justify-self:start;font-size:9px;line-height:12px}.art-cap{text-align:left}
-  .split,.two,.blend{grid-template-columns:minmax(0,1fr)}.two{gap:12px}}
+  .split,.two,.two.wide,.blend{grid-template-columns:minmax(0,1fr)}.two{gap:12px}}
 @media (max-width:720px){body{font-size:16px}.wrap{padding:0 18px}.bar nav{display:none}.proof,.tools,.stats{grid-template-columns:minmax(0,1fr)}
   section{padding-top:72px}th,td{padding:12px 16px}.term pre,.code pre{font-size:.76rem;padding:18px}.code > pre{padding-top:52px}.art{font-size:7px;line-height:9px}}
 </style>
@@ -394,7 +395,7 @@ Applied 17 change(s) in 3 transaction(s).
 </section>
 
 <section id="ci" aria-labelledby="ci-h">
-  <div class="wrap two">
+  <div class="wrap two wide">
     <div>
       <div class="head"><span class="star" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 0c.5 3.9 3.6 7 7.5 7.5v1C11.6 9 8.5 12.1 8 16h0c-.5-3.9-3.6-7-7.5-7.5v-1C4.4 7 7.5 3.9 8 0z" fill="#0E9F4F"/></svg></span><span class="label">[ ci ]</span></div>
       <h2 id="ci-h">Your app's tests, on a <span class="acc">fresh environment</span>.</h2>
@@ -413,7 +414,7 @@ Applied 17 change(s) in 3 transaction(s).
 </section>
 
 <section id="quickstart" aria-labelledby="qs-h">
-  <div class="wrap two">
+  <div class="wrap two wide">
     <div>
       <div class="head"><span class="star" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 0c.5 3.9 3.6 7 7.5 7.5v1C11.6 9 8.5 12.1 8 16h0c-.5-3.9-3.6-7-7.5-7.5v-1C4.4 7 7.5 3.9 8 0z" fill="#0E9F4F"/></svg></span><span class="label">[ quickstart ]</span></div>
       <h2 id="qs-h">A market in about <span class="acc">a minute</span>.</h2>
@@ -423,11 +424,11 @@ Applied 17 change(s) in 3 transaction(s).
       <button class="copy" type="button" data-copy="qs">Copy</button>
 <pre id="qs" tabindex="0" aria-label="Quickstart commands">git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install
-pnpm <span class="cmd">seedbed</span> plan  -f examples/stablecoin-fx.yaml   # read-only diff
-pnpm <span class="cmd">seedbed</span> apply -f examples/stablecoin-fx.yaml   # about a minute
-pnpm <span class="cmd">seedbed</span> apply -f examples/stablecoin-fx.yaml   # "No changes."
-pnpm <span class="cmd">seedbed</span> doctor -f examples/stablecoin-fx.yaml  # health + fixes
-pnpm verify                                           # tests, typecheck, plan: PASS/FAIL</pre>
+pnpm <span class="cmd">seedbed</span> plan   -f examples/stablecoin-fx.yaml  # read-only
+pnpm <span class="cmd">seedbed</span> apply  -f examples/stablecoin-fx.yaml  # ~1 minute
+pnpm <span class="cmd">seedbed</span> apply  -f examples/stablecoin-fx.yaml  # "No changes."
+pnpm <span class="cmd">seedbed</span> doctor -f examples/stablecoin-fx.yaml  # health
+pnpm verify   # tests, typecheck, plan: PASS/FAIL</pre>
     </div>
   </div>
 </section>
