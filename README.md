@@ -301,9 +301,13 @@ Seedbed has not been through a public testnet reset yet, so here is exactly what
 
 ## Development
 
+A [devcontainer](.devcontainer/devcontainer.json) sets up Node 22 and the pinned pnpm, then runs `pnpm install`.
+
 ```bash
-pnpm test        # offline: planner, fake-ledger apply/destroy/doctor runs, Blend stack, MCP server
-pnpm typecheck   # src and tests
+pnpm verify            # tests + typecheck + read-only plan on the quickstart example, then PASS/FAIL
+pnpm verify --apply    # also apply on testnet and check that a second apply prints "No changes"
+pnpm test              # offline: planner, fake-ledger apply/destroy/doctor runs, Blend stack, MCP server
+pnpm typecheck         # src and tests
 pnpm tsx scripts/mcp-client.ts   # live MCP run against testnet
 ```
 
