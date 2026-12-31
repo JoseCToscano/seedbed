@@ -1,20 +1,21 @@
 # Uses this repo's own GitHub Action against public Stellar testnet: apply each scenario with a fresh seed,
-# then prove a second apply is a no-op.
+# then prove a second apply is a no-op. Network-bound, so it runs on demand and weekly, not on every push.
 name: e2e-testnet
 on:
-  push: { branches: [main] }
   workflow_dispatch:
+  schedule: [{ cron: "17 6 * * 1" }]
 permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   scenario:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        scenario: [examples/agent-payments.yaml, examples/stablecoin-fx.yaml]
+        scenario: [examples/agent-payments.yaml, examples/stablecoin-fx.yaml, examples/lending-demo.yaml]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: seed
         uses: ./
         with: { scenario: "${{ matrix.scenario }}" }

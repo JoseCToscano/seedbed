@@ -1,3 +1,4 @@
+# Offline checks: no secrets and no network beyond package downloads. Every test runs against an in-memory ledger.
 name: ci
 on:
   push: { branches: [main] }
@@ -6,19 +7,23 @@ permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       - run: npx -y pnpm@12.16.1 install --frozen-lockfile
       - run: npx -y pnpm@12.16.1 typecheck
       - run: npx -y pnpm@12.16.1 test
       - run: npx -y pnpm@12.16.1 build
+      - name: CLI smoke test (offline)
+        run: node dist/cli.js --help && node dist/cli.js apply --help
   gitleaks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
       - name: gitleaks
         run: |
