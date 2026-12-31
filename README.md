@@ -33,26 +33,28 @@ All evidence: [`docs/evidence/`](docs/evidence/README.md).
 
 ## Judge this in 5 minutes
 
-Three commands from a fresh clone (Node 20+, pnpm). Output excerpts and times are from a run on Dec 31, 2026, in a
-fresh clone at `4ee7b10` with a cold pnpm store and a fresh seed.
+Three commands from a fresh clone (Node 20+, pnpm). Output excerpts and times are from a run on Dec 31, 2026
+(15:37 UTC) in a fresh clone at `12042e0` with a fresh seed ([full log](docs/evidence/verify-apply-fresh-clone.txt)).
 
 ```bash
-git clone https://github.com/JoseCToscano/seedbed && cd seedbed && pnpm install   # 7 to 13 s in our runs
-pnpm verify --apply                                   # 70 s: tests, typecheck, read-only plan, live apply, no-op apply
-pnpm seedbed doctor -f examples/stablecoin-fx.yaml    # 1.5 s: checks what the apply just built
+git clone https://github.com/JoseCToscano/seedbed && cd seedbed && pnpm install   # 7 to 13 s with a cold pnpm store
+pnpm verify --apply                                   # 68 s: tests, typecheck, read-only plan, live apply, no-op apply
+pnpm seedbed doctor -f examples/stablecoin-fx.yaml    # 1.2 s: checks what the apply just built
 ```
+
+The apply streams each transaction as it lands; retries and fee bumps, if any, are printed to stderr.
 
 ```text
 $ pnpm verify --apply
-      Tests  88 passed (88)
+      Tests  96 passed (96)
 Applied 27 change(s) in 6 transaction(s).
 No changes. Testnet matches examples/stablecoin-fx.yaml.
 ── summary
-PASS  tests                        5.8 s
-PASS  typecheck                    4.5 s
-PASS  typecheck tests              2.0 s
-PASS  plan (testnet, read-only)    1.4 s
-PASS  apply (testnet)              53.7 s
+PASS  tests                        2.2 s
+PASS  typecheck                    1.2 s
+PASS  typecheck tests              1.0 s
+PASS  plan (testnet, read-only)    1.1 s
+PASS  apply (testnet)              59.3 s
 PASS  second apply is a no-op      1.6 s
 
 PASS
