@@ -1,0 +1,63 @@
+# consumer-example workflow, replayed locally on public testnet (fresh clone, fresh seed)
+# date: 2026-12-31T05:07:10Z   commit: 14bc439   node: v24.22.2
+
+## step: uses ./ (action.yml: install + build, then apply with no seed = fresh addresses)
+$ npx -y pnpm@12.16.1 install --frozen-lockfile && npx -y pnpm@12.16.1 build
+(ok)
+$ node dist/cli.js apply -f examples/consumer-app/seedbed.yaml
++ fund issuer (GBBIKOEQ63UV44QOI6HCGMAFB2JC7F2JS2UB4XERQIUPKTQQLJ4G7AIM) via friendbot
++ fund maker (GD74RTKOS6TUGTMGYPBSGDRN7VAMUOH62ALJH5DHC36P53NKRNPBINII) via friendbot
++ fund alice (GCRVRKXVTLACRB6Q2PBCFGINMKEPJI6X4DMAPDXGZRFHWFKD7AYLAKFV) via friendbot
++ fund shop (GABKPLM6H2INXREWJHJK4EQ5RBIW6NPFJ2CTMPCHEM4OJ5NCATHOVNY2) via friendbot
+tx 53537a549fd16a0c6530f8e462560f8937d0f672e3bc4e9cf05dbf12fb84cab2 (11 changes)  https://stellar.expert/explorer/testnet/tx/53537a549fd16a0c6530f8e462560f8937d0f672e3bc4e9cf05dbf12fb84cab2
+    + trustline alice -> USDC
+    + trustline shop -> USDC
+    + trustline maker -> USDC
+    + mint 100.0000000 USDC to alice
+    + mint 358.9203619 USDC to maker
+    + ask 1000.0000000 XLM @ 0.1201800 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1203600 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1205400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1196400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+tx 81d5c57577623c6f269b252b8ec6af8b0f43b694ead82e0f3e04352b852b5a31  https://stellar.expert/explorer/testnet/tx/81d5c57577623c6f269b252b8ec6af8b0f43b694ead82e0f3e04352b852b5a31
+    + deploy SAC for USDC
+tx 06fbc6a253367580e5f4d6951a34ef5a387ea561d76a19eb5477237c7142b7ae  https://stellar.expert/explorer/testnet/tx/06fbc6a253367580e5f4d6951a34ef5a387ea561d76a19eb5477237c7142b7ae
+    ~ extend TTL of 1 contract instance(s) to 60 days (CB4CDJ…)
+
+Applied 17 change(s) in 3 transaction(s).
+Lock: examples/consumer-app/seedbed.lock.json
+[exit 0]
+
+## step: write the wallets keys for the tests
+$ node dist/cli.js env -f examples/consumer-app/seedbed.yaml
+Wrote 4 keypair(s) to .seedbed/consumer-app.env (mode 600). Keep it out of git.
+[exit 0]
+
+## step: run the app's tests against the environment
+$ npx -y pnpm@12.16.1 exec vitest run --root examples/consumer-app --reporter=verbose
+
+ RUN  v5.1.2 /tmp/seedbed-consumer/examples/consumer-app
+
+ ✓ test/shop.test.ts > shop on a seedbed environment > quotes and swaps 50 XLM into USDC inside the book's bid range 3928ms
+ ✓ test/shop.test.ts > shop on a seedbed environment > pays the shop 25 USDC 5625ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  23:07:58
+   Duration  9.87s (tests 98%, import 2%)
+
+[exit 0]
+
+## then: apply puts back what the tests used (the maker bid that was hit, alice tops back up to 100 USDC)
+$ node dist/cli.js apply -f examples/consumer-app/seedbed.yaml
+tx aec9d09dfad9c5df31d7a7d31c4113a60ac4a110e035023fae55c2d89d1f40c0 (4 changes)  https://stellar.expert/explorer/testnet/tx/aec9d09dfad9c5df31d7a7d31c4113a60ac4a110e035023fae55c2d89d1f40c0
+    + mint 19.0090000 USDC to alice
+    + mint 5.9910000 USDC to maker
+    - offer 1527928 by maker (113.8290000 USDC -> XLM)
+    + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
+
+Applied 4 change(s) in 1 transaction(s).
+Lock: examples/consumer-app/seedbed.lock.json
+[exit 0]

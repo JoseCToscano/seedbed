@@ -6,7 +6,7 @@ inputs:
     description: "Path to the scenario file"
     default: "seedbed.yaml"
   command:
-    description: "apply | plan | reset-recover"
+    description: "apply | plan | reset-recover | doctor"
     default: "apply"
   seed:
     description: "64-hex seed (store it as a secret) so addresses stay stable across runs. Empty = fresh random addresses per run."
@@ -18,6 +18,9 @@ outputs:
   addresses:
     description: "Lock file content as JSON (public data only)"
     value: ${{ steps.run.outputs.addresses }}
+  cli:
+    description: "Path to the seedbed CLI the action built, for later steps (e.g. `node $CLI env -f seedbed.yaml`)"
+    value: ${{ steps.run.outputs.cli }}
 runs:
   using: composite
   steps:
@@ -36,6 +39,7 @@ runs:
         COMMAND: ${{ inputs.command }}
       run: |
         if [ -z "$SEEDBED_SEED" ]; then unset SEEDBED_SEED; fi
+        echo "cli=$GITHUB_ACTION_PATH/dist/cli.js" >> "$GITHUB_OUTPUT"
         node "$GITHUB_ACTION_PATH/dist/cli.js" "$COMMAND" -f "$SCENARIO"
         lock="$(dirname "$SCENARIO")/$(basename "$SCENARIO" | sed -E 's/\.ya?ml$//').lock.json"
         if [ -f "$lock" ]; then

@@ -198,22 +198,55 @@ book at mainnet ledger 66278943. Applied on testnet, all 20 offers (15 distinct 
 same call again (0 changes), then wallets, a plan and an active Blend lending pool. Output:
 [first run](docs/evidence/mcp-client-run.txt), [run with the lending pool](docs/evidence/mcp-client-run-2.txt).
 
-## GitHub Action
+## Use it in your CI
+
+Your app's tests need wallets, assets and liquidity on testnet. Grow them in the job, then run the tests:
 
 ```yaml
-- uses: JoseCToscano/seedbed@v0.1.0
-  id: seed
-  with:
-    scenario: seedbed.yaml
-    seed: ${{ secrets.SEEDBED_SEED }}   # optional: stable addresses across runs; omit for fresh ones
-- run: echo '${{ steps.seed.outputs.addresses }}' | jq .assets.USDC.sac
+jobs:
+  app-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JoseCToscano/seedbed@v0.2.0       # grows the env; outputs every address as JSON
+        id: seed
+        with: { scenario: seedbed.yaml, seed: "${{ secrets.SEEDBED_SEED }}" }   # omit seed for fresh addresses
+      - run: node "${{ steps.seed.outputs.cli }}" env -f seedbed.yaml   # keypairs into .seedbed/, never printed
+      - run: npm test                           # your tests read seedbed.lock.json and that file
 ```
 
-[`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs this action on each shipped example (on demand and
+[`examples/consumer-app/`](examples/consumer-app) is that setup end to end: a small payments app (swap XLM into USDC
+on the SDEX, pay a shop) written with plain stellar-sdk, and its tests run against the environment in
+[`examples/consumer-app/seedbed.yaml`](examples/consumer-app/seedbed.yaml).
+[`consumer-example.yml`](.github/workflows/consumer-example.yml) grows it with this repo's own Action and runs the
+tests. The local replay of that workflow passed both tests on testnet, and the next apply restored what they used
+([log](docs/evidence/consumer-app-local.txt)).
+
+[`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs the Action on each shipped example (on demand and
 weekly, since it needs testnet): apply, then a second apply that must report no changes. The default CI job
 ([`ci.yml`](.github/workflows/ci.yml)) needs no secrets and no network: every test runs on the in-memory ledger.
 
 ## How it works
+
+```mermaid
+flowchart LR
+  Y["seedbed.yaml"] --> P["plan<br/>read testnet, diff"]
+  P --> A["apply<br/>batched txs, re-plan until nothing is left"]
+  A --> L["lock file<br/>addresses, offer ids, tx links"]
+  A --> E
+  subgraph E["testnet environment"]
+    direction TB
+    E1["wallets + your assets + SACs"]
+    E2["SDEX book · classic AMM · Soroswap pair"]
+    E3["private Blend stack: active pool, supply, borrow"]
+  end
+  E --> D["doctor<br/>what broke, what breaks next"]
+  I["import<br/>mainnet book + pool, read-only"] --> Y
+  M["MCP server<br/>10 tools for agents"] --> P
+  M --> A
+  E -. "second apply" .-> P
+```
+
 
 - **Deterministic wallets.** key = sha256(seed | scenario | account). The same seed gives the same addresses on any
   machine and after any reset, so asset ids and SAC addresses stay the same too.
