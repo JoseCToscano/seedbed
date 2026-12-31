@@ -8,6 +8,7 @@ stellar.expert. Addresses come from throwaway seeds.
 | [e2e-live-agent-payments.txt](e2e-live-agent-payments.txt) | Fresh clone, fresh seed: plan, apply, a second apply prints "No changes", destroy, reset-recover at the same addresses, "No changes" again |
 | [e2e-live-stablecoin-fx.txt](e2e-live-stablecoin-fx.txt) | The same lifecycle for the quickstart example (book, AMM, Soroswap pair) |
 | [e2e-live-lending-demo.txt](e2e-live-lending-demo.txt) | The same lifecycle for the private Blend v2 stack with supply and borrow positions |
+| [gh-actions-e2e-run.txt](gh-actions-e2e-run.txt) | The e2e workflow on GitHub-hosted runners: this repo's own Action applies each example with a fresh seed, then a second apply prints "No changes" (and the earlier failed run that led to a fix) |
 | [cli-doctor.txt](cli-doctor.txt) | `seedbed doctor` on live environments: a taker empties a book level, doctor names it, apply fixes it, doctor reports healthy; Blend oracle age and pool status |
 | [ci-local-2026-12-30.txt](ci-local-2026-12-30.txt) | Every step of `.github/workflows/ci.yml` replayed in a fresh clone on Node 22 (offline; script: [ci-local.sh](ci-local.sh)) |
 | [cli-agent-payments.txt](cli-agent-payments.txt) | The run quoted in the README: 16 changes in 2 transactions, then "No changes" |
