@@ -1,0 +1,114 @@
+# ci-local: replay of .github/workflows/ci.yml in a fresh clone
+# date: 2026-12-31T02:30:35Z   host: Darwin arm64
+# paths shortened (~ = home, /tmp/seedbed-ci = clone dir); script: docs/evidence/ci-local.sh
+
+$ git clone -q ~/Projects/seedbed /tmp/seedbed-ci
+# commit: a1ffced01248546efd03a9791dc34ff25ffb341d
+
+## job: test
+
+$ node -v
+v22.24.0
+
+$ npx -y pnpm@12.16.1 install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 7h ago)
+Lockfile is up to date, resolution step is skipped
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: ~/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +165
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 165, reused 165, downloaded 0, added 165, done
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+. prepare$ tsc -p tsconfig.json
+. prepare: Done
+
+dependencies:
++ @modelcontextprotocol/sdk 1.32.3
++ @noble/hashes 2.5.1
++ @stellar/stellar-sdk 17.5.0
++ commander 15.1.0
++ yaml 2.9.1
++ zod 4.6.7
+
+devDependencies:
++ @types/node 22.20.8
++ tsx 4.23.18
++ typescript 5.9.3
++ vitest 5.1.2
+
+Done in 1.8s using pnpm v12.16.1
+
+$ npx -y pnpm@12.16.1 typecheck
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+
+$ npx -y pnpm@12.16.1 test
+$ vitest run
+
+ RUN  v5.1.2 /tmp/seedbed-ci
+
+
+ Test Files  11 passed (11)
+      Tests  70 passed (70)
+   Start at  20:30:42
+   Duration  1.06s (import 82%, transform 10%, tests 8%)
+
+
+$ npx -y pnpm@12.16.1 build
+$ tsc -p tsconfig.json
+
+$ node dist/cli.js --help && node dist/cli.js apply --help
+Usage: seedbed [options] [command]
+
+Declarative testnet economies for Stellar
+
+Options:
+  -V, --version            output the version number
+  --seed-dir <dir>         directory holding the seed (default .seedbed, or
+                           SEEDBED_SEED) (default: ".seedbed")
+  -h, --help               display help for command
+
+Commands:
+  plan [options]           show what apply would change on testnet
+  apply [options]          make testnet match the scenario (idempotent)
+  reset-recover [options]  detect a testnet reset and rebuild the scenario at
+                           the same addresses
+  destroy [options]        cancel offers, withdraw pools, return assets, drop
+                           trustlines and merge accounts into the first one
+  addresses [options]      print public addresses and contract ids from the lock
+                           file
+  env [options]            write account secrets to a git-ignored .env file for
+                           your tests (never printed)
+  init                     write a starter seedbed.yaml
+  help [command]           display help for command
+Usage: seedbed apply [options]
+
+make testnet match the scenario (idempotent)
+
+Options:
+  -f, --file <path>  scenario file (default: "seedbed.yaml")
+  --no-lock          do not write the lock file
+  -h, --help         display help for command
+
+## job: gitleaks (local binary; CI downloads v8.28.0)
+
+$ gitleaks version
+8.30.1
+
+$ gitleaks detect --source . --no-banner --redact
+8:30PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+8:30PM INF 17 commits scanned.
+8:30PM INF scanned ~402155 bytes (402.15 KB) in 67.8ms
+8:30PM INF no leaks found
+
+## workflow lint
+
+$ actionlint -version
+1.7.12
+installed from Homebrew
+built with go1.26.3 compiler for darwin/arm64
+
+$ actionlint .github/workflows/ci.yml .github/workflows/e2e.yml .github/workflows/pages.yml
+
+# all steps exited 0
