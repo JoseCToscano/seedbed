@@ -10,7 +10,7 @@ export const TESTNET = {
 export const horizon = new Horizon.Server(TESTNET.horizonUrl);
 export const soroban = new rpc.Server(TESTNET.rpcUrl);
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Retries transient network failures (queue full, 429/5xx, timeouts). */
 export async function retry<T>(fn: () => Promise<T>, label: string, tries = 6): Promise<T> {
@@ -54,7 +54,8 @@ const remember = (tx: Transaction | FeeBumpTransaction) => {
 export async function sourceAccount(addr: string): Promise<Account> {
   const a = await retry(() => soroban.getAccount(addr), "getAccount");
   const chain = BigInt(a.sequenceNumber()), known = lastSeq.get(addr) ?? 0n;
-  return new Account(addr, (known > chain ? known : chain).toString());
+  // a lagging node is a few txs behind; a far-off number means the account was recreated (testnet reset, merge)
+  return new Account(addr, (known > chain && known - chain < 100n ? known : chain).toString());
 }
 
 /** Submit a classic tx via Horizon. Returns the tx hash. */

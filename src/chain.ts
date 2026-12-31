@@ -1,7 +1,7 @@
 import { Account, Asset, Contract, Keypair, Networks, Address, scValToNative, xdr, rpc } from "@stellar/stellar-sdk";
 import type { Scenario } from "./scenario.js";
 import type { AssetKey, BlendState, ChainAccount, ChainState, Resolved } from "./types.js";
-import { horizon, soroban, retry, builder, TESTNET } from "./net.js";
+import { horizon, soroban, retry, builder, sleep, TESTNET } from "./net.js";
 import { toAsset } from "./planner.js";
 
 export const SOROSWAP_TESTNET = {
@@ -135,7 +135,13 @@ export async function readChain(s: Scenario, r: Resolved): Promise<ChainState> {
     ...Object.values(state.soroswap).flatMap((p) => (p ? [p.address] : [])),
     ...(r.blend ? await live([r.blend.comet, r.blend.emitter, r.blend.backstop, r.blend.factory, r.blend.oracle, ...Object.values(r.blend.pools)]) : []),
   ];
+  // every id here is known to exist; RPC can lag a few seconds behind one we just created, so re-read instead of
+  // planning without its TTL (an empty plan would end apply early and leave the TTL for the next run)
   state.ttl = await readTtl(contracts);
+  for (let i = 0; i < 5 && contracts.some((c) => state.ttl![c] === undefined); i++) {
+    await sleep(2000);
+    Object.assign(state.ttl, await readTtl(contracts.filter((c) => state.ttl![c] === undefined)));
+  }
   return state;
 }
 
