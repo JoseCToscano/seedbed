@@ -19,7 +19,7 @@ rebuilds the same environment at the same addresses ([what is proven](#what-same
 | All 3 examples work live from a fresh clone and a fresh seed: apply, a second apply prints "No changes", destroy (wallets merged away), reset-recover rebuilds the wallets at the same addresses, then "No changes" again | [agent-payments](docs/evidence/e2e-live-agent-payments.txt) · [stablecoin-fx](docs/evidence/e2e-live-stablecoin-fx.txt) · [lending-demo](docs/evidence/e2e-live-lending-demo.txt) |
 | An active Blend v2 pool with a real supply and borrow, with no BLND from anyone | [run log](docs/evidence/cli-lending-demo-blend.txt), [design spike S02](docs/spikes/S02-own-blend-stack.md) |
 | The whole Blend stack lands at addresses predicted offline from the seed (fresh seed, deployed from scratch) | [blend-deterministic-addresses.txt](docs/evidence/blend-deterministic-addresses.txt) |
-| 84 offline tests in about 1 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
+| 85 offline tests in about 1 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
 | The repo's own GitHub Action, on GitHub-hosted runners, applies each example and a second apply prints "No changes" | [gh-actions-e2e-run.txt](docs/evidence/gh-actions-e2e-run.txt) |
 | Every CI step replayed in a fresh clone on Node 22 | [ci-local-2026-12-30.txt](docs/evidence/ci-local-2026-12-30.txt) |
 | An agent gets the same operations over MCP: a second identical request applies 0 changes | [MCP run](docs/evidence/mcp-client-run.txt) |
@@ -32,7 +32,7 @@ All evidence: [`docs/evidence/`](docs/evidence/README.md).
 git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install                                         # Node 20+
 pnpm seedbed plan  -f examples/stablecoin-fx.yaml    # diff against testnet, read-only
-pnpm seedbed apply -f examples/stablecoin-fx.yaml    # about 50 s (47–51 s measured, 6 txs): 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
+pnpm seedbed apply -f examples/stablecoin-fx.yaml    # about a minute (54 s and 60 s in the committed logs, 6 txs): 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
 pnpm seedbed apply -f examples/stablecoin-fx.yaml    # "No changes. Testnet matches examples/stablecoin-fx.yaml."
 pnpm seedbed doctor -f examples/stablecoin-fx.yaml   # what is broken or about to break, and the fix
 ```
@@ -87,7 +87,7 @@ transaction):
 | SDEX order books | `books:` | mid, spread, levels, step, depth, flat or linear shape |
 | Classic AMM pools | `amm:` | `liquidityPoolDeposit` |
 | Soroswap pairs | `soroswap:` | via the testnet router's `add_liquidity` |
-| Contract rent | `keep_alive_days:` | SAC instances start with ~7 days of TTL; apply extends the instances of SACs, Soroswap pairs and the Blend stack (and restores archived ones). Contract storage entries such as Blend positions are extended by the contracts themselves when used |
+| Contract rent | `keep_alive_days:` | SAC instances start with ~7 days of TTL. When a managed instance (SAC, Soroswap pair, Blend stack) has less than `keep_alive_days` left (default 30), apply extends it to twice that (60 days), and restores archived ones. Contract storage entries such as Blend positions are extended by the contracts themselves when used |
 | Blend v2 lending pools | `blend:` | the shared deployment can't activate a new pool without Blend's own BLND:USDC backstop ([S01](docs/spikes/S01-permissionless-defi.md)). Seedbed deploys a private stack instead: comet backstop token, emitter, backstop, pool factory, mock oracle, then the pool, reserves, backstop deposit, `set_status(0)`, supply and borrow ([S02](docs/spikes/S02-own-blend-stack.md), [run log](docs/evidence/cli-lending-demo-blend.txt)) |
 
 ## seedbed.yaml
@@ -96,7 +96,7 @@ transaction):
 version: 1
 name: stablecoin-fx            # namespaces the derived keys
 accounts: [issuer, maker, trader]   # each funded by friendbot; the first one pays fees
-keep_alive_days: 30            # optional; minimum TTL for SACs and pairs seedbed manages
+keep_alive_days: 30            # optional; when a managed contract has less left, apply extends it to 2x (60 days)
 assets:
   USDC: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
   EURC: { issuer: issuer, sac: true, distribute: { trader: 5000 } }
@@ -201,7 +201,7 @@ same call again (0 changes), then wallets, a plan and an active Blend lending po
 ## GitHub Action
 
 ```yaml
-- uses: JoseCToscano/seedbed@main
+- uses: JoseCToscano/seedbed@v0.1.0
   id: seed
   with:
     scenario: seedbed.yaml

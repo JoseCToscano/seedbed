@@ -1,14 +1,14 @@
 # e2e-live: agent-payments on public Stellar testnet, fresh clone + fresh seed
-# date: 2026-12-31T02:31:26Z   node: v24.22.2
-# commit: 632ebc5186f26a22c954fb5dd2f563f95ec5ad74
+# date: 2026-12-31T03:44:38Z   node: v24.22.2
+# commit: 740410bf53c0454cf48a1390161df02a3139d9db
 (install ok)
 
 $ npx -y pnpm@12.16.1 -s seedbed plan -f examples/agent-payments.yaml
 $ tsx src/cli.ts plan -f examples/agent-payments.yaml
-+ fund issuer (GCSKYR7JAKKKBYX7AO2HRBLAON6QBHSYIGXUYUCK23UKHU3XZ2PXZUO6) via friendbot
-+ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
-+ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
-+ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
++ fund issuer (GCJMNZLGDOWCVSZ74D2VPPMVCGHATADEJZDDDJK6FVRBNLD62X2HXUVV) via friendbot
++ fund agent (GDZ3JNSRIWAJ6NAEFTNL7XLOPXMRM2YE4Q74D4VZIZT6B4YXFWNZUFLF) via friendbot
++ fund merchant (GDVBA3BSIRL5URVOYMFL3PXXLF2VWXQQT2MDORQ4ZSGWGT4QFABNYFWI) via friendbot
++ fund maker (GCJ74S4ZYO35L7UE2RIKP6TWH4RAWJSD2N2ENRHDAEKZUO5LNIG6DPTB) via friendbot
 + trustline agent -> USDC
 + trustline merchant -> USDC
 + trustline maker -> USDC
@@ -27,11 +27,11 @@ Plan: 16 change(s). Run `seedbed apply -f examples/agent-payments.yaml` to apply
 
 $ npx -y pnpm@12.16.1 -s seedbed apply -f examples/agent-payments.yaml
 $ tsx src/cli.ts apply -f examples/agent-payments.yaml
-+ fund issuer (GCSKYR7JAKKKBYX7AO2HRBLAON6QBHSYIGXUYUCK23UKHU3XZ2PXZUO6) via friendbot
-+ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
-+ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
-+ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
-tx 310751d514cdddf5ba11a8692297cf234fb5fbfef513fb03f09edb11b9f255ed (11 changes)  https://stellar.expert/explorer/testnet/tx/310751d514cdddf5ba11a8692297cf234fb5fbfef513fb03f09edb11b9f255ed
++ fund issuer (GCJMNZLGDOWCVSZ74D2VPPMVCGHATADEJZDDDJK6FVRBNLD62X2HXUVV) via friendbot
++ fund agent (GDZ3JNSRIWAJ6NAEFTNL7XLOPXMRM2YE4Q74D4VZIZT6B4YXFWNZUFLF) via friendbot
++ fund merchant (GDVBA3BSIRL5URVOYMFL3PXXLF2VWXQQT2MDORQ4ZSGWGT4QFABNYFWI) via friendbot
++ fund maker (GCJ74S4ZYO35L7UE2RIKP6TWH4RAWJSD2N2ENRHDAEKZUO5LNIG6DPTB) via friendbot
+tx 3a610a6e8719f4a54bb7e720411babca467320bcba811dfe0e17d481ec53a2bd (11 changes)  https://stellar.expert/explorer/testnet/tx/3a610a6e8719f4a54bb7e720411babca467320bcba811dfe0e17d481ec53a2bd
     + trustline agent -> USDC
     + trustline merchant -> USDC
     + trustline maker -> USDC
@@ -43,31 +43,31 @@ tx 310751d514cdddf5ba11a8692297cf234fb5fbfef513fb03f09edb11b9f255ed (11 changes)
     + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
     + bid 1000.0000000 XLM @ 0.1196400 USDC by maker
     + bid 1000.0000000 XLM @ 0.1194600 USDC by maker
-tx 360f29d74f09832703b57dfa1055f0bf26f045ea5d6b2b71e12c1a2d6a072d59  https://stellar.expert/explorer/testnet/tx/360f29d74f09832703b57dfa1055f0bf26f045ea5d6b2b71e12c1a2d6a072d59
+tx ca670bbbdedf7889ebfcd9a0bb06029938a42377ce0d0cc64b1d540f7a3210cd  https://stellar.expert/explorer/testnet/tx/ca670bbbdedf7889ebfcd9a0bb06029938a42377ce0d0cc64b1d540f7a3210cd
     + deploy SAC for USDC
-tx 889432a8bef9847f7abe2f9798c579a42784dc00855b407a9fb349033b3b6898  https://stellar.expert/explorer/testnet/tx/889432a8bef9847f7abe2f9798c579a42784dc00855b407a9fb349033b3b6898
-    ~ extend TTL of 1 contract instance(s) to 60 days (CAJMPZ…)
+tx 0d27cc724b702d088a1a17e5c1355adc767398204b9ce26c1d0a090e9e3a429d  https://stellar.expert/explorer/testnet/tx/0d27cc724b702d088a1a17e5c1355adc767398204b9ce26c1d0a090e9e3a429d
+    ~ extend TTL of 1 contract instance(s) to 60 days (CCARE4…)
 
 Applied 17 change(s) in 3 transaction(s).
 Lock: examples/agent-payments.lock.json
-[exit 0, 42 s]
+[exit 0, 39 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed apply -f examples/agent-payments.yaml
 $ tsx src/cli.ts apply -f examples/agent-payments.yaml
 No changes. Testnet matches examples/agent-payments.yaml.
 Lock: examples/agent-payments.lock.json
-[exit 0, 1 s]
+[exit 0, 2 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed destroy -f examples/agent-payments.yaml --yes
 $ tsx src/cli.ts destroy -f examples/agent-payments.yaml --yes
-tx 8e40944d3bc89ba6de136dacdf454e51819ef6f2be75b75972474ebb14c117c8  https://stellar.expert/explorer/testnet/tx/8e40944d3bc89ba6de136dacdf454e51819ef6f2be75b75972474ebb14c117c8
-    - offer 1526350 by maker (1000.0000000 XLM -> USDC)
-    - offer 1526351 by maker (1000.0000000 XLM -> USDC)
-    - offer 1526352 by maker (1000.0000000 XLM -> USDC)
-    - offer 1526353 by maker (119.8200000 USDC -> XLM)
-    - offer 1526354 by maker (119.6400000 USDC -> XLM)
-    - offer 1526355 by maker (119.4600000 USDC -> XLM)
-tx a9583ea294c1611f869ff1fe5de03de14f8076483b8e3f63766b05e313b8ef08  https://stellar.expert/explorer/testnet/tx/a9583ea294c1611f869ff1fe5de03de14f8076483b8e3f63766b05e313b8ef08
+tx d2fd99f24e1858d95bcadafca9350f62b0bb75ed01ec4da745503719d1b18189  https://stellar.expert/explorer/testnet/tx/d2fd99f24e1858d95bcadafca9350f62b0bb75ed01ec4da745503719d1b18189
+    - offer 1527128 by maker (1000.0000000 XLM -> USDC)
+    - offer 1527129 by maker (1000.0000000 XLM -> USDC)
+    - offer 1527130 by maker (1000.0000000 XLM -> USDC)
+    - offer 1527131 by maker (119.8200000 USDC -> XLM)
+    - offer 1527132 by maker (119.6400000 USDC -> XLM)
+    - offer 1527133 by maker (119.4600000 USDC -> XLM)
+tx 0fac6dbaff981f2e4cfd45015ffaa6ac2c713498af14c2d8d500bbf7bb2bb694  https://stellar.expert/explorer/testnet/tx/0fac6dbaff981f2e4cfd45015ffaa6ac2c713498af14c2d8d500bbf7bb2bb694
     - return 500.0000000 USDC from agent to issuer
     - return 358.9203619 USDC from maker to issuer
     - trustline agent -> USDC
@@ -81,9 +81,9 @@ Destroyed in 2 transaction(s). Contracts (SACs, pairs) cannot be deleted and wil
 
 $ npx -y pnpm@12.16.1 -s seedbed plan -f examples/agent-payments.yaml
 $ tsx src/cli.ts plan -f examples/agent-payments.yaml
-+ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
-+ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
-+ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
++ fund agent (GDZ3JNSRIWAJ6NAEFTNL7XLOPXMRM2YE4Q74D4VZIZT6B4YXFWNZUFLF) via friendbot
++ fund merchant (GDVBA3BSIRL5URVOYMFL3PXXLF2VWXQQT2MDORQ4ZSGWGT4QFABNYFWI) via friendbot
++ fund maker (GCJ74S4ZYO35L7UE2RIKP6TWH4RAWJSD2N2ENRHDAEKZUO5LNIG6DPTB) via friendbot
 + trustline agent -> USDC
 + trustline merchant -> USDC
 + trustline maker -> USDC
@@ -97,15 +97,15 @@ $ tsx src/cli.ts plan -f examples/agent-payments.yaml
 + bid 1000.0000000 XLM @ 0.1194600 USDC by maker
 
 Plan: 14 change(s). Run `seedbed apply -f examples/agent-payments.yaml` to apply.
-[exit 0, 2 s]
+[exit 0, 1 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed reset-recover -f examples/agent-payments.yaml
 $ tsx src/cli.ts reset-recover -f examples/agent-payments.yaml
-3/4 account(s) missing (agent, merchant, maker) although the lock says they existed: testnet was reset. Rebuilding at the same addresses.
-+ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
-+ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
-+ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
-tx c5d524c5149de16a0eb020c09d22118652c7b23eaca1757c880ed402173095be (11 changes)  https://stellar.expert/explorer/testnet/tx/c5d524c5149de16a0eb020c09d22118652c7b23eaca1757c880ed402173095be
+3/4 account(s) missing (agent, merchant, maker) although the lock lists them (destroyed, or a testnet reset). Rebuilding at the same addresses.
++ fund agent (GDZ3JNSRIWAJ6NAEFTNL7XLOPXMRM2YE4Q74D4VZIZT6B4YXFWNZUFLF) via friendbot
++ fund merchant (GDVBA3BSIRL5URVOYMFL3PXXLF2VWXQQT2MDORQ4ZSGWGT4QFABNYFWI) via friendbot
++ fund maker (GCJ74S4ZYO35L7UE2RIKP6TWH4RAWJSD2N2ENRHDAEKZUO5LNIG6DPTB) via friendbot
+tx 8d04adbbd435bd99784bec3680b0c34b915b538812cc75e008ef998855d92fe2 (11 changes)  https://stellar.expert/explorer/testnet/tx/8d04adbbd435bd99784bec3680b0c34b915b538812cc75e008ef998855d92fe2
     + trustline agent -> USDC
     + trustline merchant -> USDC
     + trustline maker -> USDC
@@ -120,7 +120,7 @@ tx c5d524c5149de16a0eb020c09d22118652c7b23eaca1757c880ed402173095be (11 changes)
 
 Applied 14 change(s) in 1 transaction(s).
 Lock: examples/agent-payments.lock.json
-[exit 0, 22 s]
+[exit 0, 27 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed apply -f examples/agent-payments.yaml
 $ tsx src/cli.ts apply -f examples/agent-payments.yaml

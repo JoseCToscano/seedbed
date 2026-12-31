@@ -190,7 +190,7 @@ footer p{margin:0}
   </div>
   <ul class="proof" aria-label="Proof">
     <li><b>All 3 examples, live</b>fresh clone and seed: apply, "No changes", destroy, reset-recover rebuilds the wallets at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-stablecoin-fx.txt">FX</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-lending-demo.txt">Blend</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-agent-payments.txt">payments</a>)</li>
-    <li><b>84 offline tests, ~1 s</b>a fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>)</li>
+    <li><b>85 offline tests, ~1 s</b>a fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>)</li>
     <li><b>A real Blend borrow</b>an active v2 pool on a private stack, no BLND from anyone (<a href="#seed">transactions below</a>)</li>
   </ul>
   <div class="cta">
@@ -298,7 +298,7 @@ Lock: examples/agent-payments.lock.json
           <tr><th scope="row">SDEX order books</th><td><code>books:</code></td><td>mid, spread, levels, step, depth, flat or linear shape</td></tr>
           <tr><th scope="row">Classic AMM pools</th><td><code>amm:</code></td><td><code>liquidityPoolDeposit</code></td></tr>
           <tr><th scope="row">Soroswap pairs</th><td><code>soroswap:</code></td><td>via the testnet router's <code>add_liquidity</code></td></tr>
-          <tr><th scope="row">Contract rent</th><td><code>keep_alive_days:</code></td><td>SAC instances start with ~7 days of TTL; apply extends the instances of SACs, Soroswap pairs and the Blend stack, and restores archived ones</td></tr>
+          <tr><th scope="row">Contract rent</th><td><code>keep_alive_days:</code></td><td>SAC instances start with ~7 days of TTL; when one has less than <code>keep_alive_days</code> left, apply extends it to twice that, and restores archived ones</td></tr>
           <tr class="hl"><th scope="row">Blend v2 lending pools</th><td><code>blend:</code></td><td>a private stack: comet backstop token, emitter, backstop, pool factory, mock oracle, then the pool, reserves, backstop deposit, activation, supply and borrow</td></tr>
         </tbody>
       </table>
@@ -406,7 +406,7 @@ Lock: examples/agent-payments.lock.json
     </div>
     <div class="code">
       <button class="copy" type="button" data-copy="ci">Copy</button>
-<pre id="ci" tabindex="0" aria-label="GitHub Action workflow snippet">- uses: JoseCToscano/seedbed@main
+<pre id="ci" tabindex="0" aria-label="GitHub Action workflow snippet">- uses: JoseCToscano/seedbed@v0.1.0
   id: seed
   with:
     scenario: seedbed.yaml
@@ -420,7 +420,7 @@ Lock: examples/agent-payments.lock.json
   <div class="wrap two">
     <div>
       <p class="eyebrow">Quickstart</p>
-      <h2 id="qs-h">A market in under a minute.</h2>
+      <h2 id="qs-h">A market in about a minute.</h2>
       <p>Node 20+. Your seed is created at <code>.seedbed/seed</code> (git-ignored). <code>seedbed env</code> writes wallet secrets to a git-ignored file for your tests; Seedbed never prints secrets.</p>
     </div>
     <div class="code">
@@ -428,7 +428,7 @@ Lock: examples/agent-payments.lock.json
 <pre id="qs" tabindex="0" aria-label="Quickstart commands">git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install
 pnpm seedbed plan  -f examples/stablecoin-fx.yaml   # read-only diff
-pnpm seedbed apply -f examples/stablecoin-fx.yaml   # about 50 s
+pnpm seedbed apply -f examples/stablecoin-fx.yaml   # about a minute
 pnpm seedbed apply -f examples/stablecoin-fx.yaml   # "No changes."
 pnpm seedbed doctor -f examples/stablecoin-fx.yaml  # health + fixes</pre>
     </div>

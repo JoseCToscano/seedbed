@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync } from "node:fs";
 import { Keypair } from "@stellar/stellar-sdk";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readMainnetMarket, scenarioFromSnapshot, resolveMainnetAsset, type Snapshot } from "../src/importer.js";
+import { readMainnetMarket, scenarioFromSnapshot, resolveMainnetAsset, schemaRefFor, type Snapshot } from "../src/importer.js";
 import { parseScenario } from "../src/scenario.js";
 import { bookOffers } from "../src/book.js";
 import { plan, resolve } from "../src/planner.js";
@@ -46,6 +46,16 @@ describe("scenarioFromSnapshot", () => {
     const keys = Object.fromEntries(scenario.accounts.map((a) => [a, Keypair.random().publicKey()]));
     const res = resolve(scenario, (a) => keys[a]);
     expect(plan(scenario, res, { accounts: {}, sacs: {}, soroswap: {} }).warnings).toEqual([]);
+  });
+
+  it("points the editor schema at the bundled file relative to wherever the YAML is written", () => {
+    const schema = join(process.cwd(), "schema", "seedbed.schema.json");
+    expect(schemaRefFor("my-market.yaml")).toBe("schema/seedbed.schema.json"); // repo root, as in the README
+    expect(schemaRefFor("examples/x.yaml")).toBe("../schema/seedbed.schema.json");
+    expect(schemaRefFor(join(tmpdir(), "app", "seedbed.yaml"), schema)).toMatch(/^(\.\.\/)+.*schema\/seedbed\.schema\.json$/);
+    expect(readFileSync(schemaRefFor("examples/x.yaml").replace("../", ""), "utf8")).toContain("seedbed.yaml");
+    const { yaml } = scenarioFromSnapshot(eurc, { name: "m", schema: schemaRefFor("my-market.yaml") });
+    expect(yaml.split("\n")[0]).toBe("# yaml-language-server: $schema=schema/seedbed.schema.json");
   });
 
   it("refuses a book with an empty side, and explicit levels that cross", () => {

@@ -57,12 +57,12 @@ program.command("import").description("read a mainnet market (read-only) and wri
   .requiredOption("--base <asset>", "XLM, USDC, EURC or CODE:ISSUER (mainnet)").requiredOption("--quote <asset>", "XLM, USDC, EURC or CODE:ISSUER (mainnet)")
   .option("--levels <n>", "levels per side", "10").option("--max-depth <n>", "max base amount per side on testnet").option("--name <name>", "scenario name")
   .option("-o, --out <path>", "output file", "seedbed.yaml").option("--force", "overwrite the output file").action(async (o) => {
-    const { readMainnetMarket, resolveMainnetAsset, scenarioFromSnapshot } = await import("./importer.js");
+    const { readMainnetMarket, resolveMainnetAsset, scenarioFromSnapshot, schemaRefFor } = await import("./importer.js");
     if (existsSync(o.out) && !o.force) { console.error(`${o.out} exists; pass --force to overwrite`); process.exitCode = 1; return; }
     const [base, quote] = [resolveMainnetAsset(o.base), resolveMainnetAsset(o.quote)];
     const snap = await readMainnetMarket(base, quote, Math.max(Number(o.levels), 1));
     const name = o.name ?? `mainnet-${o.base}-${o.quote}`.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32);
-    const { yaml, scale } = scenarioFromSnapshot(snap, { name, levels: Number(o.levels), maxDepth: o.maxDepth ? Number(o.maxDepth) : undefined });
+    const { yaml, scale } = scenarioFromSnapshot(snap, { name, levels: Number(o.levels), maxDepth: o.maxDepth ? Number(o.maxDepth) : undefined, schema: schemaRefFor(o.out) });
     writeFileSync(o.out, yaml);
     console.log(`Read mainnet ${o.base}/${o.quote} at ledger ${snap.ledger} (${snap.closed_at}): ${snap.order_book.asks.length} asks, ${snap.order_book.bids.length} bids${snap.pool ? ", 1 AMM pool" : ""}.`);
     console.log(`Wrote ${o.out} (amounts x${scale.toPrecision(3)}). Next: seedbed apply -f ${o.out}`);

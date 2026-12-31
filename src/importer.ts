@@ -2,7 +2,14 @@
 // reproduces its shape on testnet with your own look-alike assets: the same price levels, the same depth profile
 // (scaled), the classic AMM pool's reserve ratio, stamped with the mainnet ledger it was read at.
 import { Document, isScalar, visit } from "yaml";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { validateScenario, type Scenario } from "./scenario.js";
+
+/** The bundled JSON schema, as a path relative to the file being written (for the yaml-language-server modeline). */
+export function schemaRefFor(outFile: string, schema = join(dirname(fileURLToPath(import.meta.url)), "..", "schema", "seedbed.schema.json")): string {
+  return relative(dirname(resolve(outFile)), schema).split(sep).join("/");
+}
 
 export const MAINNET_HORIZON = process.env.SEEDBED_MAINNET_HORIZON_URL ?? "https://horizon.stellar.org";
 /** Circle's mainnet issuers, so `--base EURC --quote USDC` works without typing them. */
@@ -59,7 +66,7 @@ export async function readMainnetMarket(base: string, quote: string, levels = 20
 const code = (k: string) => (k === "native" ? "XLM" : k.split(":")[0]);
 const round7 = (n: number) => Math.round(n * 1e7) / 1e7;
 
-export interface ImportOptions { name: string; levels?: number; /** max base amount per side on testnet (scales everything) */ maxDepth?: number; ammQuote?: number }
+export interface ImportOptions { name: string; /** $schema path for editors, relative to the output file */ schema?: string; levels?: number; /** max base amount per side on testnet (scales everything) */ maxDepth?: number; ammQuote?: number }
 
 /**
  * Pure: snapshot -> scenario. Horizon's bid `amount` is in the quote asset, so base = amount / price.
@@ -95,7 +102,7 @@ export function scenarioFromSnapshot(s: Snapshot, o: ImportOptions): { scenario:
   const scenario = validateScenario(structuredClone(doc));
   const best = (l: [number, number][], f: (...x: number[]) => number) => f(...l.map((x) => x[0]));
   const header = [
-    "# yaml-language-server: $schema=../schema/seedbed.schema.json",
+    ...(o.schema ? [`# yaml-language-server: $schema=${o.schema}`] : []),
     `# Imported by \`seedbed import\` from Stellar mainnet (read-only, ${s.horizon}) at ledger ${s.ledger}, ${s.closed_at}.`,
     `# Source: ${code(s.base)} ${s.base === "native" ? "(native)" : s.base.split(":")[1]} / ${code(s.quote)} ${s.quote === "native" ? "(native)" : s.quote.split(":")[1]}.`,
     `# Top ${asks.length} asks and ${bids.length} bids at their mainnet prices (best bid ${best(bids, Math.max)}, best ask ${best(asks, Math.min)});`,

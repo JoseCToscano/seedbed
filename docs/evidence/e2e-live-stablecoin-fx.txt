@@ -1,13 +1,13 @@
 # e2e-live: stablecoin-fx on public Stellar testnet, fresh clone + fresh seed
-# date: 2026-12-31T02:31:46Z   node: v24.22.2
-# commit: 632ebc5186f26a22c954fb5dd2f563f95ec5ad74
+# date: 2026-12-31T03:44:53Z   node: v24.22.2
+# commit: 740410bf53c0454cf48a1390161df02a3139d9db
 (install ok)
 
 $ npx -y pnpm@12.16.1 -s seedbed plan -f examples/stablecoin-fx.yaml
 $ tsx src/cli.ts plan -f examples/stablecoin-fx.yaml
-+ fund issuer (GAAVTQJFCG63WWTYFDCCOL532WV5ZQEN6WPS36WQ5IPJVCZZWBTTA4OD) via friendbot
-+ fund maker (GDCGMQKCWU7TKUK4D3QZ7OGFGON5K4RMFOYULP3HHJPHG7JOWJIIVZRG) via friendbot
-+ fund trader (GDJOIXRJSCBYITCOEDNCYVP6S37HY7Q4DYPODUMH43PRDQOBNLJZJ4EX) via friendbot
++ fund issuer (GDBFDHX6VELUXYAC73VTM6AQ67OARMALLP2OURJJUJS4HJLGNZNE53WX) via friendbot
++ fund maker (GABYYFTHHIFP4RPNO6MYMYFLAEYOSHPQ4QL2AYTHZCQNYC2FBCUTQQAS) via friendbot
++ fund trader (GBBS5A4QQXQZ3LQ32VCIN5UU3HTJXX5MUONWS72IOYBHKIGNWI7QEQBP) via friendbot
 + trustline trader -> USDC
 + trustline trader -> EURC
 + trustline maker -> EURC
@@ -18,7 +18,7 @@ $ tsx src/cli.ts plan -f examples/stablecoin-fx.yaml
 + mint 16400.4107654 USDC to maker
 + deploy SAC for USDC
 + deploy SAC for EURC
-+ AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool a20f4876…)
++ AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool c8fb28a5…)
 + ask 666.6666667 EURC @ 1.0810800 USDC by maker
 + ask 1333.3333333 EURC @ 1.0821600 USDC by maker
 + ask 2000.0000000 EURC @ 1.0832400 USDC by maker
@@ -32,14 +32,14 @@ $ tsx src/cli.ts plan -f examples/stablecoin-fx.yaml
 + Soroswap EURC/USDC add_liquidity 5000.0000000 + 5400.0000000 by maker
 
 Plan: 25 change(s). Run `seedbed apply -f examples/stablecoin-fx.yaml` to apply.
-[exit 0, 3 s]
+[exit 0, 2 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed apply -f examples/stablecoin-fx.yaml
 $ tsx src/cli.ts apply -f examples/stablecoin-fx.yaml
-+ fund issuer (GAAVTQJFCG63WWTYFDCCOL532WV5ZQEN6WPS36WQ5IPJVCZZWBTTA4OD) via friendbot
-+ fund maker (GDCGMQKCWU7TKUK4D3QZ7OGFGON5K4RMFOYULP3HHJPHG7JOWJIIVZRG) via friendbot
-+ fund trader (GDJOIXRJSCBYITCOEDNCYVP6S37HY7Q4DYPODUMH43PRDQOBNLJZJ4EX) via friendbot
-tx 8ab2b13e8b1a6ee98aabac69f1a15d603631a17dc7597d6661723f40c56e481b (19 changes)  https://stellar.expert/explorer/testnet/tx/8ab2b13e8b1a6ee98aabac69f1a15d603631a17dc7597d6661723f40c56e481b
++ fund issuer (GDBFDHX6VELUXYAC73VTM6AQ67OARMALLP2OURJJUJS4HJLGNZNE53WX) via friendbot
++ fund maker (GABYYFTHHIFP4RPNO6MYMYFLAEYOSHPQ4QL2AYTHZCQNYC2FBCUTQQAS) via friendbot
++ fund trader (GBBS5A4QQXQZ3LQ32VCIN5UU3HTJXX5MUONWS72IOYBHKIGNWI7QEQBP) via friendbot
+tx 6387b919dd9ac1d7e9f9b8191aea0c4b9fd761f840ca2971ab61966455895200 (19 changes)  https://stellar.expert/explorer/testnet/tx/6387b919dd9ac1d7e9f9b8191aea0c4b9fd761f840ca2971ab61966455895200
     + trustline trader -> USDC
     + trustline trader -> EURC
     + trustline maker -> EURC
@@ -48,7 +48,7 @@ tx 8ab2b13e8b1a6ee98aabac69f1a15d603631a17dc7597d6661723f40c56e481b (19 changes)
     + mint 5000.0000000 EURC to trader
     + mint 15000.0000000 EURC to maker
     + mint 16400.4107654 USDC to maker
-    + AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool a20f4876…)
+    + AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool c8fb28a5…)
     + ask 666.6666667 EURC @ 1.0810800 USDC by maker
     + ask 1333.3333333 EURC @ 1.0821600 USDC by maker
     + ask 2000.0000000 EURC @ 1.0832400 USDC by maker
@@ -59,42 +59,42 @@ tx 8ab2b13e8b1a6ee98aabac69f1a15d603631a17dc7597d6661723f40c56e481b (19 changes)
     + bid 2000.0000000 EURC @ 1.0767600 USDC by maker
     + bid 2666.6666667 EURC @ 1.0756800 USDC by maker
     + bid 3333.3333333 EURC @ 1.0746000 USDC by maker
-tx 2198127844583992f1c6f81ccd12c0f20277a1cbf8ee555e148cea521ec3768c  https://stellar.expert/explorer/testnet/tx/2198127844583992f1c6f81ccd12c0f20277a1cbf8ee555e148cea521ec3768c
+tx f4709a41caf2c3015060626f2fdde6741305dfb2486b8ec342e542fc8c4f971b  https://stellar.expert/explorer/testnet/tx/f4709a41caf2c3015060626f2fdde6741305dfb2486b8ec342e542fc8c4f971b
     + deploy SAC for USDC
-tx 450aa08654682333c59f538f641ebdf69c3e14f59c369606601e0e6bc12f8740  https://stellar.expert/explorer/testnet/tx/450aa08654682333c59f538f641ebdf69c3e14f59c369606601e0e6bc12f8740
+tx 27efc5e437cd2d733be6951216cdb570ce9e83d251b4aafb6d37d32950abb58f  https://stellar.expert/explorer/testnet/tx/27efc5e437cd2d733be6951216cdb570ce9e83d251b4aafb6d37d32950abb58f
     + deploy SAC for EURC
-tx 73d4c406077fd5c3ba2821fd7fdc4f2e1ad8f9796010a0cba513143e0ad5bbf5  https://stellar.expert/explorer/testnet/tx/73d4c406077fd5c3ba2821fd7fdc4f2e1ad8f9796010a0cba513143e0ad5bbf5
+tx 602bc38c7b25076796fd8ba44c759169ad0b93cb9d48f1cb543a526ff49cdf68  https://stellar.expert/explorer/testnet/tx/602bc38c7b25076796fd8ba44c759169ad0b93cb9d48f1cb543a526ff49cdf68
     + Soroswap EURC/USDC add_liquidity 5000.0000000 + 5400.0000000 by maker
-tx 7981b4e5b7e51e919383ffbc05b0ecff7ecdca6cabc1f374e700bb70e64e1229  https://stellar.expert/explorer/testnet/tx/7981b4e5b7e51e919383ffbc05b0ecff7ecdca6cabc1f374e700bb70e64e1229
-    ~ extend TTL of 2 contract instance(s) to 60 days (CCN7NW…, CC7H5X…)
-tx 6d4283eec882be08f60b1c517cfcec66382320d041c7704136951b4ee37d0c43  https://stellar.expert/explorer/testnet/tx/6d4283eec882be08f60b1c517cfcec66382320d041c7704136951b4ee37d0c43
-    ~ extend TTL of 1 contract instance(s) to 60 days (CAIGYY…)
+tx dec3db4109b4aedda9f0243458d6a8e3e2ec9de1393b0959b99df21f5f58d2db  https://stellar.expert/explorer/testnet/tx/dec3db4109b4aedda9f0243458d6a8e3e2ec9de1393b0959b99df21f5f58d2db
+    ~ extend TTL of 2 contract instance(s) to 60 days (CA2QYD…, CASGLU…)
+tx 24a94eacca75e0d594fac7cffa02cb1075fcb91cca69209c77c6f71918226531  https://stellar.expert/explorer/testnet/tx/24a94eacca75e0d594fac7cffa02cb1075fcb91cca69209c77c6f71918226531
+    ~ extend TTL of 1 contract instance(s) to 60 days (CDCJHO…)
 
 Applied 27 change(s) in 6 transaction(s).
 Lock: examples/stablecoin-fx.lock.json
-[exit 0, 47 s]
+[exit 0, 54 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed apply -f examples/stablecoin-fx.yaml
 $ tsx src/cli.ts apply -f examples/stablecoin-fx.yaml
 No changes. Testnet matches examples/stablecoin-fx.yaml.
 Lock: examples/stablecoin-fx.lock.json
-[exit 0, 1 s]
+[exit 0, 2 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed destroy -f examples/stablecoin-fx.yaml --yes
 $ tsx src/cli.ts destroy -f examples/stablecoin-fx.yaml --yes
-tx c17050fa697c4a3c6e46635fd625e093dc66682e3774367ff42eadb9b8a64cf6  https://stellar.expert/explorer/testnet/tx/c17050fa697c4a3c6e46635fd625e093dc66682e3774367ff42eadb9b8a64cf6
-    - offer 1526356 by maker (666.6666667 EURC -> USDC)
-    - offer 1526357 by maker (1333.3333333 EURC -> USDC)
-    - offer 1526358 by maker (2000.0000000 EURC -> USDC)
-    - offer 1526359 by maker (2666.6666667 EURC -> USDC)
-    - offer 1526360 by maker (3333.3333333 EURC -> USDC)
-    - offer 1526361 by maker (719.2800001 USDC -> EURC)
-    - offer 1526362 by maker (1437.1200000 USDC -> EURC)
-    - offer 1526363 by maker (2153.5200000 USDC -> EURC)
-    - offer 1526364 by maker (2868.4800001 USDC -> EURC)
-    - offer 1526365 by maker (3582.0000000 USDC -> EURC)
-    - AMM withdraw 692.8203230 shares by maker (pool a20f4876…)
-tx bf8800af2421d48bef302718da81d1b78b1577f3ebb287a28cccee8af13a9c1f  https://stellar.expert/explorer/testnet/tx/bf8800af2421d48bef302718da81d1b78b1577f3ebb287a28cccee8af13a9c1f
+tx 150ac6613eb32c2c35748d2ff237fa50e54175b93394d5d2b2f08abce2cf039b  https://stellar.expert/explorer/testnet/tx/150ac6613eb32c2c35748d2ff237fa50e54175b93394d5d2b2f08abce2cf039b
+    - offer 1527134 by maker (666.6666667 EURC -> USDC)
+    - offer 1527135 by maker (1333.3333333 EURC -> USDC)
+    - offer 1527136 by maker (2000.0000000 EURC -> USDC)
+    - offer 1527137 by maker (2666.6666667 EURC -> USDC)
+    - offer 1527138 by maker (3333.3333333 EURC -> USDC)
+    - offer 1527139 by maker (719.2800001 USDC -> EURC)
+    - offer 1527140 by maker (1437.1200000 USDC -> EURC)
+    - offer 1527141 by maker (2153.5200000 USDC -> EURC)
+    - offer 1527142 by maker (2868.4800001 USDC -> EURC)
+    - offer 1527143 by maker (3582.0000000 USDC -> EURC)
+    - AMM withdraw 692.8203230 shares by maker (pool c8fb28a5…)
+tx 6890139c85aef6aa92dab5b42facca23f3ae0792074c2b7f23589adfbad0c7ba  https://stellar.expert/explorer/testnet/tx/6890139c85aef6aa92dab5b42facca23f3ae0792074c2b7f23589adfbad0c7ba
     - return 10000.0000000 EURC from maker to issuer
     - return 11000.4107654 USDC from maker to issuer
     - return 5000.0000000 EURC from trader to issuer
@@ -111,8 +111,8 @@ Destroyed in 2 transaction(s). Contracts (SACs, pairs) cannot be deleted and wil
 
 $ npx -y pnpm@12.16.1 -s seedbed plan -f examples/stablecoin-fx.yaml
 $ tsx src/cli.ts plan -f examples/stablecoin-fx.yaml
-+ fund maker (GDCGMQKCWU7TKUK4D3QZ7OGFGON5K4RMFOYULP3HHJPHG7JOWJIIVZRG) via friendbot
-+ fund trader (GDJOIXRJSCBYITCOEDNCYVP6S37HY7Q4DYPODUMH43PRDQOBNLJZJ4EX) via friendbot
++ fund maker (GABYYFTHHIFP4RPNO6MYMYFLAEYOSHPQ4QL2AYTHZCQNYC2FBCUTQQAS) via friendbot
++ fund trader (GBBS5A4QQXQZ3LQ32VCIN5UU3HTJXX5MUONWS72IOYBHKIGNWI7QEQBP) via friendbot
 + trustline trader -> USDC
 + trustline trader -> EURC
 + trustline maker -> EURC
@@ -121,7 +121,7 @@ $ tsx src/cli.ts plan -f examples/stablecoin-fx.yaml
 + mint 5000.0000000 EURC to trader
 + mint 10000.0000000 EURC to maker
 + mint 11000.4107654 USDC to maker
-+ AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool a20f4876…)
++ AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool c8fb28a5…)
 + ask 666.6666667 EURC @ 1.0810800 USDC by maker
 + ask 1333.3333333 EURC @ 1.0821600 USDC by maker
 + ask 2000.0000000 EURC @ 1.0832400 USDC by maker
@@ -134,14 +134,14 @@ $ tsx src/cli.ts plan -f examples/stablecoin-fx.yaml
 + bid 3333.3333333 EURC @ 1.0746000 USDC by maker
 
 Plan: 21 change(s). Run `seedbed apply -f examples/stablecoin-fx.yaml` to apply.
-[exit 0, 1 s]
+[exit 0, 2 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed reset-recover -f examples/stablecoin-fx.yaml
 $ tsx src/cli.ts reset-recover -f examples/stablecoin-fx.yaml
-2/3 account(s) missing (maker, trader) although the lock says they existed: testnet was reset. Rebuilding at the same addresses.
-+ fund maker (GDCGMQKCWU7TKUK4D3QZ7OGFGON5K4RMFOYULP3HHJPHG7JOWJIIVZRG) via friendbot
-+ fund trader (GDJOIXRJSCBYITCOEDNCYVP6S37HY7Q4DYPODUMH43PRDQOBNLJZJ4EX) via friendbot
-tx 17475f611deab5045d095e69fd1be7434f6d5fc5208f9827629196af86681c43 (19 changes)  https://stellar.expert/explorer/testnet/tx/17475f611deab5045d095e69fd1be7434f6d5fc5208f9827629196af86681c43
+2/3 account(s) missing (maker, trader) although the lock lists them (destroyed, or a testnet reset). Rebuilding at the same addresses.
++ fund maker (GABYYFTHHIFP4RPNO6MYMYFLAEYOSHPQ4QL2AYTHZCQNYC2FBCUTQQAS) via friendbot
++ fund trader (GBBS5A4QQXQZ3LQ32VCIN5UU3HTJXX5MUONWS72IOYBHKIGNWI7QEQBP) via friendbot
+tx 44fad7371820438ad72025b53c3e060548acf638f426bde11414288130fd4a6f (19 changes)  https://stellar.expert/explorer/testnet/tx/44fad7371820438ad72025b53c3e060548acf638f426bde11414288130fd4a6f
     + trustline trader -> USDC
     + trustline trader -> EURC
     + trustline maker -> EURC
@@ -150,7 +150,7 @@ tx 17475f611deab5045d095e69fd1be7434f6d5fc5208f9827629196af86681c43 (19 changes)
     + mint 5000.0000000 EURC to trader
     + mint 10000.0000000 EURC to maker
     + mint 11000.4107654 USDC to maker
-    + AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool a20f4876…)
+    + AMM XLM/USDC deposit 2000.0000000 + 240.0000000 by maker (pool c8fb28a5…)
     + ask 666.6666667 EURC @ 1.0810800 USDC by maker
     + ask 1333.3333333 EURC @ 1.0821600 USDC by maker
     + ask 2000.0000000 EURC @ 1.0832400 USDC by maker
@@ -164,13 +164,13 @@ tx 17475f611deab5045d095e69fd1be7434f6d5fc5208f9827629196af86681c43 (19 changes)
 
 Applied 21 change(s) in 1 transaction(s).
 Lock: examples/stablecoin-fx.lock.json
-[exit 0, 22 s]
+[exit 0, 20 s]
 
 $ npx -y pnpm@12.16.1 -s seedbed apply -f examples/stablecoin-fx.yaml
 $ tsx src/cli.ts apply -f examples/stablecoin-fx.yaml
 No changes. Testnet matches examples/stablecoin-fx.yaml.
 Lock: examples/stablecoin-fx.lock.json
-[exit 0, 2 s]
+[exit 0, 5 s]
 
 $ diff <(jq .accounts lock-after-first-apply) <(jq .accounts lock-now)
 same addresses: yes

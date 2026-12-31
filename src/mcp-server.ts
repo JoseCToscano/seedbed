@@ -96,11 +96,12 @@ export function createServer(home = process.env.SEEDBED_HOME ?? ".seedbed"): Mcp
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, async (a) => {
     try {
-      const { readMainnetMarket, resolveMainnetAsset, scenarioFromSnapshot } = await import("./importer.js");
+      const { readMainnetMarket, resolveMainnetAsset, scenarioFromSnapshot, schemaRefFor } = await import("./importer.js");
       const snap = await readMainnetMarket(resolveMainnetAsset(a.base), resolveMainnetAsset(a.quote), a.levels ?? 10);
       const name = a.name ?? `mainnet-${a.base}-${a.quote}`.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32);
-      const { scenario, yaml } = scenarioFromSnapshot(snap, { name, levels: a.levels, maxDepth: a.max_depth });
-      writeFileSync(join(SCENARIOS, `${scenario.name}.yaml`), yaml);
+      const out = join(SCENARIOS, `${name}.yaml`);
+      const { scenario, yaml } = scenarioFromSnapshot(snap, { name, levels: a.levels, maxDepth: a.max_depth, schema: schemaRefFor(out) });
+      writeFileSync(out, yaml);
       return text({ name: scenario.name, mainnet_ledger: snap.ledger, read_at: snap.closed_at, yaml, next: `seedbed_apply with name "${scenario.name}"` });
     } catch (e) { return fail(e); }
   });

@@ -3,9 +3,6 @@
 Every log here is a real run on public Stellar testnet unless it says otherwise. Transaction hashes link to
 stellar.expert. Addresses come from throwaway seeds.
 
-The e2e-live logs were recorded before the reset-recover message was reworded: where they print "testnet was reset",
-the accounts were gone because `destroy` merged them (a simulated reset), not because of a public testnet reset.
-
 | File | What it shows |
 |---|---|
 | [e2e-live-agent-payments.txt](e2e-live-agent-payments.txt) | Fresh clone, fresh seed: plan, apply, a second apply prints "No changes", destroy, reset-recover at the same addresses, "No changes" again |

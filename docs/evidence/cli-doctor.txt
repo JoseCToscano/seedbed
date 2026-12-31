@@ -1,4 +1,4 @@
-# seedbed doctor on live testnet environments (built by the e2e-live-*.txt runs)
+# seedbed doctor on live testnet environments (built by fresh-seed e2e-live.sh runs at commit 632ebc5)
 # date: 2026-12-31T02:35:39Z   commit: 3a3df7c
 
 ## stablecoin-fx: healthy, then a trader sells 1500 EURC into the maker's bids

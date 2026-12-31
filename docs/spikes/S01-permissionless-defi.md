@@ -30,4 +30,6 @@ from the Blend v2.1 testnet pools). There is no permissionless way around it on 
 - **Second tier:** Soroswap pairs (router `add_liquidity` with SAC addresses) — permissionless, confirmed.
 - **Blend:** `seedbed` can deploy a Blend pool in Setup/on-ice state on the shared deployment (useful for UI work, no
   borrowing). Full borrowing needs a self-deployed Blend stack (backstop, emitter, comet, pool factory deployed from the wasm
-  hashes already on testnet, with our own BLND-like token). That is a stretch goal, not in the baseline.
+  hashes already on testnet, with our own BLND-like token). That was a stretch goal at the time.
+- **Superseded:** [S02](S02-own-blend-stack.md) built that private Blend stack through to a real borrow, and seedbed
+  ships it as the `blend:` section.
