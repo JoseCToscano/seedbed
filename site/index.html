@@ -55,6 +55,10 @@ section{padding:4.5rem 0;border-top:1px solid var(--rule)}
 .problem{border-left:3px solid var(--clay);padding:.2rem 0 .2rem 1rem;margin:1.8rem 0 2.2rem;max-width:46rem;color:var(--ink-2)}
 .problem p{margin:0}
 .problem strong{color:var(--ink)}
+.proof{list-style:none;margin:0 0 2.2rem;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;max-width:58rem}
+.proof li{border-top:2px solid var(--ink);padding-top:.6rem;font-size:.92rem;color:var(--ink-2)}
+.proof b{display:block;font:600 1.15rem/1.25 var(--serif);color:var(--ink);margin-bottom:.2rem}
+@media (max-width:720px){.proof{grid-template-columns:minmax(0,1fr)}}
 .cta{display:flex;flex-wrap:wrap;gap:.8rem}
 .btn{display:inline-flex;align-items:center;gap:.5rem;font:600 1rem var(--mono);padding:.8rem 1.3rem;border-radius:4px;text-decoration:none;border:2px solid var(--ink);min-height:44px}
 .btn-primary{background:var(--ink);color:var(--paper)}
@@ -167,6 +171,7 @@ footer p{margin:0}
   </a>
   <nav aria-label="Sections">
     <a href="#seed">What it seeds</a>
+    <a href="#doctor">Doctor</a>
     <a href="#mcp">MCP</a>
     <a href="#quickstart">Quickstart</a>
     <a class="gh" href="https://github.com/JoseCToscano/seedbed">GitHub</a>
@@ -177,12 +182,16 @@ footer p{margin:0}
 <div class="wrap hero" id="top">
   <p class="tag">seedbed.yaml → Stellar testnet</p>
   <h1>Declarative testnet <em>economies</em> for Stellar.</h1>
-  <p class="lede" style="margin-top:1.4rem">Describe the assets, wallets, order books and pools your app needs in one file.
-    <code>seedbed apply</code> builds them on testnet. Run it again and nothing changes.</p>
+  <p class="lede" style="margin-top:1.4rem">Describe the wallets, assets, order books, pools and an active Blend lending pool your app needs in one file.
+    <code>seedbed apply</code> builds them on testnet. Run it again and nothing changes. After a testnet reset, it comes back at the same addresses.</p>
   <div class="problem">
-    <p><strong>The problem</strong> (Stellar Hacks Telegram, paraphrased): EURC is hard to get on testnet (#13158), Circle USDC is missing from the Blend v2.1 testnet pools (#13512), a Blend backstop needs about 245k testnet BLND (#13568), and testnet state and rent spikes break demos (#12711). One builder asked for exactly this harness (#13169).
-    Testnet resets and expired contract rent break demos the night before judging.</p>
+    <p><strong>The problem</strong> (Stellar Hacks Telegram, paraphrased): EURC is hard to get on testnet (#13158), Circle USDC is missing from the Blend v2.1 testnet pools (#13512), a Blend backstop needs about 245k testnet BLND (#13568), and testnet state and rent spikes break demos (#12711). One builder asked for exactly this harness (#13169).</p>
   </div>
+  <ul class="proof" aria-label="Proof">
+    <li><b>All 3 examples, live</b>fresh clone and seed: apply, "No changes", destroy, reset-recover at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-stablecoin-fx.txt">FX</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-lending-demo.txt">Blend</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-agent-payments.txt">payments</a>)</li>
+    <li><b>77 offline tests, ~1 s</b>a fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>)</li>
+    <li><b>A real Blend borrow</b>an active v2 pool on a private stack, no BLND from anyone (<a href="#seed">transactions below</a>)</li>
+  </ul>
   <div class="cta">
     <a class="btn btn-primary" href="#quickstart">Quickstart <span aria-hidden="true">↓</span></a>
     <a class="btn btn-ghost" href="https://github.com/JoseCToscano/seedbed">GitHub <span aria-hidden="true">↗</span></a>
@@ -339,6 +348,20 @@ Lock: examples/agent-payments.lock.json
   </div>
 </section>
 
+<section id="doctor" aria-labelledby="doctor-h">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">seedbed doctor</p>
+      <h2 id="doctor-h">Why the demo broke, and what breaks next.</h2>
+    </div>
+    <div>
+      <p style="margin-top:0"><code>plan</code> says what <code>apply</code> would change. <code>doctor</code> explains it and looks ahead: a testnet reset (recognised from the lock file), archived contracts and the days left on the rest,
+        Blend oracle prices past Blend's 24 h limit, pools that are not active, book levels a taker filled, short balances, a fee payer running dry. Each finding names the command that fixes it.
+        Agents get it as the <code>seedbed_doctor</code> tool (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/cli-doctor.txt">run log</a>).</p>
+    </div>
+  </div>
+</section>
+
 <section id="mcp" aria-labelledby="mcp-h">
   <div class="wrap">
     <p class="eyebrow">MCP server</p>
@@ -350,6 +373,7 @@ Lock: examples/agent-payments.lock.json
       <li><code>seedbed_lending_pool</code><p>"An active Blend pool where I can borrow USDC against XLM": private Blend stack, reserves, backstop, lender and borrower positions, with progress per transaction.</p></li>
       <li><code>seedbed_wallets</code><p>Funded payer/payee wallets holding an asset with its SAC, for payment and agent tests.</p></li>
       <li><code>seedbed_plan / seedbed_apply</code><p>Any scenario, inline YAML or by name.</p></li>
+      <li><code>seedbed_doctor</code><p>What is broken or about to break in an environment, with the fix for each finding.</p></li>
       <li><code>seedbed_list_scenarios, seedbed_addresses</code><p>Bundled examples, saved scenarios, lock files.</p></li>
       <li><code>seedbed_write_env</code><p>Writes keypairs to a local file and returns only the path.</p></li>
     </ul>
@@ -362,7 +386,7 @@ Lock: examples/agent-payments.lock.json
     <div>
       <p class="eyebrow">GitHub Action</p>
       <h2 id="ci-h">Seed testnet in CI.</h2>
-      <p>Pass a seed secret for stable addresses across runs, or omit it for fresh ones. The repo runs its own action on every push to main: apply, then a second apply that must report no changes.</p>
+      <p>Pass a seed secret for stable addresses across runs, or omit it for fresh ones. The repo's e2e workflow runs this action on each example (on demand and weekly): apply, then a second apply that must report no changes. The default CI job needs no secrets and no network.</p>
     </div>
     <div class="code">
       <button class="copy" type="button" data-copy="ci">Copy</button>
@@ -380,7 +404,7 @@ Lock: examples/agent-payments.lock.json
   <div class="wrap two">
     <div>
       <p class="eyebrow">Quickstart</p>
-      <h2 id="qs-h">A market in about a minute.</h2>
+      <h2 id="qs-h">A market in under a minute.</h2>
       <p>Node 20+. Your seed is created at <code>.seedbed/seed</code> (git-ignored). <code>seedbed env</code> writes wallet secrets to a git-ignored file for your tests; Seedbed never prints secrets.</p>
     </div>
     <div class="code">
@@ -388,9 +412,9 @@ Lock: examples/agent-payments.lock.json
 <pre id="qs" tabindex="0" aria-label="Quickstart commands">git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install
 pnpm seedbed plan  -f examples/stablecoin-fx.yaml   # read-only diff
-pnpm seedbed apply -f examples/stablecoin-fx.yaml   # ~1 min
+pnpm seedbed apply -f examples/stablecoin-fx.yaml   # measured 47 s
 pnpm seedbed apply -f examples/stablecoin-fx.yaml   # "No changes."
-pnpm seedbed addresses -f examples/stablecoin-fx.yaml</pre>
+pnpm seedbed doctor -f examples/stablecoin-fx.yaml  # health + fixes</pre>
     </div>
   </div>
 </section>

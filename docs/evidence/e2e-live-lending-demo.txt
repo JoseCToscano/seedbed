@@ -1,0 +1,241 @@
+# e2e-live: lending-demo on public Stellar testnet, fresh clone + fresh seed
+# date: 2026-12-31T02:32:06Z   node: v24.22.2
+# commit: 632ebc5186f26a22c954fb5dd2f563f95ec5ad74
+(install ok)
+
+$ npx -y pnpm@12.16.1 -s seedbed plan -f examples/lending-demo.yaml
+$ tsx src/cli.ts plan -f examples/lending-demo.yaml
++ fund issuer (GBYFP2ABQL7GZDRTECTKWGQN6CWPK2IKU5WH2FIFXG7P6JGO3ANLF666) via friendbot
++ fund maker (GAIPCZ5YWRHYCEH7ZUEE5OUKKZA3JYUZ2F54XZ6XN4PJRN3EPOB3B3Z3) via friendbot
++ fund lender (GBATZB4HWZAQQGIB6BONCAQ7WKV6LTCH3MFNKD7NJJDEPGXSCXD33JCG) via friendbot
++ fund borrower (GDDHRX2C53CCE7GJIQVXV5WJACRBIJ2SUXV2LWGN4FNQNXQQVBGM7U56) via friendbot
++ trustline lender -> USDC
++ trustline borrower -> BTC
++ trustline maker -> BTC
++ trustline maker -> USDC
++ trustline borrower -> USDC
++ mint 70000.0000000 USDC to lender
++ mint 3.0000000 BTC to borrower
++ mint 1.5000000 BTC to maker
++ mint 142717.5948614 USDC to maker
++ deploy SAC for USDC
++ deploy SAC for BTC
++ deploy SAC for BLND
++ AMM XLM/USDC deposit 3000.0000000 + 360.0000000 by maker (pool cc04127c…)
++ ask 0.1000000 BTC @ 95047.5000000 USDC by maker
++ ask 0.2000000 BTC @ 95095.0000000 USDC by maker
++ ask 0.3000000 BTC @ 95142.5000000 USDC by maker
++ ask 0.4000000 BTC @ 95190.0000000 USDC by maker
++ bid 0.1000000 BTC @ 94952.5000000 USDC by maker
++ bid 0.2000000 BTC @ 94905.0000000 USDC by maker
++ bid 0.3000000 BTC @ 94857.5000000 USDC by maker
++ bid 0.4000000 BTC @ 94810.0000000 USDC by maker
++ Soroswap BTC/USDC add_liquidity 0.5000000 + 47500.0000000 by maker
++ Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+~ Blend mock oracle prices: USDC=$1, BTC=$95000, XLM=$0.12
++ Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
++ Blend main: lender supply 20000.0000000 USDC
++ Blend main: borrower collateral 1.0000000 BTC, borrow 10000.0000000 USDC
+
+Plan: 31 change(s). Run `seedbed apply -f examples/lending-demo.yaml` to apply.
+[exit 0, 3 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed apply -f examples/lending-demo.yaml
+$ tsx src/cli.ts apply -f examples/lending-demo.yaml
++ fund issuer (GBYFP2ABQL7GZDRTECTKWGQN6CWPK2IKU5WH2FIFXG7P6JGO3ANLF666) via friendbot
++ fund maker (GAIPCZ5YWRHYCEH7ZUEE5OUKKZA3JYUZ2F54XZ6XN4PJRN3EPOB3B3Z3) via friendbot
++ fund lender (GBATZB4HWZAQQGIB6BONCAQ7WKV6LTCH3MFNKD7NJJDEPGXSCXD33JCG) via friendbot
++ fund borrower (GDDHRX2C53CCE7GJIQVXV5WJACRBIJ2SUXV2LWGN4FNQNXQQVBGM7U56) via friendbot
+tx e6440c8b3d2bc61759fb15143de2981d47804b7c8e47eb23039e768eeecd8e23 (18 changes)  https://stellar.expert/explorer/testnet/tx/e6440c8b3d2bc61759fb15143de2981d47804b7c8e47eb23039e768eeecd8e23
+    + trustline lender -> USDC
+    + trustline borrower -> BTC
+    + trustline maker -> BTC
+    + trustline maker -> USDC
+    + trustline borrower -> USDC
+    + mint 70000.0000000 USDC to lender
+    + mint 3.0000000 BTC to borrower
+    + mint 1.5000000 BTC to maker
+    + mint 142717.5948614 USDC to maker
+    + AMM XLM/USDC deposit 3000.0000000 + 360.0000000 by maker (pool cc04127c…)
+    + ask 0.1000000 BTC @ 95047.5000000 USDC by maker
+    + ask 0.2000000 BTC @ 95095.0000000 USDC by maker
+    + ask 0.3000000 BTC @ 95142.5000000 USDC by maker
+    + ask 0.4000000 BTC @ 95190.0000000 USDC by maker
+    + bid 0.1000000 BTC @ 94952.5000000 USDC by maker
+    + bid 0.2000000 BTC @ 94905.0000000 USDC by maker
+    + bid 0.3000000 BTC @ 94857.5000000 USDC by maker
+    + bid 0.4000000 BTC @ 94810.0000000 USDC by maker
+tx 80e86fb65cee876d75765b37759c5e5a08ac076c16dbe7ebe9064d00dab6896e  https://stellar.expert/explorer/testnet/tx/80e86fb65cee876d75765b37759c5e5a08ac076c16dbe7ebe9064d00dab6896e
+    + deploy SAC for USDC
+tx a4d8bc7f43323a4954ce51f1eb4dc67527ffa2e22bfd36edbbef15445bd2db3a  https://stellar.expert/explorer/testnet/tx/a4d8bc7f43323a4954ce51f1eb4dc67527ffa2e22bfd36edbbef15445bd2db3a
+    + deploy SAC for BTC
+tx 9844c3ad68a304c58318f3e01d12cd3ac791954383f2e46833f7cdcbb1091494  https://stellar.expert/explorer/testnet/tx/9844c3ad68a304c58318f3e01d12cd3ac791954383f2e46833f7cdcbb1091494
+    + deploy SAC for BLND
+tx 5fc07ba94510a2e0da61e7a28fd2058dbf8cd5a2d62e9677ffdc9b760c23e222  https://stellar.expert/explorer/testnet/tx/5fc07ba94510a2e0da61e7a28fd2058dbf8cd5a2d62e9677ffdc9b760c23e222
+    + Soroswap BTC/USDC add_liquidity 0.5000000 + 47500.0000000 by maker
+tx ad7daac5e44e7c44f3930ee253e39dd88235d2dce57a1caadf9f5e72ac9b7613  https://stellar.expert/explorer/testnet/tx/ad7daac5e44e7c44f3930ee253e39dd88235d2dce57a1caadf9f5e72ac9b7613
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy comet
+tx c9e867f127c345851be3036d1442c842c1c62aa555a94674c46991ed7885dca5  https://stellar.expert/explorer/testnet/tx/c9e867f127c345851be3036d1442c842c1c62aa555a94674c46991ed7885dca5
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: init comet 80/20
+tx 17360d3b8703df0583398d81b65a30695979171686720d5937a29b59276d9d1a  https://stellar.expert/explorer/testnet/tx/17360d3b8703df0583398d81b65a30695979171686720d5937a29b59276d9d1a
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy emitter
+tx 8f8b513a57fd3bcb0ed189f9d99084105bacf287c787e7eb1bee78d5fb9470e5  https://stellar.expert/explorer/testnet/tx/8f8b513a57fd3bcb0ed189f9d99084105bacf287c787e7eb1bee78d5fb9470e5
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: init emitter
+tx 06970ee8cb3697ed6a05efc812f57ed9a1b49249c22a5df8e4765788908bef8d  https://stellar.expert/explorer/testnet/tx/06970ee8cb3697ed6a05efc812f57ed9a1b49249c22a5df8e4765788908bef8d
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy pool factory
+tx e13028afbe301ed81143d95a733b5dfbe6b6d907fdabfc382490f3167ff0229d  https://stellar.expert/explorer/testnet/tx/e13028afbe301ed81143d95a733b5dfbe6b6d907fdabfc382490f3167ff0229d
+    + Blend stack: comet BLND/USDC 80/20 (1000000.0000000 BLND + 25000.0000000 USDC), emitter, backstop, pool factory
+        blend: deploy backstop
+tx e39286e73806be8a5b888cd61e804e97d6ca3bc0b64c78d49069b414b0b2dd96  https://stellar.expert/explorer/testnet/tx/e39286e73806be8a5b888cd61e804e97d6ca3bc0b64c78d49069b414b0b2dd96
+    ~ Blend mock oracle prices: USDC=$1, BTC=$95000, XLM=$0.12
+        blend: deploy mock oracle
+tx bd50e00e91b0caa1367cbb43a458e40f44e574723c41601af5ab60c6ce7d82e9  https://stellar.expert/explorer/testnet/tx/bd50e00e91b0caa1367cbb43a458e40f44e574723c41601af5ab60c6ce7d82e9
+    ~ Blend mock oracle prices: USDC=$1, BTC=$95000, XLM=$0.12
+        blend: oracle set_data
+tx b590d134cf0423005e7242915da514063af610e34425a21a4bf779ce5fff7c46  https://stellar.expert/explorer/testnet/tx/b590d134cf0423005e7242915da514063af610e34425a21a4bf779ce5fff7c46
+    ~ Blend mock oracle prices: USDC=$1, BTC=$95000, XLM=$0.12
+        blend: oracle set_price_stable
+tx a94a00855d648c1f101f2cfd53c46f0469152d13cc1dbcff90aeb4772bece905  https://stellar.expert/explorer/testnet/tx/a94a00855d648c1f101f2cfd53c46f0469152d13cc1dbcff90aeb4772bece905
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: deploy pool main
+tx be80b969355911b27f027d97b9ffefb15480ace009ac6cb0910d7bf6a9d38fdd  https://stellar.expert/explorer/testnet/tx/be80b969355911b27f027d97b9ffefb15480ace009ac6cb0910d7bf6a9d38fdd
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve main#0
+tx 64ab3c6a06c60af251f8fda224ef2b24850f595741671081e8d07b1fe54a7c90  https://stellar.expert/explorer/testnet/tx/64ab3c6a06c60af251f8fda224ef2b24850f595741671081e8d07b1fe54a7c90
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_reserve main#0
+tx 5bc426dc540b82e848906d110436b06316205e9ab84161c657709f3251fda642  https://stellar.expert/explorer/testnet/tx/5bc426dc540b82e848906d110436b06316205e9ab84161c657709f3251fda642
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve main#1
+tx 3935d837e0c1a797962d96316ba755a8a689ff648f9b757a95a3da8a5717d504  https://stellar.expert/explorer/testnet/tx/3935d837e0c1a797962d96316ba755a8a689ff648f9b757a95a3da8a5717d504
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_reserve main#1
+tx a6d927ee7a628ec069d8a24046a85848597ee425457e37eb00118ed1a3bc1d51  https://stellar.expert/explorer/testnet/tx/a6d927ee7a628ec069d8a24046a85848597ee425457e37eb00118ed1a3bc1d51
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: queue_set_reserve main#2
+tx 9c905e24c0be31effe0eec94963f4cb29ce6674ba63ae3585ede862d29a8b2d3  https://stellar.expert/explorer/testnet/tx/9c905e24c0be31effe0eec94963f4cb29ce6674ba63ae3585ede862d29a8b2d3
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_reserve main#2
+tx 35e04cf7afb976a8e41ab6b367a1bb8bca6a10537a59789797bf903c905ee658  https://stellar.expert/explorer/testnet/tx/35e04cf7afb976a8e41ab6b367a1bb8bca6a10537a59789797bf903c905ee658
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: backstop deposit for main
+tx 634e1f027b523dd4379638eeee451b37c3c793f4aa95a7372e97a9530fd600e4  https://stellar.expert/explorer/testnet/tx/634e1f027b523dd4379638eeee451b37c3c793f4aa95a7372e97a9530fd600e4
+    + Blend pool main: reserves USDC (stable), BTC (volatile), XLM (volatile), backstop deposit, activate
+        blend: set_status(0) main
+tx 2c4461aea23a45c187cbb814983c775ade42ee69925b658f9bfeff837514b0e3  https://stellar.expert/explorer/testnet/tx/2c4461aea23a45c187cbb814983c775ade42ee69925b658f9bfeff837514b0e3
+    + Blend main: lender supply 20000.0000000 USDC
+tx 706e03e2f88465825d54ede1eed3d3c84f34ae2717d70f060543f9052e80a5fe  https://stellar.expert/explorer/testnet/tx/706e03e2f88465825d54ede1eed3d3c84f34ae2717d70f060543f9052e80a5fe
+    + Blend main: borrower collateral 1.0000000 BTC, borrow 10000.0000000 USDC
+tx a53e2c7c768da832a8d00d20197baea300be7386553bdf77ef6315892c0c139b  https://stellar.expert/explorer/testnet/tx/a53e2c7c768da832a8d00d20197baea300be7386553bdf77ef6315892c0c139b
+    ~ extend TTL of 5 contract instance(s) to 60 days (CC4FLZ…, CADJAH…, CDEHDU…, CBJWTX…, CCQCTU…)
+
+Applied 32 change(s) in 26 transaction(s).
+Lock: examples/lending-demo.lock.json
+[exit 0, 164 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed apply -f examples/lending-demo.yaml
+$ tsx src/cli.ts apply -f examples/lending-demo.yaml
+No changes. Testnet matches examples/lending-demo.yaml.
+Lock: examples/lending-demo.lock.json
+[exit 0, 3 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed destroy -f examples/lending-demo.yaml --yes
+$ tsx src/cli.ts destroy -f examples/lending-demo.yaml --yes
+tx a4515227ed4debf397b1262d2ed757807b6efcd2d1bde532118772cf08f4135b  https://stellar.expert/explorer/testnet/tx/a4515227ed4debf397b1262d2ed757807b6efcd2d1bde532118772cf08f4135b
+    - offer 1526367 by maker (0.1000000 BTC -> USDC)
+    - offer 1526368 by maker (0.2000000 BTC -> USDC)
+    - offer 1526369 by maker (0.3000000 BTC -> USDC)
+    - offer 1526370 by maker (0.4000000 BTC -> USDC)
+    - offer 1526371 by maker (9495.2500000 USDC -> BTC)
+    - offer 1526372 by maker (18981.0000000 USDC -> BTC)
+    - offer 1526373 by maker (28457.2500000 USDC -> BTC)
+    - offer 1526374 by maker (37924.0000000 USDC -> BTC)
+    - AMM withdraw 1039.2304845 shares by maker (pool cc04127c…)
+tx f293c7304315c14779c7fda6f0c74a5478da6130af561ea092141e5276b3f09a  https://stellar.expert/explorer/testnet/tx/f293c7304315c14779c7fda6f0c74a5478da6130af561ea092141e5276b3f09a
+    - return 1.0000000 BTC from maker to issuer
+    - return 95217.5948614 USDC from maker to issuer
+    - return 50000.0000000 USDC from lender to issuer
+    - return 2.0000000 BTC from borrower to issuer
+    - return 10000.0000000 USDC from borrower to issuer
+    - trustline maker -> pool share
+    - trustline maker -> BTC
+    - trustline maker -> USDC
+    - trustline lender -> USDC
+    - trustline borrower -> BTC
+    - trustline borrower -> USDC
+    - merge maker into issuer
+    - merge lender into issuer
+    - merge borrower into issuer
+Destroyed in 2 transaction(s). Contracts (SACs, pairs) cannot be deleted and will expire.
+[exit 0, 13 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed plan -f examples/lending-demo.yaml
+$ tsx src/cli.ts plan -f examples/lending-demo.yaml
++ fund maker (GAIPCZ5YWRHYCEH7ZUEE5OUKKZA3JYUZ2F54XZ6XN4PJRN3EPOB3B3Z3) via friendbot
++ fund lender (GBATZB4HWZAQQGIB6BONCAQ7WKV6LTCH3MFNKD7NJJDEPGXSCXD33JCG) via friendbot
++ fund borrower (GDDHRX2C53CCE7GJIQVXV5WJACRBIJ2SUXV2LWGN4FNQNXQQVBGM7U56) via friendbot
++ trustline lender -> USDC
++ trustline borrower -> BTC
++ trustline maker -> BTC
++ trustline maker -> USDC
++ mint 50000.0000000 USDC to lender
++ mint 2.0000000 BTC to borrower
++ mint 1.0000000 BTC to maker
++ mint 95217.5948614 USDC to maker
++ AMM XLM/USDC deposit 3000.0000000 + 360.0000000 by maker (pool cc04127c…)
++ ask 0.1000000 BTC @ 95047.5000000 USDC by maker
++ ask 0.2000000 BTC @ 95095.0000000 USDC by maker
++ ask 0.3000000 BTC @ 95142.5000000 USDC by maker
++ ask 0.4000000 BTC @ 95190.0000000 USDC by maker
++ bid 0.1000000 BTC @ 94952.5000000 USDC by maker
++ bid 0.2000000 BTC @ 94905.0000000 USDC by maker
++ bid 0.3000000 BTC @ 94857.5000000 USDC by maker
++ bid 0.4000000 BTC @ 94810.0000000 USDC by maker
+
+Plan: 20 change(s). Run `seedbed apply -f examples/lending-demo.yaml` to apply.
+[exit 0, 3 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed reset-recover -f examples/lending-demo.yaml
+$ tsx src/cli.ts reset-recover -f examples/lending-demo.yaml
+3/4 account(s) missing (maker, lender, borrower) although the lock says they existed: testnet was reset. Rebuilding at the same addresses.
++ fund maker (GAIPCZ5YWRHYCEH7ZUEE5OUKKZA3JYUZ2F54XZ6XN4PJRN3EPOB3B3Z3) via friendbot
++ fund lender (GBATZB4HWZAQQGIB6BONCAQ7WKV6LTCH3MFNKD7NJJDEPGXSCXD33JCG) via friendbot
++ fund borrower (GDDHRX2C53CCE7GJIQVXV5WJACRBIJ2SUXV2LWGN4FNQNXQQVBGM7U56) via friendbot
+tx ba634550b4d99ac1aa414508852d1f46cdab76421fa2fa5b5acdc2d2b5d7d1ad (17 changes)  https://stellar.expert/explorer/testnet/tx/ba634550b4d99ac1aa414508852d1f46cdab76421fa2fa5b5acdc2d2b5d7d1ad
+    + trustline lender -> USDC
+    + trustline borrower -> BTC
+    + trustline maker -> BTC
+    + trustline maker -> USDC
+    + mint 50000.0000000 USDC to lender
+    + mint 2.0000000 BTC to borrower
+    + mint 1.0000000 BTC to maker
+    + mint 95217.5948614 USDC to maker
+    + AMM XLM/USDC deposit 3000.0000000 + 360.0000000 by maker (pool cc04127c…)
+    + ask 0.1000000 BTC @ 95047.5000000 USDC by maker
+    + ask 0.2000000 BTC @ 95095.0000000 USDC by maker
+    + ask 0.3000000 BTC @ 95142.5000000 USDC by maker
+    + ask 0.4000000 BTC @ 95190.0000000 USDC by maker
+    + bid 0.1000000 BTC @ 94952.5000000 USDC by maker
+    + bid 0.2000000 BTC @ 94905.0000000 USDC by maker
+    + bid 0.3000000 BTC @ 94857.5000000 USDC by maker
+    + bid 0.4000000 BTC @ 94810.0000000 USDC by maker
+
+Applied 20 change(s) in 1 transaction(s).
+Lock: examples/lending-demo.lock.json
+[exit 0, 31 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed apply -f examples/lending-demo.yaml
+$ tsx src/cli.ts apply -f examples/lending-demo.yaml
+No changes. Testnet matches examples/lending-demo.yaml.
+Lock: examples/lending-demo.lock.json
+[exit 0, 3 s]
+
+$ diff <(jq .accounts lock-after-first-apply) <(jq .accounts lock-now)
+same addresses: yes
+
+# PASS: lending-demo

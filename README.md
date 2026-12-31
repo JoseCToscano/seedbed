@@ -1,34 +1,45 @@
 # Seedbed
 
-**Declarative testnet economies for Stellar.** Describe the assets, wallets, order books and pools your app needs in one
-`seedbed.yaml`; `seedbed apply` builds them on testnet, and running it again changes nothing. An MCP server gives agents
-the same operations.
+**Stellar testnet environments as code.** Declare wallets, assets, SDEX order books, AMM and Soroswap pools, and an
+*active* Blend lending pool in one `seedbed.yaml`. `seedbed apply` builds it on testnet. A second `apply` changes
+nothing. After a testnet reset, the same file and seed rebuild it **at the same addresses**.
 
-> **The problem.** Testnet setup keeps blocking builders. From the Stellar Hacks Telegram group (paraphrased):
+> **Why.** Testnet setup keeps blocking builders. From the Stellar Hacks Telegram group (paraphrased):
 > EURC is hard to get on testnet (#13158); Circle's USDC is missing from the Blend v2.1 testnet pools (#13512);
 > backstopping a Blend pool takes about 245k testnet BLND (#13568); testnet state and rent spikes break demos (#12711).
 > Someone suggested an agent-built harness for issuers, trustlines, order books and pools (#13169). Seedbed is that harness.
 
-Seedbed creates your own testnet versions of those assets (your issuer, any code: `USDC`, `EURC`, `BTC`), funds wallets,
-lays out a real SDEX order book around a mid price, and seeds classic AMM and Soroswap pools. It can also deploy a
-**private Blend v2 stack** from the wasm Blend already uploaded to testnet, so you get an *active* lending pool with
-real supply and borrow positions, and no BLND to beg for. Every wallet address comes
-from one seed, so after a testnet reset `seedbed reset-recover` rebuilds the same economy **at the same addresses**.
+**Proof.** Each item links to a log you can open or a command you can run:
 
-## 30-second quickstart
+| Claim | Evidence |
+|---|---|
+| Every shipped example works live from a fresh clone and a fresh seed: apply, a second apply prints "No changes", destroy, reset-recover at the same addresses, then "No changes" again | [agent-payments](docs/evidence/e2e-live-agent-payments.txt) · [stablecoin-fx](docs/evidence/e2e-live-stablecoin-fx.txt) · [lending-demo](docs/evidence/e2e-live-lending-demo.txt) |
+| An active Blend v2 pool with a real supply and borrow, with no BLND from anyone | [run log](docs/evidence/cli-lending-demo-blend.txt), [design spike S02](docs/spikes/S02-own-blend-stack.md) |
+| 77 offline tests in about 1 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
+| Every CI step replayed in a fresh clone on Node 22 | [ci-local-2026-12-30.txt](docs/evidence/ci-local-2026-12-30.txt) |
+| An agent gets the same operations over MCP: a second identical request applies 0 changes | [MCP run](docs/evidence/mcp-client-run.txt) |
+
+All evidence: [`docs/evidence/`](docs/evidence/README.md).
+
+## Quickstart
 
 ```bash
 git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install                                         # Node 20+
 pnpm seedbed plan  -f examples/stablecoin-fx.yaml    # diff against testnet, read-only
-pnpm seedbed apply -f examples/stablecoin-fx.yaml    # ~1 min (measured 60 s, 6 txs): 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
+pnpm seedbed apply -f examples/stablecoin-fx.yaml    # under a minute (measured 47 s, 6 txs): 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
 pnpm seedbed apply -f examples/stablecoin-fx.yaml    # "No changes. Testnet matches examples/stablecoin-fx.yaml."
-pnpm seedbed addresses -f examples/stablecoin-fx.yaml
+pnpm seedbed doctor -f examples/stablecoin-fx.yaml   # what is broken or about to break, and the fix
 ```
 
 Your seed is created at `.seedbed/seed` (git-ignored) in the directory you run from (`--seed-dir` or `SEEDBED_SEED`
 override it). Seedbed refuses to run if a scenario's lock file was written with a different seed. Run `seedbed env` to write the wallets' secret keys to
 `.seedbed/<scenario>.env` for your tests. Seedbed never prints secrets.
+
+Seedbed creates your own testnet versions of the assets you need (your issuer, any code: `USDC`, `EURC`, `BTC`), funds
+wallets, lays out a real SDEX order book around a mid price, and seeds classic AMM and Soroswap pools. It can also deploy
+a **private Blend v2 stack** from the wasm Blend already uploaded to testnet, so you get an active lending pool with real
+supply and borrow positions. Every address comes from one seed.
 
 ## A real run
 
@@ -57,7 +68,7 @@ No changes. Testnet matches examples/agent-payments.yaml.
 More logs: [stablecoin FX via MCP](docs/evidence/mcp-client-run.txt), [lending demo](docs/evidence/cli-lending-demo.txt),
 [destroy, then reset-recover at the same addresses](docs/evidence/cli-destroy-and-reset-recover.txt),
 [a taker hits the book, apply refills it](docs/evidence/cli-book-refill.txt),
-[fresh clone + fresh seed: `pnpm install` on the pinned pnpm, one apply settles stablecoin-fx, the second is a no-op](docs/evidence/e2e-fresh-clone-stablecoin-fx.txt).
+[doctor on a live environment](docs/evidence/cli-doctor.txt).
 
 ## What can be seeded without admin rights
 
@@ -136,6 +147,7 @@ Editors with the YAML language server get autocompletion and validation from
 |---|---|
 | `seedbed plan -f FILE` | read testnet, print the diff (`+` create, `-` remove, `~` change) |
 | `seedbed apply -f FILE` | make testnet match; idempotent; writes `FILE.lock.json` with every address, offer id, pool id and tx link |
+| `seedbed doctor -f FILE` | diagnose: testnet reset, archived or expiring contracts (days left), Blend oracle prices past 24 h, inactive pools, filled book levels, short balances, wrong seed; each finding names its fix ([log](docs/evidence/cli-doctor.txt)) |
 | `seedbed reset-recover -f FILE` | detect missing accounts (testnet reset) and rebuild at the same addresses |
 | `seedbed destroy -f FILE --yes` | cancel offers, withdraw pools, return assets, drop trustlines, merge wallets into the first account |
 | `seedbed addresses -f FILE` | print the lock file (public data only) |
@@ -158,6 +170,7 @@ Editors with the YAML language server get autocompletion and validation from
 | `seedbed_lending_pool` | "an active Blend pool where I can borrow USDC against XLM": private Blend stack, reserves, backstop, lender and borrower positions (~2 min the first time; reports progress per transaction) |
 | `seedbed_wallets` | funded payer/payee wallets holding an asset with its SAC, for payment and agent tests |
 | `seedbed_plan` / `seedbed_apply` | any scenario, inline YAML or by name |
+| `seedbed_doctor` | what is broken or about to break in a scenario's environment, with the fix for each finding |
 | `seedbed_list_scenarios`, `seedbed_addresses` | bundled examples, saved scenarios, lock files |
 | `seedbed_write_env` | writes keypairs to a local file and returns only the path, so secrets never enter the model's context |
 
@@ -176,8 +189,9 @@ same call again (0 changes), then wallets, a plan and an active Blend lending po
 - run: echo '${{ steps.seed.outputs.addresses }}' | jq .assets.USDC.sac
 ```
 
-This repo runs its own action in [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml): apply, then a second apply
-that must report no changes.
+[`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs this action on each shipped example (on demand and
+weekly, since it needs testnet): apply, then a second apply that must report no changes. The default CI job
+([`ci.yml`](.github/workflows/ci.yml)) needs no secrets and no network: every test runs on the in-memory ledger.
 
 ## How it works
 
@@ -185,12 +199,18 @@ that must report no changes.
   machine and after any reset, so asset ids and SAC addresses stay the same too.
 - **A pure planner.** `plan(scenario, chainState) → actions` has no I/O and is unit-tested ([`test/`](test)), including
   "a second apply plans nothing", partial fills, resets and TTL.
+- **A fake ledger for everything else.** [`test/fake-ledger.ts`](test/fake-ledger.ts) sits behind the exact Horizon,
+  RPC and friendbot calls and applies the signed transactions seedbed builds with core's rules: sequence numbers, a
+  signature from every op source, at most 100 ops and 20 signatures, trustlines, selling liabilities, offer ids, pool
+  shares, contract creation and TTLs. The examples converge on it in one apply, and so do runs with injected faults:
+  a submit that lands but times out (never resubmitted), a lagging node's stale sequence, friendbot rate limits, RPC
+  reporting a new contract late, and a testnet reset in a long-lived process.
 - **Batching.** Classic operations go into transactions of up to 100 ops, signed by every account involved. SAC deploys,
   Soroswap calls and TTL extensions go through Soroban RPC. Every network call retries on "try again later" errors and
   rate limits.
 - **Convergence passes.** Anything that depends on a contract created in the same run, such as the TTL of a new SAC or
-  Soroswap pair (which RPC can report a few seconds late), is applied in follow-up passes (up to 4), so the first `apply`
-  already leaves nothing to do.
+  Soroswap pair, is applied in follow-up passes (up to 4). When RPC reports a just-created contract late, seedbed
+  re-reads it instead of planning without it, so the first `apply` already leaves nothing to do.
 
 ## Limits
 
@@ -203,13 +223,14 @@ that must report no changes.
 - Friendbot gives each wallet 10,000 XLM. Plan warns when a book or pool needs more than ~9,000 XLM from one wallet.
 - Seedbed expects to be the only one placing offers for a maker's pair. Someone else's offers on your own assets
   are left alone.
-- `destroy` can't delete contracts. SACs and pairs stay until their TTL runs out.
+- `destroy` can't delete contracts. SACs and pairs stay until their TTL runs out, and liquidity in a Soroswap pair or
+  a Blend pool stays in that contract. After a destroy, `apply` or `reset-recover` reuses them.
 
 ## Development
 
 ```bash
-pnpm test        # planner, book curve, destroy, quick builders, MCP server (offline)
-pnpm typecheck
+pnpm test        # offline: planner, fake-ledger apply/destroy/doctor runs, Blend stack, MCP server
+pnpm typecheck   # src and tests
 pnpm tsx scripts/mcp-client.ts   # live MCP run against testnet
 ```
 

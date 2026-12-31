@@ -1,0 +1,134 @@
+# e2e-live: agent-payments on public Stellar testnet, fresh clone + fresh seed
+# date: 2026-12-31T02:31:26Z   node: v24.22.2
+# commit: 632ebc5186f26a22c954fb5dd2f563f95ec5ad74
+(install ok)
+
+$ npx -y pnpm@12.16.1 -s seedbed plan -f examples/agent-payments.yaml
+$ tsx src/cli.ts plan -f examples/agent-payments.yaml
++ fund issuer (GCSKYR7JAKKKBYX7AO2HRBLAON6QBHSYIGXUYUCK23UKHU3XZ2PXZUO6) via friendbot
++ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
++ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
++ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
++ trustline agent -> USDC
++ trustline merchant -> USDC
++ trustline maker -> USDC
++ mint 500.0000000 USDC to agent
++ mint 358.9203619 USDC to maker
++ deploy SAC for USDC
++ ask 1000.0000000 XLM @ 0.1201800 USDC by maker
++ ask 1000.0000000 XLM @ 0.1203600 USDC by maker
++ ask 1000.0000000 XLM @ 0.1205400 USDC by maker
++ bid 1000.0000000 XLM @ 0.1198200 USDC by maker
++ bid 1000.0000000 XLM @ 0.1196400 USDC by maker
++ bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+
+Plan: 16 change(s). Run `seedbed apply -f examples/agent-payments.yaml` to apply.
+[exit 0, 2 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed apply -f examples/agent-payments.yaml
+$ tsx src/cli.ts apply -f examples/agent-payments.yaml
++ fund issuer (GCSKYR7JAKKKBYX7AO2HRBLAON6QBHSYIGXUYUCK23UKHU3XZ2PXZUO6) via friendbot
++ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
++ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
++ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
+tx 310751d514cdddf5ba11a8692297cf234fb5fbfef513fb03f09edb11b9f255ed (11 changes)  https://stellar.expert/explorer/testnet/tx/310751d514cdddf5ba11a8692297cf234fb5fbfef513fb03f09edb11b9f255ed
+    + trustline agent -> USDC
+    + trustline merchant -> USDC
+    + trustline maker -> USDC
+    + mint 500.0000000 USDC to agent
+    + mint 358.9203619 USDC to maker
+    + ask 1000.0000000 XLM @ 0.1201800 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1203600 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1205400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1196400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+tx 360f29d74f09832703b57dfa1055f0bf26f045ea5d6b2b71e12c1a2d6a072d59  https://stellar.expert/explorer/testnet/tx/360f29d74f09832703b57dfa1055f0bf26f045ea5d6b2b71e12c1a2d6a072d59
+    + deploy SAC for USDC
+tx 889432a8bef9847f7abe2f9798c579a42784dc00855b407a9fb349033b3b6898  https://stellar.expert/explorer/testnet/tx/889432a8bef9847f7abe2f9798c579a42784dc00855b407a9fb349033b3b6898
+    ~ extend TTL of 1 contract instance(s) to 60 days (CAJMPZ…)
+
+Applied 17 change(s) in 3 transaction(s).
+Lock: examples/agent-payments.lock.json
+[exit 0, 42 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed apply -f examples/agent-payments.yaml
+$ tsx src/cli.ts apply -f examples/agent-payments.yaml
+No changes. Testnet matches examples/agent-payments.yaml.
+Lock: examples/agent-payments.lock.json
+[exit 0, 1 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed destroy -f examples/agent-payments.yaml --yes
+$ tsx src/cli.ts destroy -f examples/agent-payments.yaml --yes
+tx 8e40944d3bc89ba6de136dacdf454e51819ef6f2be75b75972474ebb14c117c8  https://stellar.expert/explorer/testnet/tx/8e40944d3bc89ba6de136dacdf454e51819ef6f2be75b75972474ebb14c117c8
+    - offer 1526350 by maker (1000.0000000 XLM -> USDC)
+    - offer 1526351 by maker (1000.0000000 XLM -> USDC)
+    - offer 1526352 by maker (1000.0000000 XLM -> USDC)
+    - offer 1526353 by maker (119.8200000 USDC -> XLM)
+    - offer 1526354 by maker (119.6400000 USDC -> XLM)
+    - offer 1526355 by maker (119.4600000 USDC -> XLM)
+tx a9583ea294c1611f869ff1fe5de03de14f8076483b8e3f63766b05e313b8ef08  https://stellar.expert/explorer/testnet/tx/a9583ea294c1611f869ff1fe5de03de14f8076483b8e3f63766b05e313b8ef08
+    - return 500.0000000 USDC from agent to issuer
+    - return 358.9203619 USDC from maker to issuer
+    - trustline agent -> USDC
+    - trustline merchant -> USDC
+    - trustline maker -> USDC
+    - merge agent into issuer
+    - merge merchant into issuer
+    - merge maker into issuer
+Destroyed in 2 transaction(s). Contracts (SACs, pairs) cannot be deleted and will expire.
+[exit 0, 11 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed plan -f examples/agent-payments.yaml
+$ tsx src/cli.ts plan -f examples/agent-payments.yaml
++ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
++ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
++ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
++ trustline agent -> USDC
++ trustline merchant -> USDC
++ trustline maker -> USDC
++ mint 500.0000000 USDC to agent
++ mint 358.9203619 USDC to maker
++ ask 1000.0000000 XLM @ 0.1201800 USDC by maker
++ ask 1000.0000000 XLM @ 0.1203600 USDC by maker
++ ask 1000.0000000 XLM @ 0.1205400 USDC by maker
++ bid 1000.0000000 XLM @ 0.1198200 USDC by maker
++ bid 1000.0000000 XLM @ 0.1196400 USDC by maker
++ bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+
+Plan: 14 change(s). Run `seedbed apply -f examples/agent-payments.yaml` to apply.
+[exit 0, 2 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed reset-recover -f examples/agent-payments.yaml
+$ tsx src/cli.ts reset-recover -f examples/agent-payments.yaml
+3/4 account(s) missing (agent, merchant, maker) although the lock says they existed: testnet was reset. Rebuilding at the same addresses.
++ fund agent (GDJA65M7A72DFLYZXEVYVRI7CMFYV7PMDBKHUYZXQJ3QGL2CNNI6OQOH) via friendbot
++ fund merchant (GDCDMFMP2NMTVX7D27IYXQ46DXWUGUD6GDEIRHJLYYPBJUKKTP42QSXI) via friendbot
++ fund maker (GCRMYUXXHAP7A5RSNFYFJEQAJQBORTMJ4ME3HJITHHCWFRQUJJYRHMNG) via friendbot
+tx c5d524c5149de16a0eb020c09d22118652c7b23eaca1757c880ed402173095be (11 changes)  https://stellar.expert/explorer/testnet/tx/c5d524c5149de16a0eb020c09d22118652c7b23eaca1757c880ed402173095be
+    + trustline agent -> USDC
+    + trustline merchant -> USDC
+    + trustline maker -> USDC
+    + mint 500.0000000 USDC to agent
+    + mint 358.9203619 USDC to maker
+    + ask 1000.0000000 XLM @ 0.1201800 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1203600 USDC by maker
+    + ask 1000.0000000 XLM @ 0.1205400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1198200 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1196400 USDC by maker
+    + bid 1000.0000000 XLM @ 0.1194600 USDC by maker
+
+Applied 14 change(s) in 1 transaction(s).
+Lock: examples/agent-payments.lock.json
+[exit 0, 22 s]
+
+$ npx -y pnpm@12.16.1 -s seedbed apply -f examples/agent-payments.yaml
+$ tsx src/cli.ts apply -f examples/agent-payments.yaml
+No changes. Testnet matches examples/agent-payments.yaml.
+Lock: examples/agent-payments.lock.json
+[exit 0, 1 s]
+
+$ diff <(jq .accounts lock-after-first-apply) <(jq .accounts lock-now)
+same addresses: yes
+
+# PASS: agent-payments
