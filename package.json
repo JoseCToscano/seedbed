@@ -17,7 +17,8 @@
     "test": "vitest run",
     "seedbed": "tsx src/cli.ts",
     "prepare": "tsc -p tsconfig.json",
-    "mcp": "tsx src/mcp.ts"
+    "mcp": "tsx src/mcp.ts",
+    "verify": "tsx scripts/verify.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

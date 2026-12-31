@@ -1,0 +1,9 @@
+{
+  // Same steps as the README quickstart: Node 22, pnpm pinned by package.json's packageManager (through corepack),
+  // then `pnpm install`. Afterwards: `pnpm verify`, or `pnpm seedbed apply -f examples/stablecoin-fx.yaml`.
+  "name": "seedbed",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "containerEnv": { "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0" },
+  "postCreateCommand": "sudo corepack enable && pnpm install --frozen-lockfile",
+  "customizations": { "vscode": { "extensions": ["redhat.vscode-yaml", "vitest.explorer"] } }
+}
