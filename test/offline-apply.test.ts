@@ -8,6 +8,7 @@ import { context, applyFor, destroyFor, type Ctx } from "../src/engine.js";
 import { loadScenario, parseScenario, type Scenario } from "../src/scenario.js";
 import { toStroops } from "../src/amount.js";
 import { LEDGERS_PER_DAY } from "../src/planner.js";
+import { sacAddress } from "../src/chain.js";
 
 let fake: FakeLedger;
 const ctxFor = (s: Scenario): Ctx => context(s, mkdtempSync(join(tmpdir(), "sb-fake-")));
@@ -174,10 +175,11 @@ describe("drift, destroy and reset", () => {
     expect(fake.offersOf(maker)).toHaveLength(10);
   });
 
-  it("destroy empties every wallet into the first; after a testnet reset apply rebuilds at the same addresses", async () => {
+  it("destroy empties every wallet into the first; after a full reset (contracts gone too) apply rebuilds wallets and SACs at the same addresses", async () => {
     const ctx = ctxFor(loadScenario(file));
     await apply(ctx);
     const before = { ...ctx.resolved.accounts };
+    const r0lock = (c: Ctx) => Object.fromEntries(Object.keys(c.scenario.assets).map((k) => [k, sacAddress(c.resolved.assets[k])]));
     const txs = await fastForward(destroyFor(ctx));
     expect(txs.length).toBeGreaterThan(0);
     expect([...fake.s.accounts.keys()]).toEqual([before.issuer]); // maker and trader merged into issuer
@@ -185,10 +187,15 @@ describe("drift, destroy and reset", () => {
     const merges = fake.accepted.flatMap((t) => t.tx.operations).filter((o) => o.type === "accountMerge");
     expect(merges).toHaveLength(2);
 
-    fake.reset();
+    const sacsBefore = r0lock(ctx);
+    fake.reset(); // a real reset: accounts AND contracts are gone
+    expect(fake.s.contracts.size).toBe(2); // only the Soroswap factory and router, which the network redeploys
     const r = await apply(ctx);
     expect(r.remaining).toEqual([]);
     expect(r.lock.accounts).toEqual(before);
+    // SACs were redeployed at the same addresses
+    expect(Object.fromEntries(Object.entries(r.lock.assets).map(([c, a]) => [c, a.sac]))).toEqual(sacsBefore);
+    for (const sac of Object.values(sacsBefore)) expect(fake.s.contracts.get(sac!)?.kind).toBe("sac");
     for (const addr of Object.values(before)) expect(fake.s.accounts.has(addr)).toBe(true);
     expect((await apply(ctx)).applied).toEqual([]);
   });

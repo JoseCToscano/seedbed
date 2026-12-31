@@ -49,7 +49,7 @@ program.command("reset-recover").description("detect a testnet reset and rebuild
   const missing = Object.entries(ctx.resolved.accounts).filter(([, a]) => !chain.accounts[a]).map(([n]) => n);
   const lock = readLock(lockPathFor(o.file));
   if (!missing.length) console.log("All accounts exist: no reset detected. Applying any drift.");
-  else console.log(`${missing.length}/${ctx.scenario.accounts.length} account(s) missing (${missing.join(", ")})${lock ? " although the lock lists them (testnet reset, or destroy)." : "."} Rebuilding at the same addresses.`);
+  else console.log(`${missing.length}/${ctx.scenario.accounts.length} account(s) missing (${missing.join(", ")})${lock ? " although the lock lists them (destroyed, or a testnet reset)." : "."} Rebuilding at the same addresses.`);
   await program.parseAsync(["node", "seedbed", "apply", "-f", o.file]);
 });
 

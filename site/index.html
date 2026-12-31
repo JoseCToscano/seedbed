@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seedbed: declarative testnet economies for Stellar</title>
-<meta name="description" content="Describe assets, wallets, SDEX order books, AMM and Soroswap pools and a private Blend v2 lending pool in one seedbed.yaml. seedbed apply builds them on Stellar testnet; running it again changes nothing.">
+<title>Seedbed: Stellar testnet setup, grown from one file</title>
+<meta name="description" content="Stellar testnet setup takes days. Seedbed grows it from one file: an active Blend lending pool with no BLND backstop needed, plus your own assets, SDEX order books, AMM and Soroswap pools. Apply again and nothing changes.">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314231a'/%3E%3Cpath d='M16 26V14M16 18c-5 0-8-3-8-8 5 0 8 3 8 8zm0-2c0-4 3-7 8-7 0 4-3 7-8 7z' stroke='%23c9e8a8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -181,14 +181,15 @@ footer p{margin:0}
 <main id="main">
 <div class="wrap hero" id="top">
   <p class="tag">seedbed.yaml → Stellar testnet</p>
-  <h1>Declarative testnet <em>economies</em> for Stellar.</h1>
-  <p class="lede" style="margin-top:1.4rem">Describe the wallets, assets, order books, pools and an active Blend lending pool your app needs in one file.
-    <code>seedbed apply</code> builds them on testnet. Run it again and nothing changes. After a testnet reset, it comes back at the same addresses.</p>
+  <h1>Stellar testnet setup takes days. Seedbed grows it from <em>one file</em>.</h1>
+  <p class="lede" style="margin-top:1.4rem">An <strong>active Blend lending pool on testnet</strong>, with real supply and borrow positions and no BLND backstop to beg for,
+    plus your own USDC/EURC-style assets, SDEX order books, AMM and Soroswap pools. <code>seedbed apply</code> builds it; run it again and nothing changes.
+    Every address comes from one seed, so the same file rebuilds at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/README.md#what-same-addresses-means">what is proven</a>).</p>
   <div class="problem">
-    <p><strong>The problem</strong> (Stellar Hacks Telegram, paraphrased): EURC is hard to get on testnet (#13158), Circle USDC is missing from the Blend v2.1 testnet pools (#13512), a Blend backstop needs about 245k testnet BLND (#13568), and testnet state and rent spikes break demos (#12711). One builder asked for exactly this harness (#13169).</p>
+    <p><strong>The problem</strong> (Stellar Hacks Telegram group, December 2026, paraphrased): EURC is hard to get on testnet. Circle USDC is missing from the Blend v2.1 testnet pools. A Blend backstop needs about 245k testnet BLND. Testnet state and rent spikes break demos. One builder asked for exactly this harness.</p>
   </div>
   <ul class="proof" aria-label="Proof">
-    <li><b>All 3 examples, live</b>fresh clone and seed: apply, "No changes", destroy, reset-recover at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-stablecoin-fx.txt">FX</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-lending-demo.txt">Blend</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-agent-payments.txt">payments</a>)</li>
+    <li><b>All 3 examples, live</b>fresh clone and seed: apply, "No changes", destroy, reset-recover rebuilds the wallets at the same addresses (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-stablecoin-fx.txt">FX</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-lending-demo.txt">Blend</a>, <a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/e2e-live-agent-payments.txt">payments</a>)</li>
     <li><b>78 offline tests, ~1 s</b>a fake ledger replays seedbed's real signed transactions with core's rules, including timeouts, lagging nodes and resets (<a href="https://github.com/JoseCToscano/seedbed/blob/main/test/fake-ledger.ts">fake-ledger.ts</a>)</li>
     <li><b>A real Blend borrow</b>an active v2 pool on a private stack, no BLND from anyone (<a href="#seed">transactions below</a>)</li>
   </ul>
@@ -342,7 +343,7 @@ Lock: examples/agent-payments.lock.json
     </div>
     <div>
       <p style="margin-top:0">Every wallet key is <code>sha256(seed | scenario | account)</code>, so asset ids and SAC addresses stay the same on any machine.
-        Blend contracts are derived from the seed too. After a testnet reset, <code>seedbed reset-recover</code> rebuilds the economy <strong>at the same addresses</strong>.</p>
+        Blend contract addresses are computed from the seed before deploy, and a fresh-seed run landed every one where predicted (<a href="https://github.com/JoseCToscano/seedbed/blob/main/docs/evidence/blend-deterministic-addresses.txt">log</a>). <code>seedbed reset-recover</code> rebuilds missing wallets <strong>at the same addresses</strong>: proven live after a destroy, and for a full reset on the test ledger.</p>
       <p><code>keep_alive_days</code> keeps contract rent paid: each <code>apply</code> extends the TTLs of SACs, Soroswap pairs and the Blend stack, and restores archived instances.</p>
     </div>
   </div>
@@ -412,7 +413,7 @@ Lock: examples/agent-payments.lock.json
 <pre id="qs" tabindex="0" aria-label="Quickstart commands">git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install
 pnpm seedbed plan  -f examples/stablecoin-fx.yaml   # read-only diff
-pnpm seedbed apply -f examples/stablecoin-fx.yaml   # measured 47 s
+pnpm seedbed apply -f examples/stablecoin-fx.yaml   # about 50 s
 pnpm seedbed apply -f examples/stablecoin-fx.yaml   # "No changes."
 pnpm seedbed doctor -f examples/stablecoin-fx.yaml  # health + fixes</pre>
     </div>

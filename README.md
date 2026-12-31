@@ -1,20 +1,24 @@
 # Seedbed
 
-**Stellar testnet environments as code.** Declare wallets, assets, SDEX order books, AMM and Soroswap pools, and an
-*active* Blend lending pool in one `seedbed.yaml`. `seedbed apply` builds it on testnet. A second `apply` changes
-nothing. After a testnet reset, the same file and seed rebuild it **at the same addresses**.
+**Stellar testnet setup takes days. Seedbed grows it from one file.**
 
-> **Why.** Testnet setup keeps blocking builders. From the Stellar Hacks Telegram group (paraphrased):
-> EURC is hard to get on testnet (#13158); Circle's USDC is missing from the Blend v2.1 testnet pools (#13512);
-> backstopping a Blend pool takes about 245k testnet BLND (#13568); testnet state and rent spikes break demos (#12711).
-> Someone suggested an agent-built harness for issuers, trustlines, order books and pools (#13169). Seedbed is that harness.
+From one `seedbed.yaml` you get an **active Blend lending pool on testnet**, with real supply and borrow positions and
+no BLND backstop to beg for, plus your own USDC/EURC-style assets, SDEX order books, AMM and Soroswap pools.
+`seedbed apply` builds it. A second `apply` changes nothing. Every address comes from one seed, so the same file
+rebuilds the same environment at the same addresses ([what is proven](#what-same-addresses-means)).
+
+> **Why.** Pain points builders raised in the Stellar Hacks Telegram group, December 2026 (paraphrased):
+> EURC is hard to get on testnet. Circle's USDC is missing from the Blend v2.1 testnet pools. Backstopping a Blend pool
+> takes about 245k testnet BLND. Testnet state and rent spikes break demos. One builder asked for a harness that sets
+> up issuers, trustlines, order books and pools. Seedbed is that harness.
 
 **Proof.** Each item links to a log you can open or a command you can run:
 
 | Claim | Evidence |
 |---|---|
-| Every shipped example works live from a fresh clone and a fresh seed: apply, a second apply prints "No changes", destroy, reset-recover at the same addresses, then "No changes" again | [agent-payments](docs/evidence/e2e-live-agent-payments.txt) · [stablecoin-fx](docs/evidence/e2e-live-stablecoin-fx.txt) · [lending-demo](docs/evidence/e2e-live-lending-demo.txt) |
+| All 3 examples work live from a fresh clone and a fresh seed: apply, a second apply prints "No changes", destroy (wallets merged away), reset-recover rebuilds the wallets at the same addresses, then "No changes" again | [agent-payments](docs/evidence/e2e-live-agent-payments.txt) · [stablecoin-fx](docs/evidence/e2e-live-stablecoin-fx.txt) · [lending-demo](docs/evidence/e2e-live-lending-demo.txt) |
 | An active Blend v2 pool with a real supply and borrow, with no BLND from anyone | [run log](docs/evidence/cli-lending-demo-blend.txt), [design spike S02](docs/spikes/S02-own-blend-stack.md) |
+| The whole Blend stack lands at addresses predicted offline from the seed (fresh seed, deployed from scratch) | [blend-deterministic-addresses.txt](docs/evidence/blend-deterministic-addresses.txt) |
 | 78 offline tests in about 1 s. A fake ledger replays the real signed transactions with core's rules (sequence numbers, every signer, op limits, liabilities, TTLs), including timeouts that land, lagging RPC nodes and resets | `pnpm test`, [`test/fake-ledger.ts`](test/fake-ledger.ts) |
 | The repo's own GitHub Action, on GitHub-hosted runners, applies each example and a second apply prints "No changes" | [gh-actions-e2e-run.txt](docs/evidence/gh-actions-e2e-run.txt) |
 | Every CI step replayed in a fresh clone on Node 22 | [ci-local-2026-12-30.txt](docs/evidence/ci-local-2026-12-30.txt) |
@@ -28,7 +32,7 @@ All evidence: [`docs/evidence/`](docs/evidence/README.md).
 git clone https://github.com/JoseCToscano/seedbed && cd seedbed
 pnpm install                                         # Node 20+
 pnpm seedbed plan  -f examples/stablecoin-fx.yaml    # diff against testnet, read-only
-pnpm seedbed apply -f examples/stablecoin-fx.yaml    # under a minute (measured 47 s, 6 txs): 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
+pnpm seedbed apply -f examples/stablecoin-fx.yaml    # about 50 s (47–51 s measured, 6 txs): 3 wallets, USDC+EURC with SACs, EURC/USDC book, AMM, Soroswap pair
 pnpm seedbed apply -f examples/stablecoin-fx.yaml    # "No changes. Testnet matches examples/stablecoin-fx.yaml."
 pnpm seedbed doctor -f examples/stablecoin-fx.yaml   # what is broken or about to break, and the fix
 ```
@@ -212,6 +216,21 @@ weekly, since it needs testnet): apply, then a second apply that must report no 
 - **Convergence passes.** Anything that depends on a contract created in the same run, such as the TTL of a new SAC or
   Soroswap pair, is applied in follow-up passes (up to 4). When RPC reports a just-created contract late, seedbed
   re-reads it instead of planning without it, so the first `apply` already leaves nothing to do.
+
+## What "same addresses" means
+
+Seedbed has not been through a public testnet reset yet, so here is exactly what is proven:
+
+- **Wallets:** live, from a fresh clone. `destroy` merges every wallet but the first, `reset-recover` recreates them at
+  the same addresses, and the next apply prints "No changes" ([e2e-live logs](docs/evidence/README.md)). Contracts
+  survive a destroy, so that run reuses the SACs, pairs and Blend stack instead of redeploying them.
+- **Contracts after a full reset:** on the fake ledger, a reset wipes accounts *and* contracts, and apply rebuilds the
+  wallets and SACs at the same addresses (`test/offline-apply.test.ts`).
+- **Blend stack:** every Blend contract address is computed from the seed before anything is deployed, and each
+  deploy fails if the address differs. On a fresh seed, the comet, emitter, backstop, pool factory, oracle and pool
+  all landed exactly where `scripts/predict-addresses.ts` said, offline, beforehand
+  ([log](docs/evidence/blend-deterministic-addresses.txt)). After a real reset this holds if Blend re-uploads the same
+  wasm. Soroswap pair addresses are assigned by Soroswap's factory, not by seedbed.
 
 ## Limits
 
